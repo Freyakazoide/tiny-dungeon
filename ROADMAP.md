@@ -1,0 +1,171 @@
+# Tiny Dungeon — Roadmap oficial de desenvolvimento
+
+Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
+Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
+
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.0.**
+Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
+
+## 1. Produto e princípios
+
+RPG idle tático de fantasia medieval sombria em pixel art, com grupo autônomo, formação, progressão de proficiências, evolução de classes, talentos e loot. O jogador deve gostar tanto de assistir à caçada quanto de preparar sua próxima build.
+- Preservar Phaser 4, React 19, TypeScript, Vite, Dexie/IndexedDB e o motor lógico existente. Não reescrever em Godot/Unity.
+- Separar simulação determinística, IA/colisões e apresentação. Animação nunca determina dano por conta própria nem altera posição lógica.
+- Não alterar economia, cooldowns, progressão, saves ou regras de classe incidentalmente. Mudanças de mecânica exigem motivação, métricas e testes.
+- Manter personalização e arte CSV durante migração incremental para atlas/spritesheets com metadados. Usar assets próprios ou licenciados e manter atribuições.
+- Priorizar uma vertical slice das Catacumbas: grupo de quatro como cenário de demonstração (adaptar ao tamanho real de grupo suportado), esqueleto, ghoul e Rei dos Ossos, exploração, confronto e transição de andar. Não produzir todas as regiões antes de validar esse padrão.
+- Direção visual: fantasia sombria, pedra/carvão, bronze, dourado dessaturado; vermelho para perigo, azul para arcano. Referências de aspectos específicos: Tibia (perspectiva/legibilidade), Chronicon (efeitos/loot), Children of Morta (atmosfera), Darkest Dungeon II (hierarquia de UI), Loop Hero (loop automático). Não copiar assets ou interface.
+- Produzir mudanças pequenas e reversíveis, branch por fase, PR com evidências, sem publicar regressões. Registrar decisões e tarefas abertas neste documento e no CHANGELOG.
+
+## 2. Inventário de partida
+
+| Área | Estado observado no baseline |
+|---|---|
+| Motor de RPG | Criação, personalização, grupo, formação, combate, consumíveis, comércio, drops, proficiências, afinidades, progressão offline e persistência presentes |
+| Classes | Squire + 15 Tier 1 + 90 especializações Tier 2 (classTree.ts); docs da fase 6 registram o escopo histórico de 46 |
+| Talentos/equipamentos | Catálogos JSON Tier 1 e Tier 2, talentos, receitas, oficina e arte modular presentes |
+| Hunts | 7 regiões, geração procedural, andares, chefes, esquivas, ataques avisados, projéteis |
+| IA | Utility AI, trava de alvo, foco coletivo, peel, posições por papel, histerese, vagas de inimigos |
+| Câmera | Centro da ação e área segura, sem zoom adaptativo |
+| Arte | CSV, duas poses por direção, heróis/monstros 24×32 e chefes 40×51, tiles 16×16; outros biomas reaproveitam Catacumbas |
+| UI | HUD, navegação lateral, cards de grupo, modais/abas e tokens já separados |
+| Ferramentas | F3, devTools, balanceHarness, estúdio /arte.html, acelerador, 62 arquivos de teste |
+| Qualidade | Leitura estática; execução, FPS, comportamento real e testes no baseline ainda não verificados nesta retomada |
+
+Últimos marcos: 03/10/2026 — câmera e Utility AI; telemetria e fluxo de ondas; ataques de assinatura; ritmo comum 5–8s e chefe 15–25s como metas históricas; andares de oito chunks e dificuldade crescente; aumento de monstros por andar. Referências: [c41ad97](https://github.com/Freyakazoide/tiny-dungeon/commit/c41ad979a454fdb0d7d574976e244edc92f01d90), [351393e](https://github.com/Freyakazoide/tiny-dungeon/commit/351393e1ab09c03e53f2a91c85fd6690da3cb988), [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db).
+
+## 3. Diagnóstico técnico inicial
+
+| Prioridade | Achado | Fonte |
+|---|---|---|
+| P0 | Tween de ataque apenas em X, yoyo 70ms; dano treme X e restaura coordenada anterior; ataques repetidos podem disputar o mesmo sprite | src/game/scenes/Corridor.ts:337–346 |
+| P0 | Monstros recebem posição absoluta a cada renderState enquanto tweens escrevem na mesma propriedade; heróis têm corpo local, monstros não | Corridor.ts:244–280,319–346 |
+| P0 | safeCenterRange centraliza quando o grupo excede a área útil; não resolve falta de espaço; considera centros e não bounds completos/overlays | src/game/run/camera.ts; Corridor.ts:124–132 |
+| P0 | Heróis e monstros usam bases de depth distintas; colisão circular não corresponde necessariamente à silhueta | Corridor.ts:252,319; src/game/run/geom.ts |
+| P1 | moveToward testa posição final contra outras unidades; pequena penetração tolerada e separate corrige progressivamente; verificar tunneling/ocupação em ×3 | src/game/run/world.ts:59–78,126–132 |
+| P1 | Somente duas poses para caminhar; ausência de clips reais de ataque/defesa/dano | src/game/art/textures.ts; arte/LEIA-ME.md |
+| P1 | Reuso de tiles de Catacumbas por paleta reduz identidade; iluminação e sombras precisam de direção artística | src/game/art/render.ts |
+| P1 | GameEngine e Corridor concentram responsabilidades (~87 KB e ~31 KB no baseline) | src/game/core/GameEngine.ts; src/game/scenes/Corridor.ts |
+| P2 | README, metadados e documentação histórica desatualizados; deploy originalmente sem teste/typecheck | README.md; package.json; .github/workflows/deploy.yml |
+
+As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar regras.
+
+## 10.0 — Recuperação, baseline e laboratório (P0)
+
+- [x] Inventariar estado do repositório, commits, sistemas e pontos de risco.
+- [x] Criar README real, ROADMAP e CHANGELOG; preservar documentação histórica e crédito do template.
+- [ ] Corrigir nome, descrição, URLs e versão do package.json/package-lock de forma consistente; preservar dependências e atribuições.
+- [ ] Executar npm ci, npm test, npx tsc --noEmit, npm run build-nolog na baseline; registrar resultados e falhas preexistentes.
+- [ ] Adicionar CI em PR/push com Node 22, testes, typecheck e build; impedir deploy se falhar.
+- [ ] Criar Laboratório de Combate DEV-only (rota separada, sem tocar no save real); reutilizar GameEngine, F3, devTools e balanceHarness.
+- [ ] Presets determinísticos por seed: 1×1, grupo contra 5/10/20 monstros, corredor estreito, esquina, emboscada, arqueiro/mago, chefe, morte/revive, troca de andar; disponibilizar velocidades 0.25/0.5/1/2/3×, pause, step, reset e replay.
+- [ ] Configuração de classe/arma, inimigo, quantidade, formação, hunt e andar; toggles de hitbox, alcance, área segura, bounds visuais, destinos, estados IA, alvos, vagas e trajetórias.
+- [ ] Mostrar FPS/frame time, sobreposições lógicas, tempo fora da tela, trocas de alvo, deslocamento visual, número de tweens/efeitos e eventos de impacto; exportar configuração/replay.
+- [ ] Documentar como contribuir, testar e fazer rollback; incluir backup/export de save antes de mudanças.
+**Aceite:** baseline documentada, CI verificável, laboratório reproduz a mesma luta por seed, não escreve save/loot real, screenshots e métricas iniciais guardados; nenhuma alteração incidental na jogabilidade.
+
+## 10.1 — Movimentação, colisões, IA e câmera (P0)
+
+- [ ] Extrair atores visuais de Corridor.ts: root lógico/visual interpolado, sombra, sprite filho com offset local, overlays independentes. Nenhum tween pode escrever root/world position; limitar/cancelar offsets concorrentes e zerar ao morrer, mudar de andar ou desmontar.
+- [ ] Interpolar snapshots no render loop; tratar saltos intencionais (spawn, teleport, revive, floor reset) sem arrastar; manter simulação determinística e offline independente do FPS.
+- [ ] Unificar origem nos pés, profundidade/Y-sort de heróis, monstros e obstáculos; manter overlays e efeitos em camadas próprias.
+- [ ] Auditar raios/footprints de comuns, chefes, obstáculos, distância de contato e alcance; diferenciar sobreposição de silhuetas aceitável de interpenetração lógica proibida.
+- [ ] Revisar movimento contínuo com substeps/swept collision quando necessário, resolução de congestionamento, caminho alternativo, reserva de vagas e recuperação de stuck. Não permitir atravessar aliados/inimigos ou paredes por velocidade.
+- [ ] Refinar Utility AI sem apagar sistemas existentes: tanque segura frente/intercepta, melee ocupa vaga e flanqueia, assassino busca vulneráveis, ranged mantém faixa/linha de tiro, mago busca área, healer protege alcance dos aliados; monstros cercam e elites/chefes mantêm identidade. Histerese, leash e cooldown de decisões evitam dança/tremor.
+- [ ] Câmera exploração vs combate: bounds de heróis vivos (sprite inteiro) e inimigos prioritários, margem assimétrica para HUD/overlays, zoom adaptativo limitado com histerese e suavização; respeitar zoom/resize no cálculo e culling; evitar cortes, tremor e exposição do vazio.
+- [ ] Quando enquadramento não couber no zoom mínimo, reagrupar se taticamente possível ou indicar entidade fora do quadro; não teletransportar heróis. Nascimentos distantes podem ficar fora por intenção.
+- [ ] Adicionar testes unitários de câmera (grupo espalhado, boss, resize, limites, aspect ratios), regressão de colisão e testes determinísticos a 1/2/3×.
+**Aceite:** nenhuma escrita visual na posição lógica; ausência de atravessamento lógico em fixtures; todo herói ativo visível quando geometria/zoom permitem, fallback explícito quando não; sem tremedeira contínua; preservar resultados lógicos de fixtures sem alterações de regras.
+
+## 10.2 — Animações e peso do combate (P0/P1)
+
+- [ ] Definir máquina de estados visual: idle, walk/run, engage, windup, attack, recovery, cast, block, hit, evade, death/revive; prioridade e interrupções (morte > demais), transições e fallback.
+- [ ] Criar AnimationRegistry/AnimationController e AttackTimeline; eventos com identificador/tempo de simulação, fonte/alvo, família e impacto; deduplicar, cancelar em reset e respeitar pausa/velocidade.
+- [ ] Separar preparação, execução, impacto e recuperação. Sincronizar números/FX ao evento real de dano; projéteis reais usam run.shots; não duplicar projéteis nem calcular dano no render.
+- [ ] Ataques por família: espada, arma pesada, arco, cajado/magia, adaga, escudo, desarmado e criaturas; compartilhar clips por corpo/arma em vez de 90 especializações.
+- [ ] Criar metadados de atlas/spritesheets (direção, frame, duração, pivot/foot anchor, eventos, sockets para arma/escudo); coexistir com CSV e preservar personalização de cor, cabelo e equipamento.
+- [ ] Alvos iniciais de frames: idle 4, walk/run 6–8, espada 6–8, pesado 8–10, arco 6–8, conjuração 6–10, defesa/hit 3–4, esquiva 5–6, morte 6–8; ajustar pelo ritmo e orçamento artístico.
+- [ ] Efeitos contidos de corte, projétil, conjuração, impacto, hit flash, partículas, morte/revive; reduzir movimento e intensidade visual; sem tremor permanente ou deslocamento acumulado.
+- [ ] Testar ataque em quatro direções, golpes simultâneos, multialvo, DOT, crítico, escudo, cura, morte, ×3, pausa e reset.
+**Aceite:** ataques distinguíveis e sincronizados; arqueiro/mago não deslizam ao atacar; offsets locais retornam a zero; animações não sobrepõem descontroladamente, não mudam DPS nem duplicam hit; 1× legível e ×3 estável.
+
+## 10.3 — Direção artística e vertical slice Catacumbas (P1)
+
+- [ ] Criar guia visual: proporções menos caricatas, silhuetas legíveis, perspectiva top-down consistente, densidade e escala de pixels, paleta (#10151D, #30343D, #9A7546, #D4B77D, #863C39, #618D98), iluminação e contraste; art bible e critérios de licença.
+- [ ] Selecionar resolução de referência e escala/pixel snap coerentes; evitar blur, tearing e zoom pulsante.
+- [ ] Criar corpos-base de guerreiro/tanque, arqueiro/mago/healer; poses, arma/armadura visível e identidade de função. Atualizar estúdio/oficina para prévia animada, import/export de atlas e validação de anchors.
+- [ ] Esqueleto, ghoul e Rei dos Ossos com silhuetas e animações próprias, boss com ataques sinalizados e fases legíveis.
+- [ ] Tileset exclusivo das Catacumbas: pisos, rachaduras, muros, pilares, ossadas, sarcófagos, escadas, velas, tochas, variações e decoração; compatível com corredor procedural.
+- [ ] Camadas de sombra, oclusão, luz de tochas, vinheta moderada, partículas ambientais; não ocultar perigos ou alvos.
+- [ ] Vertical slice reproduzível do início ao chefe/escada, revisão visual em vídeo/capturas e comparação antes/depois.
+**Aceite:** uma região inteira visualmente consistente, combate legível e satisfatório em movimento; aprovação visual do proprietário antes de multiplicar assets.
+
+## 10.4 — Interface 2.0 (P1)
+
+- [ ] Preservar arquitetura React (Hud, IconRail, PartyBar, ModalHost) e reformular tokens/UI kit, tipografia, espaçamento, ícones e estados. Tema pedra/bronze, contraste e acessibilidade.
+- [ ] Redesenhar HUD com região/andar, progresso, ouro, XP/h e controles; deixar a arena protagonista; widget de sessão compacto, recolhível e sem cobrir área crítica.
+- [ ] Cards do grupo com retratos, função/classe, nível, HP/mana/XP, status e cooldowns; leitura imediata de risco.
+- [ ] Redesenhar ficha, inventário/equipamento (comparação, raridade, slots, stats), comércio, formação, classes e árvore de talentos; preservar ações, atalhos, filtros e persistência.
+- [ ] Padronizar modais, tooltips, toasts, notificações de loot/evolução, números de dano e cura; evitar excesso de nomes/barras/FX.
+- [ ] Revisar responsividade desktop/mobile e escala de UI, teclado, foco, contraste e reduzir movimento; verificar que canvas permanece montado e o jogo não pausa inadvertidamente.
+**Aceite:** telas principais consistentes, sem perda de funcionalidade; informações críticas visíveis sem sobrecarga; testes de UI e inspeção em 1280×720, 1920×1080 e viewport estreito.
+
+## 10.5 — Identidade das sete hunts (P1)
+
+- [ ] Catacumbas: validar padrão da vertical slice.
+- [ ] Floresta Sombria: árvores, raízes, neblina, vegetação e identidade dos lobos/bandidos/chefe.
+- [ ] Pântano Tóxico: água, lama, esporos, criaturas e perigos de veneno.
+- [ ] Minas Esquecidas: trilhos, madeira, minério, cristais e golems.
+- [ ] Fortaleza de Gelo: neve, gelo quebrado, muralhas, frio e criaturas.
+- [ ] Vulcão Ardente: lava, pedra vulcânica, brasas e ataques de fogo.
+- [ ] Templo Profano: altares, símbolos, rituais, arquitetura corrompida.
+- [ ] Tilesets e decoração exclusivos (não só paletas), iluminação/ambiente, monstros e chefes coerentes; checar geração, obstáculos, colisão, legibilidade e licenças por região.
+**Aceite:** sete hunts reconhecíveis por silhueta, arquitetura e paleta, com transições e combate estáveis.
+
+## 10.6 — Áudio, performance e polimento (P1)
+
+- [ ] Implementar áudio com desbloqueio por interação, mixer mestre/música/ambiente/FX e mute persistente; sons de passos, armas, criaturas, magias, impacto, loot raro e evolução, ambientes por bioma.
+- [ ] Limitar vozes simultâneas, pooling/culling de efeitos, cache/atlas de texturas, cleanup de tweens/listeners, estabilidade de memória; respeitar pausa e tab oculta.
+- [ ] Medir FPS/frame times e memória em dispositivo de referência declarado, ×1/×3 e sessão longa; meta inicial de 60 FPS quando hardware permitir, sem travamentos sustentados.
+- [ ] Validar saves antigos, migração/backup/import-export, progressão offline, retorno da aba, compra automática, revive, troca de hunt/andar e encerramento de sessão.
+- [ ] Regressão completa, playtest visual, acessibilidade, changelog e release candidata.
+**Aceite:** teste/build/typecheck verdes, nenhuma regressão de save/economia, sessão prolongada estável, áudio configurável e aprovação do proprietário.
+
+## 11.0 — Expansão de gameplay (P2, após aceite da Fase 10)
+
+- [ ] Revisar economia, drops, progressão, XP/h, ouro/h, consumo, dificuldade e builds usando balanceHarness e métricas reais. Respeitar regras existentes até revisão aprovada.
+- [ ] Variar encontros, elites, padrões de boss, objetivos e decisões de risco/recompensa.
+- [ ] Bestiário, descobertas/codex e recompensas de exploração.
+- [ ] Equipamentos e loot de longo prazo, efeitos e sinergias de builds, novos sinks e objetivos de endgame.
+- [ ] Revisar onboarding, formação, autosupplies e clareza da progressão; novas classes apenas se houver lacuna mecânica demonstrada.
+**Aceite:** propostas detalhadas e balanceadas individualmente, sem acumular conteúdo antes de consolidar experiência.
+
+## 4. Arquitetura-alvo (incremental)
+
+```text
+src/game/
+  core/                    # simulação, estado, eventos, persistência via adaptador
+  run/                     # IA, geometria, movimento, geração, câmera pura
+  data/                    # dados e balanceamento
+  art/                     # CSV + atlas/metadados, composição
+  presentation/
+    actors/                # HeroActor, MonsterActor
+    animation/             # AnimationController, AnimationRegistry
+    combat/                # AttackTimeline, ImpactEffects, DamageNumbers
+    camera/                # CameraController
+    environment/           # WorldRenderer, Lighting
+  scenes/                  # Corridor e CombatLab (ou rota DEV isolada)
+  systems/                 # regras existentes
+src/ui/                    # React, tokens, componentes e modais
+```
+
+Mover responsabilidades apenas quando necessário e em pequenos commits. GameEngine.ts pode ser dividido por domínio posteriormente, mantendo contratos públicos, saves e testes. Não criar arquivos vazios apenas para satisfazer a arquitetura.
+
+## 5. Protocolo de validação
+
+Antes de cada etapa: reproduzir o problema, definir fixture/seed, capturar métricas e baseline. Depois: npm test, npx tsc --noEmit, npm run build-nolog; testar visualmente os casos afetados. Não editar testes para esconder regressões; atualizar expectativas somente quando regras mudarem deliberadamente. Comparar resultados determinísticos, DPS, XP/h, ouro/h, consumo, mortes e duração de encontros quando lógica for alterada. Validar arte em movimento e não só screenshots.
+PR: listar tarefas fechadas, arquivos alterados, comandos/resultados reais, evidências, riscos, migração e rollback. Atualizar este roadmap e CHANGELOG no mesmo PR. Se um teste não puder ser executado, declarar pendente.
+
+## 6. Próxima ação
+
+Concluir 10.0: baseline executável, CI e laboratório. A primeira mudança visual será separar posição lógica de offsets de animação e corrigir Y-sort; em seguida colisões e câmera adaptativa. Só depois produzir animações/arte final.

@@ -1,0 +1,24 @@
+# Changelog — Tiny Dungeon
+
+Registre mudanças por fase, com links de commits, validação real e limitações. Não confundir tarefa planejada com implementação.
+
+## 2026-11-29 — Retomada / Fase 10.0
+
+### Documentação
+- Inventário do projeto e análise da arquitetura no baseline 4a55b1c.
+- Roadmap oficial 10.0–10.6 e 11.0: recuperação, laboratório, movimentação/IA/câmera, animações, arte, interface, sete hunts, áudio/polimento e expansão.
+- README específico do jogo e diagnóstico técnico inicial com protocolo de regressão.
+- Direção aprovada: preservar engine, construir vertical slice de Catacumbas e priorizar experiência visual antes de adicionar conteúdo.
+
+### Validação
+- Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta entrega documental.
+- Testes, typecheck, build, execução visual e baseline de desempenho ainda precisam ser registrados.
+
+## 2026-10-03 — Baseline anterior (histórico de commits)
+
+- [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db): aumento de monstros por andar; descarte de runs antigas; ajustes de testes.
+- [351393e](https://github.com/Freyakazoide/tiny-dungeon/commit/351393e1ab09c03e53f2a91c85fd6690da3cb988): andares de oito chunks, escada após chefe, dificuldade crescente e corredor mais largo.
+- [93c4c15](https://github.com/Freyakazoide/tiny-dungeon/commit/93c4c15a4f5a5aaf5aff84b96970b15d6d7311df): ritmo por hunt e limite de afastamento na esquiva.
+- [256a5ce](https://github.com/Freyakazoide/tiny-dungeon/commit/256a5ce33c4e34784ab91a14f3d94dda9dc8189b): golpes de assinatura, foco e flanqueamento.
+- [c41ad97](https://github.com/Freyakazoide/tiny-dungeon/commit/c41ad979a454fdb0d7d574976e244edc92f01d90): câmera, Utility AI, ondas e ritmo.
+- Histórico anterior: documentação das fases 5–7 em docs/ e histórico Git. Os números históricos não representam necessariamente o estado atual.
