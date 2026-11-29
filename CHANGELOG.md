@@ -128,3 +128,6 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 
 ### Planejamento — consolidação e FX 2.0
 - Reordenado ROADMAP após feedback de retratos/editor inconsistentes: B.2 fonte única, C magias, B.3 modularidade e animações, D interface/ícones, E validação e retirada seletiva do legado, depois regiões. Apenas documentação. CI anterior 755/759, typecheck/build aprovados, regressões pendentes.
+
+### 10.4B.2 — seleção compartilhada e preview PNG
+- Classificação por IDs do catálogo, editor com quatro direções e cores em edição, ficha acompanha draft e reseta na troca de personagem. Fallback explícito, sem remoção de sprites antigos. Áudio retirado do roadmap.

@@ -122,3 +122,6 @@ Tema 10.4A confirmado visualmente pelo proprietário. Novos retratos são idle f
 
 ## Replanejamento visual após 10.4B.1
 O proprietário identificou inconsistência entre retratos novos e antigos e editor clássico. A sequência oficial está no ROADMAP: B.2 unifica seleção/preview e troca de personagem; C prioriza arte e importação de magias; B.3 completa famílias, reações e camadas; D ícones/menus; E validação e retirada seletiva do legado. Preservar personalização e estética aprovada. Produzir arte diretamente no repositório, não pranchas isoladas. Não declarar novos sprites ou FX completos apenas por existir importador. Nenhuma alteração de runtime neste registro.
+
+## Escopo confirmado
+Sem áudio de qualquer espécie, por decisão expressa do proprietário. Resolvedor compartilhado e preview PNG em quatro direções são a primeira implementação B.2; camadas de formas e novas famílias ainda pendentes. Não declarar cobertura integral.

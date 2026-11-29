@@ -145,3 +145,5 @@ select,input[type="text"],input[type="search"],input[type="number"],textarea{bac
 .it-slot.sel{outline:1px solid var(--gold);outline-offset:1px}
 .ch-req .ch-top{font-variant-numeric:tabular-nums}
 @media(max-width:900px){.ch-sheet{grid-template-columns:1fr}.it-doll{grid-template-columns:repeat(3,minmax(0,100px))}}
+
+.ap-preview.ap-preview-four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;justify-items:center;align-items:center;padding:8px}.ap-preview-four .ap-frame{width:100%;max-width:98px;height:96px;object-fit:contain;image-rendering:pixelated}.ap-art-status{display:block;color:var(--muted);font-size:10px;line-height:1.4;margin:5px 0}.ch-edit input:not([type]){color:var(--text);background:#141019;border:1px solid #66504d;padding:6px;max-width:100%}

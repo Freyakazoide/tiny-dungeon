@@ -8,9 +8,9 @@ describe('Retratos de herói importados',()=>{
  it('seleciona pela arma e preserva fallback quando não há atlas',()=>{
   const look=defaultLookFor(0);
   expect(portraitArt({look,equipment:{weapon:'rusty_sword'}})).toBe('guerreiro');
-  expect(portraitArt({look,equipment:{weapon:'short_bow'}})).toBe('arqueiro');
-  expect(portraitArt({look,equipment:{weapon:'oak_staff'}})).toBe('mago');
-  expect(portraitArt({look,equipment:{weapon:'iron_axe'}})).toBeUndefined();
+  expect(portraitArt({look,equipment:{weapon:'oak_bow'}})).toBe('arqueiro');
+  expect(portraitArt({look,equipment:{weapon:'apprentice_staff'}})).toBe('mago');
+  expect(portraitArt({look,equipment:{weapon:'knuckle_wraps'}})).toBeUndefined();
   expect(portraitArt({look})).toBeUndefined();
  });
  it('recorta margens sem distorcer e aplica máscara sem alterar raster base',()=>{

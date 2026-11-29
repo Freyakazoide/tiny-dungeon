@@ -44,7 +44,7 @@ export function CharacterSheet({ state, character }: { state: GameState; charact
   const { profile } = character, stats = characterStats(character, state), needed = xpForLevel(profile.level);
   const [name, setName] = useState(character.name), [editing, setEditing] = useState(false), [draftLook, setDraftLook] = useState<Look | null>(null);
   useEffect(() => setName(character.name), [character.id, character.name]);
-  useEffect(() => setDraftLook(null), [character.id]);
+  useEffect(() => {setDraftLook(null);setEditing(false);}, [character.id]);
   const metrics = analyzerMetrics(state.analyzer), perSecond = metrics.xpPerHour / 3600;
   const xpEta = perSecond > 0 ? formatEta((needed - profile.xp) / perSecond) : null;
   const gates = nextGates(character), skills = Object.entries(gates.skills) as [keyof typeof PROFICIENCIES, { need: number; tier: number }][];
@@ -59,7 +59,7 @@ export function CharacterSheet({ state, character }: { state: GameState; charact
       <div className="ch-portrait pk-panel studs">
         <div className="ch-stage"><span className="ch-level"><b>{profile.level}</b><small>NÍVEL</small></span>
           <span className="ch-roles">{character.isTank && <span className="pk-tag esp">Tanque</span>}<span className="pk-tag afim">{character.row === 'front' ? 'Frente' : 'Trás'}</span></span>
-          <Avatar character={character} size={150} /></div>
+          <Avatar character={{...character,look:draftLook??character.look}} size={150} /></div>
         <small className="portrait-hint">Visual por arma equipada · cores da aparência</small>
         <div className="ch-name">{character.name}</div>
         <div className="ch-crumbs">{profile.classPath.map((id, i) => <span key={id}>{i > 0 && '› '}{i === profile.classPath.length - 1 ? <b>{CLASS_BY_ID[id].name}</b> : CLASS_BY_ID[id].name}</span>)}</div>
@@ -72,7 +72,7 @@ export function CharacterSheet({ state, character }: { state: GameState; charact
           <div className="pk-row"><input aria-label="Nome do personagem" value={name} maxLength={NAME_LIMIT} onChange={event => setName(event.target.value)} />
             <button type="button" className="pk-btn sm" onClick={() => gameStore.rename(character.id, name)}>Renomear</button></div>
           <div className="creation-sprite"><span>Aparência</span>
-            <AppearancePicker value={draftLook ?? character.look} restore={character.look} onChange={setDraftLook} label={`Aparência de ${character.name}`} />
+            <AppearancePicker key={character.id} character={character} value={draftLook ?? character.look} restore={character.look} onChange={setDraftLook} label={`Aparência de ${character.name}`} />
             <div className="pk-row"><button type="button" className="pk-btn sm primary" disabled={!draftLook} onClick={() => { if (draftLook && gameStore.setLook(character.id, draftLook)) setDraftLook(null); }}>Aplicar</button>
               <button type="button" className="pk-btn sm" onClick={() => { setDraftLook(null); setEditing(false); }}>Cancelar</button></div></div>
         </div>}

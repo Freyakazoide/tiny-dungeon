@@ -1,7 +1,7 @@
 # Tiny Dungeon — Roadmap oficial de desenvolvimento
 
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
-Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
+Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface e expansão descritas abaixo, em etapas verificáveis.
 
 **Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.4B.2 — consolidação dos sprites e editor; FX 2.0 é a próxima prioridade artística.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
@@ -157,14 +157,13 @@ Tema e arte-base já aprovados. A sequência abaixo prevalece sobre a antiga ord
 - [ ] Tilesets e decoração exclusivos (não só paletas), iluminação/ambiente, monstros e chefes coerentes; checar geração, obstáculos, colisão, legibilidade e licenças por região.
 **Aceite:** sete hunts reconhecíveis por silhueta, arquitetura e paleta, com transições e combate estáveis.
 
-## 10.6 — Áudio, performance e polimento (P1)
+## 10.6 — Performance e polimento (P1)
 
-- [ ] Implementar áudio com desbloqueio por interação, mixer mestre/música/ambiente/FX e mute persistente; sons de passos, armas, criaturas, magias, impacto, loot raro e evolução, ambientes por bioma.
-- [ ] Limitar vozes simultâneas, pooling/culling de efeitos, cache/atlas de texturas, cleanup de tweens/listeners, estabilidade de memória; respeitar pausa e tab oculta.
+- [ ] Pooling/culling de efeitos, cache/atlas de texturas, cleanup de tweens/listeners, estabilidade de memória; respeitar pausa e tab oculta.
 - [ ] Medir FPS/frame times e memória em dispositivo de referência declarado, ×1/×3 e sessão longa; meta inicial de 60 FPS quando hardware permitir, sem travamentos sustentados.
 - [ ] Validar saves antigos, migração/backup/import-export, progressão offline, retorno da aba, compra automática, revive, troca de hunt/andar e encerramento de sessão.
 - [ ] Regressão completa, playtest visual, acessibilidade, changelog e release candidata.
-**Aceite:** teste/build/typecheck verdes, nenhuma regressão de save/economia, sessão prolongada estável, áudio configurável e aprovação do proprietário.
+**Aceite:** teste/build/typecheck verdes, nenhuma regressão de save/economia, sessão prolongada estável, aprovação do proprietário.
 
 ## 11.0 — Expansão de gameplay (P2, após aceite da Fase 10)
 
@@ -263,3 +262,6 @@ Proprietário confirmou tema 10.4A no print e pediu substituir sprites antigos g
 
 ### Registro de replanejamento 10.4B.2 — 29/11/2026
 Feedback do proprietário: retratos mistos e editor de aparência ainda legado. Priorizar consistência dos sprites, e logo em seguida FX de magia; agrupar produção/importação no catálogo comum, entregar commits testáveis, não enviar imagens soltas. Não remover arte legada antes de paridade. CI 46322032271: 755/759, dois testes novos de retratos passaram, TypeScript e build passaram. Pendências: teste de texturas, viradas Floresta Sombria 16 > 8, XP/h Vulcão .157 < .4, ouro Catacumbas 1.6548 > 1.6, RPC timeout. Revisão apenas documental, nenhuma correção de runtime nesta entrega.
+
+### 10.4B.2 — primeira implementação e decisão de escopo
+Proprietário aprovou o pacote e excluiu áudio integralmente: sem música, sons, mixer, ambientação sonora ou dependências de áudio. Resolvedor visual centralizado por IDs reais do catálogo (português/inglês), família explícita sem atlas; combate principal e retratos compartilham seleção. Editor de aparência utiliza PNG nas quatro direções e cores em edição, com fallback identificado, ficha reflete draft e troca de personagem fecha editor. Penteados/elmos/capa removível e famílias sem arte continuam pendentes em B.3; não remover legado. CI/aceite visual pendentes.
