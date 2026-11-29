@@ -55,7 +55,7 @@ As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar
 - [x] Inventariar estado do repositório, commits, sistemas e pontos de risco.
 - [x] Criar README real, ROADMAP e CHANGELOG; preservar documentação histórica e crédito do template.
 - [x] Corrigir nome, descrição, URLs e versão do package.json/package-lock de forma consistente; preservar dependências e atribuições. Identidade interna inicial: 0.10.0-alpha.0 (não é release).
-- [ ] Executar npm ci, npm test, npx tsc --noEmit, npm run build-nolog na baseline; registrar resultados e falhas preexistentes.
+- [ ] Concluir baseline executável. CI inicial do PR #2: npm ci passou; 656/657 testes passaram, falha preexistente de ouro/h da Floresta Sombria e timeout RPC do Vitest. Typecheck/build ainda pendentes; detalhes em docs/fase10-baseline.md.
 - [ ] Validar CI em PR/push com Node 22, testes, typecheck e build; configuração incluída nesta etapa, execução verde ainda pendente. Deploy condicionado às validações.
 - [ ] Validar Laboratório de Combate DEV-only: primeira implementação em /lab.html, GameEngine isolado e arena Phaser real, sem inicializar GameStore/persistência; CI e teste visual pendentes. Integrar devTools/balanceHarness posteriormente.
 - [ ] Presets determinísticos por seed: 1×1, grupo contra 5/10/20 monstros, corredor estreito, esquina, emboscada, arqueiro/mago, chefe, morte/revive, troca de andar; disponibilizar velocidades 0.25/0.5/1/2/3×, pause, step, reset e replay.

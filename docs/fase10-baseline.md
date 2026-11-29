@@ -1,7 +1,7 @@
 # Fase 10 — Baseline e roteiro de regressão
 
 Base: 4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db, 03/10/2026. Revisão estática: 29/11/2026.
-Este arquivo complementa o [roadmap](../ROADMAP.md). Resultados de execução: **pendentes**. Não há evidência de FPS, teste ou build nesta revisão.
+Este arquivo complementa o [roadmap](../ROADMAP.md). Resultados iniciais de CI disponíveis para o PR #2 (infraestrutura sem alterações de gameplay). FPS e execução visual ainda pendentes.
 
 ## Preparação
 
@@ -50,11 +50,15 @@ A simulação decide posição, dano e tempo. A apresentação lê snapshots e e
 
 | Verificação | Baseline | Após mudança |
 |---|---|---|
-| npm ci | Pendente | — |
-| npm test | Pendente (62 arquivos identificados, não executados) | — |
-| npx tsc --noEmit | Pendente | — |
-| npm run build-nolog | Pendente | — |
+| npm ci | Sucesso no PR #2 | — |
+| npm test | 656/657 passaram; 61/62 arquivos; 1 erro não tratado | — |
+| npx tsc --noEmit | Pulado após falha de teste | — |
+| npm run build-nolog | Pulado após falha de teste | — |
 | M01–B01 | Pendente | — |
 | FPS/memória | Pendente | — |
 
 Não iniciar migração maciça de sprites ou regiões até validar movimentação, câmera e pipeline na vertical slice.
+
+## CI inicial — 29/11/2026
+
+[Execução 46258704731](https://github.com/Freyakazoide/tiny-dungeon/actions/runs/46258704731), commit e1b33db (PR #2, infraestrutura sem mudanças de gameplay): npm ci passou; 656 de 657 testes passaram. Falha em src/game/core/behavior.test.ts:166: razão ouro/h da Floresta Sombria 2.1754, limite inferior a 2. Vitest também registrou timeout de RPC onTaskUpdate. Typecheck e build foram pulados após a falha. Não alterar tolerâncias, balanceamento nem excluir testes para forçar resultado verde. Reproduzir separadamente e investigar variação por seed/IDs e carga do runner. A CI de PR passa a executar typecheck e build mesmo se testes falharem, mantendo o resultado final de falha; deploy continua condicionado aos três.

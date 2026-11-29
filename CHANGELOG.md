@@ -20,7 +20,7 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
-- Testes, typecheck, build, execução visual e baseline de desempenho ainda precisam ser registrados.
+- CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.
 
 ## 2026-10-03 — Baseline anterior (histórico de commits)
 
