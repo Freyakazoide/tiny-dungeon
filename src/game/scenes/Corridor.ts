@@ -481,7 +481,7 @@ export class Game extends Scene {
           const imported=swordHero?this.lab?.importedWarrior?.():undefined;
           const experimental=swordHero&&!!this.lab?.warrior32?.()&&!imported;
           if(experimental&&spec&&'direction'in v&&v.prototypeKey!==v.key){ensureSpriteAtlas(this,spec,true);v.prototypeKey=v.key;}
-          const frame=imported?importedAtlasFrame(this,imported,facing,pose):spec?(experimental?atlasFrame(this,spec,facing,pose,true):undefined)??atlasFrame(this,spec,facing,pose):undefined;
+          const frame=imported?importedAtlasFrame(this,imported,facing,pose,'direction'in v?v.look:undefined):spec?(experimental?atlasFrame(this,spec,facing,pose,true):undefined)??atlasFrame(this,spec,facing,pose):undefined;
           if(frame){
             authored=frame.frame.authored;
             if(v.body.texture.key!==frame.key||v.body.frame.name!==frame.frame.id)v.body.setTexture(frame.key,frame.frame.id);

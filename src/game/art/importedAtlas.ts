@@ -1,5 +1,6 @@
 import {ATLAS_DIRECTIONS,resolveClip,frameAtProgress,type Atlas,type AtlasFrame,type Clip,type PixelPoint} from './animationAtlas';
-import type {Direction} from './render';
+import type {Direction,Raster} from './render';
+import {validateColorMask,type ColorMask} from './colorMask';
 import type {ActionPhase,Family} from '../presentation/animation/AnimationRegistry';
 import type {Pose} from '../presentation/animation/AnimationController';
 
@@ -64,10 +65,31 @@ export function pngDimensions(bytes:Uint8Array){
  requireThat(integer(width,1,MAX_DIM)&&integer(height,1,MAX_DIM),'PNG excede 2048×2048');
  return {width,height};
 }
-export async function importAtlas(png:Blob,json:Blob):Promise<Atlas>{
+export interface PersonalizedAtlas extends Atlas {colorMask?:ColorMask}
+function declaresMask(raw:unknown):boolean{
+ if(!record(raw)||raw.customization===undefined)return false;
+ const c=raw.customization;
+ requireThat(record(c)&&c.version===1&&c.mask==='atlas_mask.png','Personalização inválida: use version 1 e atlas_mask.png');
+ return true;
+}
+async function decodeMask(png:Blob,width:number,height:number):Promise<Raster>{
+ requireThat(png.size>0&&png.size<=MAX_PNG_BYTES,'Máscara PNG vazia ou maior que 8 MiB');
+ const size=pngDimensions(new Uint8Array(await png.slice(0,33).arrayBuffer()));
+ requireThat(size.width===width&&size.height===height,'Máscara deve ter as dimensões do atlas');
+ const img=await createImageBitmap(png,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+ try{
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});requireThat(ctx,'Canvas indisponível');
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(img,0,0);
+  return {width,height,data:ctx.getImageData(0,0,width,height).data};
+ }finally{img.close();}
+}
+export async function importAtlas(png:Blob,json:Blob,maskPng?:Blob):Promise<PersonalizedAtlas>{
  requireThat(png.size>0&&png.size<=MAX_PNG_BYTES,'PNG excede 8 MiB ou está vazio');
  requireThat(json.size>0&&json.size<=MAX_JSON_BYTES,'JSON excede 1 MiB ou está vazio');
- const m=validateImportedManifest(JSON.parse(await json.text()));
+ const raw:unknown=JSON.parse(await json.text());
+ const m=validateImportedManifest(raw);
+ requireThat(!declaresMask(raw)||maskPng,'Manifesto exige a máscara atlas_mask.png');
  const size=pngDimensions(new Uint8Array(await png.slice(0,33).arrayBuffer()));
  requireThat(size.width===m.width&&size.height===m.height,'Dimensões do PNG e manifesto não coincidem');
  const img=await createImageBitmap(png);
@@ -82,7 +104,9 @@ export async function importAtlas(png:Blob,json:Blob):Promise<Atlas>{
    for(let y=f.y;y<f.y+f.h;y++)for(let x=f.x;x<f.x+f.w;x++){const a=data[(y*m.width+x)*4+3];if(a)visible=true;else transparent=true;}
    requireThat(visible&&transparent,'Quadro vazio ou sem transparência: '+f.id);
   }
-  return {...m,raster:{width:m.width,height:m.height,data}};
+  const raster={width:m.width,height:m.height,data};
+  const colorMask=maskPng?validateColorMask(raster,await decodeMask(maskPng,m.width,m.height)):undefined;
+  return {...m,raster,colorMask};
  }finally{img.close();}
 }
 /** Nunca alterna de atlas quando um estado não existe. Repouso da mesma direção é fallback visual explícito. */
@@ -95,9 +119,13 @@ export function stableFrame(a:Pick<Atlas,'frames'|'clips'>,dir:Direction,pose:Po
 export function missingSwordClips(a:Pick<Atlas,'clips'>):string[]{
  return ATLAS_DIRECTIONS.flatMap(d=>PHASES.filter(p=>!resolveClip(a,d,p,p==='cast'?'spell':'sword')).map(p=>d+'/'+p));
 }
-export async function loadProjectAtlas():Promise<Atlas>{
+export async function loadProjectAtlas():Promise<PersonalizedAtlas>{
  const path=import.meta.env.BASE_URL+'arte-importada/guerreiro/';
  const [p,j]=await Promise.all([fetch(path+'atlas.png'),fetch(path+'atlas.json')]);
  requireThat(p.ok&&j.ok,'Atlas do projeto ausente. Coloque atlas.png e atlas.json em public/arte-importada/guerreiro.');
- return importAtlas(await p.blob(),await j.blob());
+ const json=await j.blob();requireThat(json.size<=MAX_JSON_BYTES,'JSON excede 1 MiB');
+ const raw:unknown=JSON.parse(await json.text());
+ let mask:Blob|undefined;
+ if(declaresMask(raw)){const response=await fetch(path+'atlas_mask.png');requireThat(response.ok,'atlas_mask.png não encontrado');mask=await response.blob();}
+ return importAtlas(await p.blob(),json,mask);
 }

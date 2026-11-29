@@ -87,6 +87,9 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - Importador de atlas PNG + manifesto JSON, validação estrutural e transparência, estúdio e laboratório com carregamento local ou do projeto, modelo JSON, escala 2× fixa. Sem arte final nova nesta entrega.
 - Protótipo 32×48 não alterna para 24×32 em cast/recuperação sem clip: mantém o mesmo atlas e usa repouso. Âncora e escala constantes; nenhum ajuste de gameplay. Protótipo procedural fica como comparação, não aprovado artisticamente.
 
+### 10.3A.2 — máscara de cores do PNG
+- Contrato opcional de máscara indexada RGBA, validação de dimensões, tons e pixels opacos; rampas de cor para pele, cabelo, armadura/tecido e capa, sem alteração do Look existente. Atlas por aparência no laboratório e prévia de cores no estúdio. Arte final e camadas de equipamento/penteado continuam pendentes.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.

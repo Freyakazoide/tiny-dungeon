@@ -1,9 +1,10 @@
 import type { Scene } from 'phaser';
-import { stableFrame } from './importedAtlas';
+import { stableFrame,type PersonalizedAtlas } from './importedAtlas';
+import {maskLookKey,recolorRaster} from './colorMask';
 import { buildWarriorAtlas } from './warriorPrototype';
 import { buildSpriteAtlas, frameAtProgress, resolveClip, type Atlas, type AtlasFrame } from './animationAtlas';
 import { rasterToCanvas, type SpriteSpec, type Direction } from './render';
-import { lookKey } from './look';
+import { lookKey,type Look } from './look';
 import type { Pose } from '../presentation/animation/AnimationController';
 
 const cache=new WeakMap<Scene['textures'],Map<string,Atlas>>();
@@ -33,10 +34,12 @@ export function atlasFrame(scene:Scene,s:SpriteSpec,dir:Direction,pose:Pose,prot
 }
 
 /** Um atlas importado por instância do laboratório. A textura nunca é descartada com atores em uso. */
-export function importedAtlasFrame(scene:Scene,a:Atlas,dir:Direction,pose:Pose):{key:string;frame:AtlasFrame}|undefined{
- const key='td-imported-warrior';
+const importedIds=new WeakMap<Atlas,number>();let nextImportedId=0;
+export function importedAtlasFrame(scene:Scene,a:PersonalizedAtlas,dir:Direction,pose:Pose,look?:Look):{key:string;frame:AtlasFrame}|undefined{
+ let id=importedIds.get(a);if(id===undefined){id=++nextImportedId;importedIds.set(a,id);}
+ const key='td-imported-warrior-'+id+'-'+maskLookKey(a.colorMask,look);
  if(!scene.textures.exists(key)){
-  try{const t=scene.textures.addCanvas(key,rasterToCanvas(a.raster));if(!t)return;t.setFilter(1);for(const f of a.frames)t.add(f.id,0,f.x,f.y,f.w,f.h);}
+  try{const raster=a.colorMask&&look?recolorRaster(a.raster,a.colorMask,look):a.raster;const t=scene.textures.addCanvas(key,rasterToCanvas(raster));if(!t)return;t.setFilter(1);for(const f of a.frames)t.add(f.id,0,f.x,f.y,f.w,f.h);}
   catch(e){if(scene.textures.exists(key))scene.textures.remove(key);console.warn('PNG importado indisponível',e);return;}
  }
  const frame=stableFrame(a,dir,pose);return frame?{key,frame}:undefined;

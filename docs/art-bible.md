@@ -95,3 +95,6 @@ Implementado atlas experimental 32×48 para espada, 148 quadros (4 direções ×
 
 ## Revisão de direção A.1b
 O proprietário rejeitou a qualidade visual e o perfil lateral do protótipo procedural e relatou mudanças abruptas de tamanho. Congelar essa arte como experimento; não multiplicar bases procedurais. A produção deve usar PNG de pixel art autoral ou licenciado, revisado quadro a quadro, com célula/pivot estáveis. Importação de PNG + manifesto agora é o caminho de validação DEV; não promove automaticamente ao jogo principal. O primeiro PNG definitivo ainda deve ser produzido/selecionado e aprovado. Sem promessa de qualidade SNES apenas por troca de formato.
+
+## Personalização aprovada
+O proprietário aprovou o conceito visual de guerreiro com armadura metálica, capa vermelha e cabelo detalhado, e solicitou preservar a personalização atual. O contrato em [personalizacao-arte.md](personalizacao-arte.md) usa máscara indexada e rampas de tom, com futuras camadas para formas e acessórios. A prancha conceitual não é um atlas utilizável; arte final e máscara precisam ser produzidas e validadas antes de promover ao jogo principal.

@@ -17,3 +17,6 @@ O protótipo procedural foi rejeitado. Use Aseprite/LibreSprite, um artista ou u
 
 ## Por que mudou o tamanho?
 A condição anterior exigia que o estado fosse suportado pelo atlas 32×48. Ao lançar magia, voltava ao 24×32 e depois ao maior. Agora a seleção depende da arma equipada e opção visual, não do estado do ataque. Sem clip específico usa idle do mesmo atlas. Zoom automático ainda varia o tamanho de toda a cena (inclusive monstros), independente do atlas.
+
+## Personalização opcional
+Consulte [máscara e contrato de cores](personalizacao-arte.md). PNG sem máscara continua intacto. PNG com máscara utiliza apenas regiões marcadas; o estúdio exporta a prévia recolorida como imagem simples, não exporta a máscara automaticamente. A aparência do jogo principal não muda nesta fase.
