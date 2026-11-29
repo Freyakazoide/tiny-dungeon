@@ -27,4 +27,4 @@ export function sampleMotion(m: Motion | undefined, delta: number): { motion?: M
 export type Rect = { left: number; top: number; right: number; bottom: number };
 export const intersects = (a: Rect, b: Rect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 export const outside = (a: Rect, b: Rect) => a.left < b.left || a.right > b.right || a.top < b.top || a.bottom > b.bottom;
-export interface VisualSample { outsideSafe: number; outsideViewport: number; spritePairs: number; maxOffset: number; maxFootLag?:number }
+export interface VisualSample { outsideSafe: number; outsideViewport: number; spritePairs: number; maxOffset: number; maxFootLag?:number; zoom?:number; constrained?:boolean; safeSpriteCount?:number }

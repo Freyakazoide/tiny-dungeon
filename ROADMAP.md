@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.1D em validação, 10.1C com feedback positivo e CI global ainda pendente.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.1E em validação; 10.1D com feedback positivo, CI global ainda pendente.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -67,12 +67,12 @@ As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar
 ## 10.1 — Movimentação, colisões, IA e câmera (P0)
 
 - [ ] Primeira separação visual aprovada pelo proprietário em 29/11 e quatro testes de visualMotion passaram. CI global ainda falha; extrair atores visuais de Corridor.ts: root lógico/visual interpolado, sombra, sprite filho com offset local, overlays independentes. Nenhum tween pode escrever root/world position; limitar/cancelar offsets concorrentes e zerar ao morrer, mudar de andar ou desmontar.
-- [ ] Validar filtro de snapshots no render loop: aproximação exponencial de 28ms simulados, atraso limitado a 18px, sem extrapolação, snap em saltos >128px/reset/morte/revive/pausa. Marcha por deslocamento real renderizado, cadência limitada e idle quando para. A/B no laboratório e 7 testes puros; simulação não alterada.
+- [x] Filtro de snapshots no render loop aprovado visualmente pelo proprietário; sete testes passaram, typecheck/build verdes: aproximação exponencial de 28ms simulados, atraso limitado a 18px, sem extrapolação, snap em saltos >128px/reset/morte/revive/pausa. Marcha por deslocamento real renderizado, cadência limitada e idle quando para. A/B no laboratório e 7 testes puros; simulação não alterada.
 - [x] Y-sort por pés na faixa comum de profundidade, nomes/barras em camada própria; proprietário observou melhora em cenários de grupo. Refinamento visual continua na 10.3.
 - [ ] Auditar raios/footprints de comuns, chefes, obstáculos, distância de contato e alcance; diferenciar sobreposição de silhuetas aceitável de interpenetração lógica proibida.
 - [ ] Validar primeira colisão contínua implementada: segmento contra corpos, amostragem de paredes, passo parcial, separação sem criar novas penetrações, reservas globais entre anéis; tolerância .02 célula. Testes e inspeção visual pendentes. Revisar congestionamento e recuperação de stuck com métricas.
 - [ ] Refinar Utility AI sem apagar sistemas existentes: tanque segura frente/intercepta, melee ocupa vaga e flanqueia, assassino busca vulneráveis, ranged mantém faixa/linha de tiro, mago busca área, healer protege alcance dos aliados; monstros cercam e elites/chefes mantêm identidade. Histerese, leash e cooldown de decisões evitam dança/tremor.
-- [ ] Câmera exploração vs combate: bounds de heróis vivos (sprite inteiro) e inimigos prioritários, margem assimétrica para HUD/overlays, zoom adaptativo limitado com histerese e suavização; respeitar zoom/resize no cálculo e culling; evitar cortes, tremor e exposição do vazio.
+- [ ] Validar implementação de câmera adaptativa: zoom 0.70–1.65, preferência exploração 1.12 e combate 1.55, bounds dos sprites + destino, HUD compensado, painel de sessão medido e culling por viewport real. Câmera exploração vs combate: bounds de heróis vivos (sprite inteiro) e inimigos prioritários, margem assimétrica para HUD/overlays, zoom adaptativo limitado com histerese e suavização; respeitar zoom/resize no cálculo e culling; evitar cortes, tremor e exposição do vazio.
 - [ ] Quando enquadramento não couber no zoom mínimo, reagrupar se taticamente possível ou indicar entidade fora do quadro; não teletransportar heróis. Nascimentos distantes podem ficar fora por intenção.
 - [ ] Adicionar testes unitários de câmera (grupo espalhado, boss, resize, limites, aspect ratios), regressão de colisão e testes determinísticos a 1/2/3×.
 **Aceite:** nenhuma escrita visual na posição lógica; ausência de atravessamento lógico em fixtures; todo herói ativo visível quando geometria/zoom permitem, fallback explícito quando não; sem tremedeira contínua; preservar resultados lógicos de fixtures sem alterações de regras.

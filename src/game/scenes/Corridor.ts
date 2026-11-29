@@ -15,7 +15,8 @@ import { lookKey, type Look } from '../art/look';
 import { TOMBSTONE_TEXTURE, TRAP_TEXTURE, cellTexture, characterTexture, ensureLookTextures, monsterTexture, obstacleTexture, type CellKind } from '../art/textures';
 import type { FxKind } from '../systems/spellFx';
 import { CHUNK_LEN, FLOOR_CHUNKS, RunPlan } from '../run/plan';
-import { newCamera, stepCamera, relevantFoes, safeArea } from '../run/camera';
+import { relevantFoes } from '../run/camera';
+import { newAdaptiveCamera, stepAdaptiveCamera, visibleRect, usableRect, normalizeInsets, hudPosition, phaserScroll, type Insets, type FrameRect } from '../run/adaptiveCamera';
 import { aggroGroups, freeNear, homePoint, radiusOf, RADIUS, ringPoint } from '../run/world';
 import { perp } from '../run/geom';
 import { playAttackFx } from './effects';
@@ -42,7 +43,13 @@ export class Game extends Scene {
   private unsubscribeFx?: () => void;
   private plan?: RunPlan;
   private planKey = '';
-  private cam = newCamera();
+  private cam = newAdaptiveCamera();
+  private frameView = {w:20,h:11};
+  private frameInsets:Insets={left:.55,right:.55,top:.7,bottom:.9};
+  private panelInset=0;
+  private nextPanelMeasure=0;
+  private dropHud!:Phaser.GameObjects.Container;
+  private cameraNotice!:Phaser.GameObjects.Text;
   private camView = { w: 20, h: 11 };
   private title!: Phaser.GameObjects.Text;
   private status!: Phaser.GameObjects.Text;
@@ -60,7 +67,7 @@ export class Game extends Scene {
   private dead = false;
 
   private pendingFx: GameFx[] = [];
-  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; smooth?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
+  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
 
   /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
   setDebug(enabled: boolean) {
@@ -68,21 +75,16 @@ export class Game extends Scene {
     if (!enabled && this.debug) { this.debug.destroy(); this.debug = undefined; this.debugLabels.forEach(t => t.destroy()); this.debugLabels = []; }
   }
   labView() {
-    const state = this.engine.getSnapshot(), area = safeArea({ x: this.cam.x, y: this.cam.y }, this.camView), camera = this.cameras.main;
-    const safe = { left: px(area.x0), right: px(area.x1), top: px(area.y0), bottom: px(area.y1) };
-    const viewport = { left: camera.scrollX, top: camera.scrollY, right: camera.scrollX + this.scale.width, bottom: camera.scrollY + this.scale.height };
+    const state = this.engine.getSnapshot(), area=usableRect(this.cam,this.frameView,this.cam.zoom,this.frameInsets);
+    const toPx=(r:FrameRect):Rect=>({left:px(r.left),right:px(r.right),top:px(r.top),bottom:px(r.bottom)});
+    const safe=toPx(area),viewport=toPx(visibleRect(this.cam,this.frameView,this.cam.zoom));
     const heroes = [...this.heroes.values()].filter(v => !v.dead), monsters = [...this.enemies.values()].filter(v => v.container.visible);
-    const bounds = (v: HeroView | MonsterView): Rect => {
-      const x = v.container.x + v.body.x, y = v.container.y + v.body.y, w = v.body.displayWidth, h = v.body.displayHeight;
-      const top = v.body instanceof GameObjects.Sprite ? y - h : y - h / 2;
-      return { left: x - w / 2, right: x + w / 2, top, bottom: top + h };
-    };
-    const heroBounds = heroes.map(bounds), all = [...heroBounds, ...monsters.map(bounds)];
+    const heroBounds = heroes.map(v=>this.actorBounds(v)), all = [...heroBounds, ...monsters.map(v=>this.actorBounds(v))];
     let spritePairs = 0; all.forEach((a, i) => all.slice(i+1).forEach(b => { if (intersects(a,b)) spritePairs++; }));
     const maxOffset = Math.max(0, ...[...heroes,...monsters].map(v => Math.hypot(v.body.x, v.body.y - v.baseY)));
     const maxFootLag=Math.max(0,...[...heroes,...monsters].map(v=>v.feet?footLag(v.feet):0));
-    const outsideSafe = this.livingHeroPoints(state).filter(p => p.x < area.x0 || p.x > area.x1 || p.y < area.y0 || p.y > area.y1).length;
-    return { outsideSafe, outsideViewport: heroBounds.filter(b => outside(b,viewport)).length, spritePairs, maxOffset, maxFootLag, safeSpriteCount: heroBounds.filter(b => outside(b,safe)).length, viewport: { ...this.camView } };
+    const outsideSafe = this.livingHeroPoints(state).filter(p => p.x < area.left || p.x > area.right || p.y < area.top || p.y > area.bottom).length;
+    return { outsideSafe, outsideViewport: heroBounds.filter(b => outside(b,viewport)).length, spritePairs, maxOffset, maxFootLag, zoom:this.cam.zoom, constrained:this.cam.constrained, safeSpriteCount: heroBounds.filter(b => outside(b,safe)).length, viewport: { ...this.camView } };
   }
 
   create() {
@@ -92,6 +94,8 @@ export class Game extends Scene {
     const bg = this.add.rectangle(0, 0, 470, 58, 0x0a0d12, .86).setStrokeStyle(2, 0xd1ad58, .8);
     this.bannerText = this.add.text(0, 0, '', { fontFamily: 'Georgia', fontSize: '19px', color: '#f1d796', align: 'center', stroke: '#050608', strokeThickness: 4 }).setOrigin(.5);
     this.banner = this.add.container(0, 0, [bg, this.bannerText]).setScrollFactor(0).setDepth(101).setVisible(false);
+    this.dropHud=this.add.container(0,0).setScrollFactor(0).setDepth(100);
+    this.cameraNotice=this.add.text(0,0,'',{fontSize:'12px',color:'#ffd48a',stroke:'#080b10',strokeThickness:4,align:'center'}).setOrigin(.5).setScrollFactor(0).setDepth(102).setVisible(false);
     this.input.keyboard?.on('keydown-F3', (e: KeyboardEvent) => { e.preventDefault(); this.setDebug(!this.debug); });
     this.telegraph = this.add.graphics().setDepth(3);
     this.shotsG = this.add.graphics().setDepth(40);
@@ -112,8 +116,12 @@ export class Game extends Scene {
   }
   private layoutHud() {
     const { width, height } = this.scale;
-    this.status.setPosition(width / 2, height - 22).setWordWrapWidth(Math.min(850, width - 40));
-    this.banner.setPosition(width / 2, height / 2 - 120);
+    const z=this.cam.zoom, viewport={w:width,h:height}, place=(o:Phaser.GameObjects.Text|Phaser.GameObjects.Container,x:number,y:number,scale=1)=>{const p=hudPosition({x,y},viewport,z);o.setPosition(p.x,p.y).setScale(scale/z);};
+    const center=(width-Math.min(width*.45,this.panelInset))/2;
+    place(this.title,20,14);place(this.status,center,height-22);
+    this.status.setWordWrapWidth(Math.max(80,Math.min(850,width-this.panelInset-40)));
+    place(this.banner,center,Math.max(65,height/2-120),Math.min(1,Math.max(.25,(width-this.panelInset-24)/470)));
+    place(this.dropHud,0,0);place(this.cameraNotice,center,42);
   }
 
   update(_time: number, delta: number) {
@@ -142,7 +150,7 @@ export class Game extends Scene {
     if (key !== this.planKey || !this.plan) { const first = !!this.plan; this.plan = new RunPlan({ seed, huntId: state.huntId, capped: true, floor }); this.planKey = key; this.clearWorld(); if (first && state.run) this.cameras.main.fadeIn(900, 0, 0, 0); }
     return this.plan;
   }
-  private clearWorld() { for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam.init = false; for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
+  private clearWorld() { for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam = newAdaptiveCamera(); for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
   /** Posição (x, y) de um herói: da run, ou a formação de parada na entrada. */
   private heroPos(state: GameState, c: Character, index: number) {
     const p = state.run?.pos[c.id]; if (p) return p;
@@ -160,11 +168,23 @@ export class Game extends Scene {
     plan.ensure(plan.indexAt(anchor));
     // câmera: segue a ação (heróis vivos + inimigos relevantes) misturada com a âncora, com suavização e safe screen area (ver run/camera.ts)
     const here = plan.pathPoint(anchor), fwd = plan.forwardAt(anchor), heroes = this.livingHeroPoints(state), foes = state.monsters.filter(m => m.alive && m.x !== undefined).map(m => ({ x: m.x!, y: m.y! }));
-    this.camView = { w: width / CELL_PX, h: height / CELL_PX };
-    const inCombat = relevantFoes(heroes, foes).length > 0 || !!state.run?.windups?.length;
-    stepCamera(this.cam, { anchor: here, fwd, heroes, foes, inCombat, view: this.camView, dt: delta / 1000, speed: this.lab?.speed() ?? runtime.huntSpeed });
-    cam.setScroll(Math.round(px(this.cam.x) - width / 2), Math.round(px(this.cam.y) - height / 2));
-    const huntId = state.huntId, x0 = Math.floor(cam.scrollX / CELL_PX) - 1, x1 = Math.ceil((cam.scrollX + width) / CELL_PX) + 1, y0 = Math.floor(cam.scrollY / CELL_PX) - 1, y1 = Math.ceil((cam.scrollY + height) / CELL_PX) + 1;
+    this.measurePanel();
+    this.frameView={w:Math.max(1,width)/CELL_PX,h:Math.max(1,height)/CELL_PX};
+    this.frameInsets=normalizeInsets(this.frameView,{left:.55,right:.55+this.panelInset/CELL_PX,top:.8,bottom:.9});
+    const nearby=relevantFoes(heroes,foes), inCombat=nearby.length>0||!!state.run?.windups?.length;
+    const toCells=(r:Rect,pad=0):FrameRect=>({left:r.left/CELL_PX-pad,right:r.right/CELL_PX+pad,top:r.top/CELL_PX-pad,bottom:r.bottom/CELL_PX+pad});
+    // Inclui a posição renderizada e a posição de destino, com margem para nomes e reação de golpe.
+    const heroBounds=[...this.heroes.values()].filter(v=>!v.dead).map(v=>toCells(this.framingBounds(v),.16));
+    const foeBounds=state.monsters.filter(m=>m.alive&&m.x!==undefined&&nearby.some(p=>p.x===m.x&&p.y===m.y)).flatMap(m=>{const v=this.enemies.get(m.uid);return v?[toCells(this.framingBounds(v),.1)]:[];});
+    stepAdaptiveCamera(this.cam,{anchor:here,fwd,heroes,foes,heroBounds,foeBounds,inCombat,view:this.frameView,insets:this.frameInsets,dt:delta/1000,speed:this.lab?.speed()??runtime.huntSpeed,enabled:this.lab?.adaptive?.()!==false});
+    const z=this.cam.zoom;this.camView={w:this.frameView.w/z,h:this.frameView.h/z};
+    const scroll=phaserScroll({x:px(this.cam.x),y:px(this.cam.y)},{w:width,h:height});
+    cam.setZoom(z).setScroll(scroll.x,scroll.y);
+    this.layoutHud();
+    const visible=visibleRect(this.cam,this.frameView,z),safe=usableRect(this.cam,this.frameView,z,this.frameInsets);
+    const missed=[...this.heroes.values()].filter(v=>!v.dead&&outside(toCells(this.actorBounds(v)),safe));
+    this.cameraNotice.setVisible(missed.length>0&&this.cam.constrained).setText(missed.length?'Limite de enquadramento: '+missed.map(v=>v.name.text).join(', '):'');
+    const huntId = state.huntId, x0=Math.floor(visible.left)-1,x1=Math.ceil(visible.right)+1,y0=Math.floor(visible.top)-1,y1=Math.ceil(visible.bottom)+1;
     const keep = new Set<string>(), propKeep = new Set<string>();
     for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
       const kind = plan.cellKind(cx, cy); let tex: CellKind;
@@ -187,6 +207,26 @@ export class Game extends Scene {
     for (const [key, img] of this.tiles) if (!keep.has(key)) { img.destroy(); this.tiles.delete(key); }
     for (const [key, img] of this.props) if (!propKeep.has(key)) { img.destroy(); this.props.delete(key); }
     this.drawStairs(state, plan);
+  }
+
+  private actorBounds(v:HeroView|MonsterView):Rect {
+    const x=v.container.x+v.body.x,y=v.container.y+v.body.y,w=v.body.displayWidth,h=v.body.displayHeight;
+    const top=v.body instanceof GameObjects.Sprite?y-h:y-h/2;
+    return {left:x-w/2,right:x+w/2,top,bottom:top+h};
+  }
+  private framingBounds(v:HeroView|MonsterView):Rect {
+    const r=this.actorBounds(v),t=v.feet?.target,dx=t?t.x-v.container.x:0,dy=t?t.y-v.container.y:0;
+    const labelTop=v.name.y-v.name.height/2,labelBottom=v.name.y+v.name.height/2;
+    const l=Math.min(r.left,v.name.x-v.name.width/2),rr=Math.max(r.right,v.name.x+v.name.width/2),top=Math.min(r.top,labelTop),bottom=Math.max(r.bottom,labelBottom);
+    return {left:l+Math.min(0,dx),right:rr+Math.max(0,dx),top:top+Math.min(0,dy),bottom:bottom+Math.max(0,dy)};
+  }
+  private measurePanel() {
+    if(this.lab||this.time.now<this.nextPanelMeasure)return;
+    this.nextPanelMeasure=this.time.now+250;
+    const canvas=this.game.canvas.getBoundingClientRect(),panel=this.game.canvas.closest('.arena')?.querySelector('.session');
+    const p=panel?.getBoundingClientRect();
+    const intersects=p&&p.width>0&&p.height>0&&p.left<canvas.right&&p.right>canvas.left&&p.top<canvas.bottom&&p.bottom>canvas.top;
+    this.panelInset=intersects&&canvas.width>0?Math.min(this.scale.width*.4,Math.max(0,canvas.right-p.left+8)*this.scale.width/canvas.width):0;
   }
 
   /** Escada do fim do andar: degraus descendo para o escuro; apagada até o chefe cair, depois acende. */
@@ -235,7 +275,7 @@ export class Game extends Scene {
     const team = state.team.map(id => state.characters.find(c => c.id === id)).filter((c): c is Character => !!c && c.hp > 0), colors = [0xf0c24b, 0x5fd0ff, 0xb48cff, 0x7be08a];
     const colorOf = (id: string) => colors[Math.max(0, team.findIndex(c => c.id === id)) % colors.length];
     const rank = aggroGroups(team);
-    const sa = safeArea({ x: this.cam.x, y: this.cam.y }, this.camView); g.lineStyle(2, 0x6ee7a8, .55).strokeRect(px(sa.x0), px(sa.y0), px(sa.x1 - sa.x0), px(sa.y1 - sa.y0));   // safe screen area
+    const sa = usableRect(this.cam,this.frameView,this.cam.zoom,this.frameInsets); g.lineStyle(2, 0x6ee7a8, .55).strokeRect(px(sa.left), px(sa.top), px(sa.right - sa.left), px(sa.bottom - sa.top));   // safe screen area
     team.forEach(c => {
       const p = run.pos[c.id]; if (!p) return; const col = colorOf(c.id), tier = rank.findIndex(gr => gr.includes(c));
       g.lineStyle(2, col, .95).strokeCircle(px(p.x), px(p.y), px(RADIUS.unit));
@@ -416,7 +456,7 @@ export class Game extends Scene {
     if (fx.type === 'heal' && target) { const pulse = this.add.circle(target.x, target.y, 22, 0x62dd94, .18).setStrokeStyle(3, 0x8ff0b1).setDepth(9); this.tweens.add({ targets: pulse, scale: 1.8, alpha: 0, duration: 520, onComplete: () => pulse.destroy() }); this.floatText(fx.target ?? '', target.x, target.y - 42, `+${fx.value ?? 0}`, '#82f0aa'); }
     if (fx.type === 'revive' && target) { const v = this.actor(fx.target); if (v) this.resetMotion(v); const glow = this.add.circle(target.x, target.y, 18, 0xf5e6a8, .5).setStrokeStyle(3, 0xfff3c4).setDepth(12); this.tweens.add({ targets: glow, scale: 3, alpha: 0, duration: 800, ease: 'Cubic.easeOut', onComplete: () => glow.destroy() }); this.floatText(fx.target ?? 'revive', target.x, target.y - 30, fx.text ?? 'Revive!', '#ffe9a0'); }
     if (fx.type === 'death' && target) { const v = this.actor(fx.target); if (v) this.resetMotion(v); for (let i = 0; i < 7; i++) { const shard = this.add.circle(target.x, target.y, 3, 0xdcc89c).setDepth(10), angle = Math.PI * 2 / 7 * i; this.tweens.add({ targets: shard, x: target.x + Math.cos(angle) * 45, y: target.y + Math.sin(angle) * 45, alpha: 0, duration: 480, onComplete: () => shard.destroy() }); } }
-    if (fx.type === 'drop' && fx.text) { const l = this.add.text(this.scale.width / 2, this.scale.height - 60, fx.text, { fontFamily: 'Arial Black', fontSize: '15px', color: '#ffd36e', stroke: '#08090b', strokeThickness: 5 }).setOrigin(.5).setScrollFactor(0).setDepth(100); this.tweens.add({ targets: l, y: l.y - 30, alpha: 0, duration: 1400, onComplete: () => l.destroy() }); }
+    if (fx.type === 'drop' && fx.text) { const l = this.add.text(this.scale.width / 2, this.scale.height - 60, fx.text, { fontFamily: 'Arial Black', fontSize: '15px', color: '#ffd36e', stroke: '#08090b', strokeThickness: 5 }) .setOrigin(.5); this.dropHud.add(l); this.tweens.add({ targets: l, y: l.y - 30, alpha: 0, duration: 1400, onComplete: () => l.destroy() }); }
     if ((fx.type === 'stairs' || fx.type === 'wave') && fx.text) { this.bannerText.setText(fx.text); this.banner.setVisible(true).setAlpha(1); this.bannerUntil = this.time.now + (fx.type === 'wave' ? 1600 : 2200); }
     if (fx.type === 'recovery') { this.bannerUntil = 0; }
   }

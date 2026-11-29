@@ -42,10 +42,12 @@ export class LabSession {
   finished: 'victory' | 'defeat' | undefined;
   private fixtureIds = new Set<string>();
   overlapSteps = 0; peakOverlap = 0; overlapPairMs = 0;
-  outsideHeroMs = 0; peakSpritePairs = 0; peakOffset = 0; peakFootLag=0;
+  outsideHeroMs = 0; peakSpritePairs = 0; peakOffset = 0; peakFootLag=0; minZoom=Infinity; maxZoom=0; outsideSafeHeroMs=0; constrainedMs=0;
   sampleVisual(s: VisualSample, delta: number) {
     this.outsideHeroMs += s.outsideViewport * Math.min(100, Math.max(0, delta));
     this.peakSpritePairs = Math.max(this.peakSpritePairs, s.spritePairs); this.peakOffset = Math.max(this.peakOffset, s.maxOffset); this.peakFootLag=Math.max(this.peakFootLag,s.maxFootLag??0);
+    if(s.zoom!==undefined){this.minZoom=Math.min(this.minZoom,s.zoom);this.maxZoom=Math.max(this.maxZoom,s.zoom);}
+    const dt=Math.min(100,Math.max(0,delta));this.outsideSafeHeroMs+=(s.safeSpriteCount??0)*dt;this.constrainedMs+=s.constrained?dt:0;
   }
   constructor(config: LabConfig) {
     this.config = config;

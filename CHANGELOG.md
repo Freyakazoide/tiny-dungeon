@@ -41,6 +41,11 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - Laboratório: comparação suavização on/off e métrica de atraso dos pés. Sete testes puros adicionados. Nenhum ajuste de GameEngine, world, dano, velocidade, saves ou IA nesta etapa.
 - CI anterior (6ca217b): 682/683, quatro testes de cobertura aprovados, typecheck/build verdes; Floresta Sombria XP/h 0.2833 da referência contra mínimo .4 e timeout RPC. Investigar variabilidade antes de merge; sem retocar limites. Feedback do proprietário positivo; não foram fornecidas métricas dos dois presets.
 
+### Fase 10.1E — câmera adaptativa
+- Zoom 0.70–1.65, exploração preferida 1.12, combate 1.55; fit por bounds renderizados + destino e inimigos relevantes, afastamento prioritário para preservar heróis, aproximação gradual após histerese. Área útil assimétrica considera painel da sessão e HUD; limite mínimo mostra aviso. Culling usa viewport real em vez de scroll bruto. HUD com compensação de escala/posição; nomes/barras do mundo acompanham zoom.
+- Laboratório: opção zoom automático ou fixo 1×, zoom mínimo/máximo e métricas de enquadramento. Onze testes puros novos; ainda não executados. Não modifica simulação, dano ou IA.
+- Proprietário aprovou visualmente a fluidez 10.1D; CI anterior 689/690, sete testes novos passaram, typecheck/build verdes; falha Catacumbas ouro 1.656 vs limite 1.6 e timeout RPC. Não mascarados.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.
