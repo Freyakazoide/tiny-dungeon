@@ -14,6 +14,10 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - Identidade npm Tiny Dungeon, versão inicial 0.10.0-alpha.0 (sem release), URLs corrigidas e lockfile alinhado sem alteração de dependências.
 - Script typecheck e workflow de validação em PR; deploy condicionado a testes, typecheck e build. Resultado da execução ainda pendente.
 
+### Laboratório de Combate (primeira implementação)
+- /lab.html DEV-only com instância independente do motor, renderer Phaser real, seed, passos fixos de 50ms, modo procedural/controlado, solo/grupo de três, seleção de arma, hunt, andar, inimigo e quantidade, métricas e overlay F3.
+- Adicionados testes de parâmetros, isolamento, passos e reprodução por seed. Execução e inspeção visual ainda pendentes; controles de animação quadro a quadro, camadas separadas e métricas avançadas permanecem no roadmap.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - Testes, typecheck, build, execução visual e baseline de desempenho ainda precisam ser registrados.

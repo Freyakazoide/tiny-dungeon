@@ -13,7 +13,7 @@ RPG idle tático de fantasia medieval sombria em pixel art, com grupo autônomo,
 - Separar simulação determinística, IA/colisões e apresentação. Animação nunca determina dano por conta própria nem altera posição lógica.
 - Não alterar economia, cooldowns, progressão, saves ou regras de classe incidentalmente. Mudanças de mecânica exigem motivação, métricas e testes.
 - Manter personalização e arte CSV durante migração incremental para atlas/spritesheets com metadados. Usar assets próprios ou licenciados e manter atribuições.
-- Priorizar uma vertical slice das Catacumbas: grupo de quatro como cenário de demonstração (adaptar ao tamanho real de grupo suportado), esqueleto, ghoul e Rei dos Ossos, exploração, confronto e transição de andar. Não produzir todas as regiões antes de validar esse padrão.
+- Priorizar uma vertical slice das Catacumbas: grupo de três (PARTY_SIZE=3; não ampliar sem decisão de gameplay), esqueleto, ghoul e Rei dos Ossos, exploração, confronto e transição de andar. Não produzir todas as regiões antes de validar esse padrão.
 - Direção visual: fantasia sombria, pedra/carvão, bronze, dourado dessaturado; vermelho para perigo, azul para arcano. Referências de aspectos específicos: Tibia (perspectiva/legibilidade), Chronicon (efeitos/loot), Children of Morta (atmosfera), Darkest Dungeon II (hierarquia de UI), Loop Hero (loop automático). Não copiar assets ou interface.
 - Produzir mudanças pequenas e reversíveis, branch por fase, PR com evidências, sem publicar regressões. Registrar decisões e tarefas abertas neste documento e no CHANGELOG.
 
@@ -57,7 +57,7 @@ As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar
 - [x] Corrigir nome, descrição, URLs e versão do package.json/package-lock de forma consistente; preservar dependências e atribuições. Identidade interna inicial: 0.10.0-alpha.0 (não é release).
 - [ ] Executar npm ci, npm test, npx tsc --noEmit, npm run build-nolog na baseline; registrar resultados e falhas preexistentes.
 - [ ] Validar CI em PR/push com Node 22, testes, typecheck e build; configuração incluída nesta etapa, execução verde ainda pendente. Deploy condicionado às validações.
-- [ ] Criar Laboratório de Combate DEV-only (rota separada, sem tocar no save real); reutilizar GameEngine, F3, devTools e balanceHarness.
+- [ ] Validar Laboratório de Combate DEV-only: primeira implementação em /lab.html, GameEngine isolado e arena Phaser real, sem inicializar GameStore/persistência; CI e teste visual pendentes. Integrar devTools/balanceHarness posteriormente.
 - [ ] Presets determinísticos por seed: 1×1, grupo contra 5/10/20 monstros, corredor estreito, esquina, emboscada, arqueiro/mago, chefe, morte/revive, troca de andar; disponibilizar velocidades 0.25/0.5/1/2/3×, pause, step, reset e replay.
 - [ ] Configuração de classe/arma, inimigo, quantidade, formação, hunt e andar; toggles de hitbox, alcance, área segura, bounds visuais, destinos, estados IA, alvos, vagas e trajetórias.
 - [ ] Mostrar FPS/frame time, sobreposições lógicas, tempo fora da tela, trocas de alvo, deslocamento visual, número de tweens/efeitos e eventos de impacto; exportar configuração/replay.

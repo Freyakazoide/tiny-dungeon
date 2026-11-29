@@ -1,9 +1,8 @@
 import { GameObjects, Math as PhaserMath, Scene } from 'phaser';
 import { EventBus } from '../EventBus';
 import type { CharacterDirection } from '../assets';
-import { gameStore } from '../core/GameStore';
 import { runtime } from '../rpg/runtime';
-import type { GameFx } from '../core/GameEngine';
+import type { GameEngine, GameFx } from '../core/GameEngine';
 import type { Character, GameState } from '../core/types';
 import { MONSTERS } from '../data/monsters';
 import { HUNT_BY_ID } from '../data/hunts';
@@ -57,7 +56,19 @@ export class Game extends Scene {
   /** a cena foi desligada/destruída: nada mais deve tocar nos objetos dela */
   private dead = false;
 
-  constructor() { super('Game'); }
+  private pendingFx: GameFx[] = [];
+  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number }) { super('Game'); }
+
+  /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
+  setDebug(enabled: boolean) {
+    if (enabled && !this.debug) this.debug = this.add.graphics().setDepth(60);
+    if (!enabled && this.debug) { this.debug.destroy(); this.debug = undefined; this.debugLabels.forEach(t => t.destroy()); this.debugLabels = []; }
+  }
+  labView() {
+    const state = this.engine.getSnapshot(), area = safeArea({ x: this.cam.x, y: this.cam.y }, this.camView);
+    const outside = this.livingHeroPoints(state).filter(p => p.x < area.x0 || p.x > area.x1 || p.y < area.y0 || p.y > area.y1).length;
+    return { outsideSafe: outside, viewport: { ...this.camView } };
+  }
 
   create() {
     this.cameras.main.setBackgroundColor('#1b222b');
@@ -66,7 +77,7 @@ export class Game extends Scene {
     const bg = this.add.rectangle(0, 0, 470, 58, 0x0a0d12, .86).setStrokeStyle(2, 0xd1ad58, .8);
     this.bannerText = this.add.text(0, 0, '', { fontFamily: 'Georgia', fontSize: '19px', color: '#f1d796', align: 'center', stroke: '#050608', strokeThickness: 4 }).setOrigin(.5);
     this.banner = this.add.container(0, 0, [bg, this.bannerText]).setScrollFactor(0).setDepth(101).setVisible(false);
-    this.input.keyboard?.on('keydown-F3', (e: KeyboardEvent) => { e.preventDefault(); if (this.debug) { this.debug.destroy(); this.debug = undefined; this.debugLabels.forEach(t => t.destroy()); this.debugLabels = []; } else this.debug = this.add.graphics().setDepth(60); });
+    this.input.keyboard?.on('keydown-F3', (e: KeyboardEvent) => { e.preventDefault(); this.setDebug(!this.debug); });
     this.telegraph = this.add.graphics().setDepth(3);
     this.shotsG = this.add.graphics().setDepth(40);
     this.stairsG = this.add.graphics().setDepth(1);   // escada do fim do andar, no chão
@@ -74,12 +85,12 @@ export class Game extends Scene {
     this.layoutHud();
     this.scale.on('resize', () => this.layoutHud());
     this.dead = false;
-    this.unsubscribe = gameStore.subscribe(() => { if (!this.dead) this.renderState(); });
-    this.unsubscribeFx = gameStore.onFx(fx => { if (!this.dead) this.animateFx(fx); });
+    this.unsubscribe = this.engine.subscribe(() => { if (!this.dead) this.renderState(); });
+    this.unsubscribeFx = this.engine.onFx(fx => { if (!this.dead) { if (this.lab) this.pendingFx.push(fx); else this.animateFx(fx); } });
     if (import.meta.env.DEV) { (window as unknown as { __scene?: unknown }).__scene = this; (window as unknown as { __fx?: unknown }).__fx = (kind: FxKind, a: ArenaPoint, b: ArenaPoint) => playAttackFx(this, kind, a, b); }
     // Fechar o jogo (ex.: "apagar tudo" volta à criação e desmonta a arena) destrói a cena sem passar por 'shutdown': solta as
     // inscrições nos dois eventos, senão o estado novo mandaria escrever em textos já destruídos.
-    const cleanup = () => { this.dead = true; this.unsubscribe?.(); this.unsubscribeFx?.(); this.heroes.clear(); this.enemies.clear(); this.tiles.clear(); this.props.clear(); this.floatLanes.clear(); this.debug = undefined; this.debugLabels = []; };
+    const cleanup = () => { this.dead = true; this.unsubscribe?.(); this.unsubscribeFx?.(); this.heroes.clear(); this.enemies.clear(); this.tiles.clear(); this.props.clear(); this.floatLanes.clear(); this.pendingFx.length = 0; this.debug = undefined; this.debugLabels = []; };
     this.events.once('shutdown', cleanup); this.events.once('destroy', cleanup);
     this.renderState();
     EventBus.emit('current-scene-ready', this);
@@ -92,13 +103,16 @@ export class Game extends Scene {
 
   update(_time: number, delta: number) {
     if (this.dead) return;
-    gameStore.advance(delta, runtime.huntSpeed);
-    this.drawWorld(gameStore.getSnapshot(), delta);
-    this.drawTelegraphs(gameStore.getSnapshot());
-    this.drawShots(gameStore.getSnapshot());
-    this.drawFocus(gameStore.getSnapshot());
-    if (this.debug) this.drawDebug(gameStore.getSnapshot());
-    if (this.bannerUntil && this.time.now > this.bannerUntil && gameStore.getSnapshot().status !== 'recovering') { this.bannerUntil = 0; this.banner.setVisible(false); }
+    if (this.lab) {
+      this.lab.advance(delta);
+      for (const fx of this.pendingFx.splice(0)) this.animateFx(fx);
+    } else this.engine.advance(delta, runtime.huntSpeed);
+    this.drawWorld(this.engine.getSnapshot(), delta);
+    this.drawTelegraphs(this.engine.getSnapshot());
+    this.drawShots(this.engine.getSnapshot());
+    this.drawFocus(this.engine.getSnapshot());
+    if (this.debug) this.drawDebug(this.engine.getSnapshot());
+    if (this.bannerUntil && this.time.now > this.bannerUntil && this.engine.getSnapshot().status !== 'recovering') { this.bannerUntil = 0; this.banner.setVisible(false); }
   }
 
   /** Plano (puro) da run atual; sem run (parado), uma pré-visualização fixa da hunt. */
@@ -127,7 +141,7 @@ export class Game extends Scene {
     const here = plan.pathPoint(anchor), fwd = plan.forwardAt(anchor), heroes = this.livingHeroPoints(state), foes = state.monsters.filter(m => m.alive && m.x !== undefined).map(m => ({ x: m.x!, y: m.y! }));
     this.camView = { w: width / CELL_PX, h: height / CELL_PX };
     const inCombat = relevantFoes(heroes, foes).length > 0 || !!state.run?.windups?.length;
-    stepCamera(this.cam, { anchor: here, fwd, heroes, foes, inCombat, view: this.camView, dt: delta / 1000, speed: runtime.huntSpeed });
+    stepCamera(this.cam, { anchor: here, fwd, heroes, foes, inCombat, view: this.camView, dt: delta / 1000, speed: this.lab?.speed() ?? runtime.huntSpeed });
     cam.setScroll(Math.round(px(this.cam.x) - width / 2), Math.round(px(this.cam.y) - height / 2));
     const huntId = state.huntId, x0 = Math.floor(cam.scrollX / CELL_PX) - 1, x1 = Math.ceil((cam.scrollX + width) / CELL_PX) + 1, y0 = Math.floor(cam.scrollY / CELL_PX) - 1, y1 = Math.ceil((cam.scrollY + height) / CELL_PX) + 1;
     const keep = new Set<string>(), propKeep = new Set<string>();
@@ -233,7 +247,7 @@ export class Game extends Scene {
   }
 
   private renderState() {
-    const state = gameStore.getSnapshot(), hunt = HUNT_BY_ID[state.huntId];
+    const state = this.engine.getSnapshot(), hunt = HUNT_BY_ID[state.huntId];
     const team = state.team.map(id => state.characters.find(c => c.id === id)).filter(Boolean) as Character[];
     this.title.setText(`${hunt?.name ?? ''}  ·  Ciclo ${state.cycle + 1}  ·  ${state.run ? `${Math.floor(state.run.anchor)} m  ·  trecho ${Math.floor(state.run.anchor / CHUNK_LEN) + 1}` : 'parado'}`);
     this.status.setText(state.message);

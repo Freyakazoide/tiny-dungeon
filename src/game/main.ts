@@ -1,4 +1,5 @@
 import { Boot } from './scenes/Boot';
+import { gameStore } from './core/GameStore';
 import { GameOver } from './scenes/GameOver';
 import { Game as MainGame } from './scenes/Corridor';
 import { MainMenu } from './scenes/MainMenu';
@@ -16,18 +17,12 @@ const config: Phaser.Types.Core.GameConfig = {
     // Arte em pixels: sem suavização. O mapa inteiro é o canvas (32×20 tiles ×2).
     render: { pixelArt: true, antialias: false },
     scale: { mode: Scale.RESIZE, autoCenter: Scale.NO_CENTER, width: 1024, height: 640 },
-    scene: [
-        Boot,
-        Preloader,
-        MainMenu,
-        MainGame,
-        GameOver
-    ]
+    scene: []
 };
 
 const StartGame = (parent: string) => {
 
-    return new Game({ ...config, parent });
+    return new Game({ ...config, parent, scene: [Boot, Preloader, MainMenu, new MainGame(gameStore), GameOver] });
 
 }
 
