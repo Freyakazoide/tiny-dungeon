@@ -109,3 +109,6 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 
 ### 10.3A.3 — Arqueiro e mago em PNG
 - Novos atlas com 20 poses cada, máscaras e manifesto, quatro direções, arco e cajado; seleção automática por equipamento no DEV e prévia no estúdio. Escala 2× constante e pivot próprio; reações ainda sem desenho usam repouso. Sem migração de saves, nem alterações no jogo principal. Testes de manifestos/seleção adicionados; CI pendente.
+
+### 10.3B — arte importada dos monstros
+- 72 poses em três atlas PNG originais, quatro direções, escala constante e pivots. Carregamento no jogo e lab, preview no estúdio, queda visual e descarte de cadáveres, bounds opacos e barras acima da arte. Sem alterações de gameplay ou saves. Reações completas, cenário e luz pendentes; validação visual/CI pendentes.

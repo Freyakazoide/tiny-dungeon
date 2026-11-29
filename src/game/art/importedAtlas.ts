@@ -119,12 +119,21 @@ export function stableFrame(a:Pick<Atlas,'frames'|'clips'>,dir:Direction,pose:Po
 export const PROJECT_ART={
  guerreiro:{label:'Guerreiro · espada',family:'sword'},
  arqueiro:{label:'Arqueiro · arco',family:'bow'},
- mago:{label:'Mago · cajado',family:'staff'}
+ mago:{label:'Mago · cajado',family:'staff'},
+ esqueleto:{label:'Monstro · Esqueleto',family:'creature'},
+ ghoul:{label:'Monstro · Ghoul',family:'creature'},
+ rei_dos_ossos:{label:'Chefe · Rei dos Ossos',family:'creature'}
 } as const;
 export type ProjectArtId=keyof typeof PROJECT_ART;
 export const PROJECT_ART_IDS=Object.keys(PROJECT_ART) as ProjectArtId[];
 export function projectArtForFamily(family:Family|undefined):ProjectArtId|undefined{
- return PROJECT_ART_IDS.find(id=>PROJECT_ART[id].family===family);
+ return family==='creature'?undefined:PROJECT_ART_IDS.find(id=>PROJECT_ART[id].family===family);
+}
+export const MONSTER_PROJECT_ART={skeleton:'esqueleto',ghoul:'ghoul',bone_king:'rei_dos_ossos'} as const;
+export const MONSTER_ART_IDS=Object.values(MONSTER_PROJECT_ART);
+export const MONSTER_ART_REGISTRY='td-monster-atlases';
+export function projectArtForMonster(defId:string):ProjectArtId|undefined{
+ return Object.prototype.hasOwnProperty.call(MONSTER_PROJECT_ART,defId)?MONSTER_PROJECT_ART[defId as keyof typeof MONSTER_PROJECT_ART]:undefined;
 }
 export function projectArtId(value:string|null):ProjectArtId{
  return PROJECT_ART_IDS.find(id=>id===value)??'guerreiro';
@@ -142,4 +151,19 @@ export async function loadProjectAtlas(id:ProjectArtId='guerreiro'):Promise<Pers
  let mask:Blob|undefined;
  if(declaresMask(raw)){const response=await fetch(path+'atlas_mask.png');requireThat(response.ok,'atlas_mask.png não encontrado');mask=await response.blob();}
  return importAtlas(await p.blob(),json,mask,PROJECT_ART[id].family);
+}
+
+/** Limites dos pixels opacos em relação ao pivot: ignora margens transparentes do atlas. */
+export interface ImportedBounds {left:number;right:number;top:number;bottom:number}
+const boundsCache=new WeakMap<Atlas,Map<string,ImportedBounds>>();
+export function importedFrameBounds(a:Atlas,f:AtlasFrame):ImportedBounds{
+ let map=boundsCache.get(a);if(!map){map=new Map();boundsCache.set(a,map);}
+ const old=map.get(f.id);if(old)return old;
+ let l=f.w,t=f.h,r=0,b=0;
+ for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++)if(a.raster.data[((f.y+y)*a.width+f.x+x)*4+3]){l=Math.min(l,x);r=Math.max(r,x+1);t=Math.min(t,y);b=Math.max(b,y+1);}
+ const result={left:l-f.anchor.x,right:r-f.anchor.x,top:t-f.anchor.y,bottom:b-f.anchor.y};map.set(f.id,result);return result;
+}
+export function importedStandingHeight(a:Atlas):number{
+ const idle=a.clips.filter(c=>c.phase==='idle').flatMap(c=>c.frames.map(f=>f.frame));
+ return Math.max(1,...a.frames.filter(f=>idle.includes(f.id)).map(f=>-importedFrameBounds(a,f).top));
 }

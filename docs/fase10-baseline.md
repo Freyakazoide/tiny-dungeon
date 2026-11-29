@@ -108,3 +108,6 @@ Validação anterior 46300876233: 734/737 testes, seis de importação passaram,
 
 ## 10.3A.3 — dois novos arquétipos
 CI anterior 46310789615: 739/741 testes, importação e máscara aprovadas, TypeScript/build aprovados. Falha de tempo em texturas, viradas floresta_sombria (16 vs 8), timeout RPC. Novos atlas arqueiro/mago, 20 quadros cada, hashes de blobs conferidos; três novos testes de mapeamento e metadados. Validar grupo padrão, solo arco e cajado, cast e fallback sem mudança de resolução, sem tocar testes de IA. Visual no navegador/CI pendentes.
+
+## 10.3B
+CI anterior 46314522970: 743/744, importação/máscara, TypeScript/build aprovados; viradas da Floresta Sombria 16 > 8 e timeout RPC. 72 quadros em 3 PNGs, SHA de blobs verificado, transparência/células conferidas na extração; novos testes e navegador pendentes. Cenários DEV sugeridos: grupo contra 10 skeleton, ghoul e bone_king, pausa, zoom 1×, 3×, queda, alternar arte. Nenhuma modificação da simulação.

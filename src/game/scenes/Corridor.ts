@@ -16,7 +16,7 @@ const BAR_W = 56;
 import { obstacleArt } from '../data/obstacles';
 import { FALL_MS } from '../art/reactionFrames';
 import { atlasFrame, ensureSpriteAtlas, importedAtlasFrame } from '../art/atlasTextures';
-import type { PersonalizedAtlas } from '../art/importedAtlas';
+import {MONSTER_ART_REGISTRY,projectArtForMonster,importedFrameBounds,importedStandingHeight,type PersonalizedAtlas,type ProjectArtId} from '../art/importedAtlas';
 import { lookKey, type Look } from '../art/look';
 import { TOMBSTONE_TEXTURE, TRAP_TEXTURE, cellTexture, characterTexture, ensureLookTextures, monsterTexture, obstacleTexture, type CellKind } from '../art/textures';
 import type { FxKind } from '../systems/spellFx';
@@ -35,14 +35,15 @@ import { dominantDirection, stableDirection, type ArenaPoint } from './movement'
  * câmera segue o grupo livremente (um pouco à frente, na direção do caminho). Chão, parede e preenchimento de pedra cobrem a tela inteira;
  * só o que a câmera enxerga existe como objeto (reaproveitado ao andar). O tamanho do jogo acompanha a janela (modo RESIZE).
  */
-type ActorMotion = { action?:Action; visualPose?:Pose; idleMs?:number; baseTint?:number; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
+type ActorMotion = { artBounds?:Rect; action?:Action; visualPose?:Pose; idleMs?:number; baseTint?:number; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
 type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; weaponFamily?:Family; prototypeKey?:string; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; fallMs?:number; last?: { x: number; y: number } };
-type MonsterView = ActorMotion & { container: Phaser.GameObjects.Container; body: Phaser.GameObjects.Arc | Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; hpBg: Phaser.GameObjects.Rectangle; hp: Phaser.GameObjects.Rectangle; art?: string; height: number; facing: CharacterDirection; barW: number; barDy: number; nameDy: number; big: boolean; last?: { x: number; y: number } };
+type MonsterView = ActorMotion & { defId:string; importedAtlas?:PersonalizedAtlas; container: Phaser.GameObjects.Container; body: Phaser.GameObjects.Arc | Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; hpBg: Phaser.GameObjects.Rectangle; hp: Phaser.GameObjects.Rectangle; art?: string; height: number; facing: CharacterDirection; barW: number; barDy: number; nameDy: number; big: boolean; last?: { x: number; y: number } };
 const px = (v: number) => v * CELL_PX;
 
 export class Game extends Scene {
   private heroes = new Map<string, HeroView>();
   private enemies = new Map<string, MonsterView>();
+  private corpses:{sprite:GameObjects.Sprite;remaining:number}[]=[];
   private tiles = new Map<string, Phaser.GameObjects.Image>();
   private props = new Map<string, Phaser.GameObjects.Image>();
   private floatLanes = new Map<string, number>();
@@ -78,7 +79,7 @@ export class Game extends Scene {
   private pendingFx: GameFx[] = [];
   private lastFxId=0;
   private phaseCounts:Record<string,number>={};
-  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; reducedFx?:()=>boolean; warrior32?:()=>boolean; importedArt?:(family:Family)=>PersonalizedAtlas|undefined; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
+  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; reducedFx?:()=>boolean; warrior32?:()=>boolean; importedArt?:(family:Family)=>PersonalizedAtlas|undefined; importedMonster?:(id:ProjectArtId)=>PersonalizedAtlas|undefined; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
 
   /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
   setDebug(enabled: boolean) {
@@ -121,7 +122,7 @@ export class Game extends Scene {
     if (import.meta.env.DEV) { (window as unknown as { __scene?: unknown }).__scene = this; (window as unknown as { __fx?: unknown }).__fx = (kind: FxKind, a: ArenaPoint, b: ArenaPoint) => playAttackFx(this, kind, a, b); }
     // Fechar o jogo (ex.: "apagar tudo" volta à criação e desmonta a arena) destrói a cena sem passar por 'shutdown': solta as
     // inscrições nos dois eventos, senão o estado novo mandaria escrever em textos já destruídos.
-    const cleanup = () => { this.dead = true; this.unsubscribe?.(); this.unsubscribeFx?.(); this.heroes.clear(); this.enemies.clear(); this.tiles.clear(); this.props.clear(); this.floatLanes.clear(); this.pendingFx.length = 0; this.combatFx.clear(); this.debug = undefined; this.debugLabels = []; };
+    const cleanup = () => { this.dead = true; this.unsubscribe?.(); this.unsubscribeFx?.(); this.heroes.clear(); this.enemies.clear(); this.corpses.length=0; this.tiles.clear(); this.props.clear(); this.floatLanes.clear(); this.pendingFx.length = 0; this.combatFx.clear(); this.debug = undefined; this.debugLabels = []; };
     this.events.once('shutdown', cleanup); this.events.once('destroy', cleanup);
     this.renderState();
     EventBus.emit('current-scene-ready', this);
@@ -149,7 +150,9 @@ export class Game extends Scene {
     const simMs=Math.min(100,Math.max(0,delta))*(this.lab?.speed() ?? runtime.huntSpeed);
     this.advanceFeet(simMs,!playing||this.lab?.smooth?.()===false);
     const finalVisual=!!this.lab?.finished?.();
-    this.advanceActorMotion(playing?simMs:0,playing||finalVisual||this.engine.getSnapshot().status==='recovering'&&!this.lab?.paused?.()?simMs:0);
+    const deathDelta=playing||finalVisual||this.engine.getSnapshot().status==='recovering'&&!this.lab?.paused?.()?simMs:0;
+    this.advanceActorMotion(playing?simMs:0,deathDelta);
+    this.tickCorpses(deathDelta);
     const paused=this.engine.getSnapshot().status==='paused'||!!this.lab?.paused?.()&&!finalVisual;
     if(paused&&!this.visualPaused){this.tweens.pauseAll();this.anims.pauseAll();this.visualPaused=true;}
     else if(!paused&&this.visualPaused){this.tweens.resumeAll();this.anims.resumeAll();this.visualPaused=false;}
@@ -170,7 +173,7 @@ export class Game extends Scene {
     if (key !== this.planKey || !this.plan) { const first = !!this.plan; this.plan = new RunPlan({ seed, huntId: state.huntId, capped: true, floor }); this.planKey = key; this.clearWorld(); if (first && state.run) this.cameras.main.fadeIn(900, 0, 0, 0); }
     return this.plan;
   }
-  private clearWorld() { this.combatFx.clear(); for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam = newAdaptiveCamera(); for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); if('direction'in v)v.fallMs=undefined; v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
+  private clearWorld() { this.combatFx.clear(); this.clearCorpses(); for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam = newAdaptiveCamera(); for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); if('direction'in v)v.fallMs=undefined; v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
   /** Posição (x, y) de um herói: da run, ou a formação de parada na entrada. */
   private heroPos(state: GameState, c: Character, index: number) {
     const p = state.run?.pos[c.id]; if (p) return p;
@@ -231,6 +234,7 @@ export class Game extends Scene {
 
   private actorBounds(v:HeroView|MonsterView):Rect {
     const x=v.container.x+v.body.x,y=v.container.y+v.body.y,w=v.body.displayWidth,h=v.body.displayHeight;
+    if(v.artBounds)return {left:x+v.artBounds.left*ART_SCALE,right:x+v.artBounds.right*ART_SCALE,top:y+v.artBounds.top*ART_SCALE,bottom:y+v.artBounds.bottom*ART_SCALE};
     const ox=v.body instanceof GameObjects.Sprite?v.body.originX:.5,oy=v.body instanceof GameObjects.Sprite?v.body.originY:.5;
     return {left:x-w*ox,right:x+w*(1-ox),top:y-h*oy,bottom:y+h*(1-oy)};
   }
@@ -365,7 +369,10 @@ export class Game extends Scene {
     });
 
     const ids = new Set(state.monsters.filter(m => m.x !== undefined).map(m => m.uid));
-    for (const [id, v] of this.enemies) if (!ids.has(id)) { this.destroyMonster(v); this.enemies.delete(id); }
+    for (const [id, v] of this.enemies) if (!ids.has(id)) {
+      if(v.container.visible&&this.pendingFx.some(fx=>fx.type==='death'&&fx.target===id&&fx.mapKey===this.planKey))this.spawnMonsterCorpse(v);
+      this.destroyMonster(v); this.enemies.delete(id);
+    }
     for (const m of state.monsters) {
       if (m.x === undefined || m.y === undefined) continue;
       let v = this.enemies.get(m.uid); if (!v) { v = this.createMonster(m.defId); this.enemies.set(m.uid, v); }
@@ -373,6 +380,7 @@ export class Game extends Scene {
       v.feet=retargetFeet(v.feet,{x,y},!m.alive||state.status!=='running');
       if(first||!m.alive||state.status!=='running') this.setMonsterPos(v,v.feet.position.x,v.feet.position.y);
       v.hp.displayWidth = v.barW * Math.max(0, m.hp / m.maxHp);
+      if(!m.alive&&!first&&v.container.visible)this.spawnMonsterCorpse(v);
       for (const o of [v.container, v.name, v.hpBg, v.hp]) o.setVisible(m.alive);
       if (!m.alive) this.resetMotion(v);
       v.name.setText(`${def.name}${m.statuses?.burn ? ` 🔥×${m.statuses.burn.stacks}` : ''}${m.statuses?.frozen ? ' ❄' : ''}${m.statuses?.stunned ? ' ✦' : ''}`);
@@ -433,19 +441,40 @@ export class Game extends Scene {
       const body = this.add.sprite(0, 0, monsterTexture(art.id, 'right', 1)).setOrigin(.5, 1).setScale(ART_SCALE);
       const hpBg = this.add.rectangle(0, 0, barW, 9, 0x35171b, .95).setOrigin(0, .5).setDepth(5), hp = this.add.rectangle(0, 0, barW, 7, 0xd45a5f).setOrigin(0, .5).setDepth(6);
       const name = this.add.text(0, 0, def.name, { fontSize: '11px', color: '#fff', stroke: '#090b0e', strokeThickness: 4 }).setOrigin(.5).setDepth(6);
-      return { container: this.add.container(0, 0, [body]), baseY: 0, gait:stillGait(), idleFacing:'right', body, name, hpBg, hp, art: art.id, height: h, facing: 'right', barW, barDy: -h - 8, nameDy: -h - 22, big };
+      return { defId, container: this.add.container(0, 0, [body]), baseY: 0, gait:stillGait(), idleFacing:'right', body, name, hpBg, hp, art: art.id, height: h, facing: 'right', barW, barDy: -h - 8, nameDy: -h - 22, big };
     }
     const radius = big ? 38 : 24, barW = big ? 100 : BAR_W;
     const hpBg = this.add.rectangle(0, 0, barW, 9, 0x35171b, .95).setOrigin(0, .5).setDepth(5), body = this.add.circle(0, 0, radius, def.color).setStrokeStyle(2, 0xf0e3cd).setDepth(5);
     const name = this.add.text(0, 0, def.name, { fontSize: '11px', color: '#fff', stroke: '#090b0e', strokeThickness: 4 }).setOrigin(.5).setDepth(6), hp = this.add.rectangle(0, 0, barW, 7, 0xd45a5f).setOrigin(0, .5).setDepth(6);
     body.setPosition(0, -radius);
-    return { container: this.add.container(0, 0, [body]), baseY: -radius, gait:stillGait(), idleFacing:'right', body, name, hpBg, hp, height: radius * 2, facing: 'right', barW, barDy: -radius - 14, nameDy: radius + 10, big };
+    return { defId, container: this.add.container(0, 0, [body]), baseY: -radius, gait:stillGait(), idleFacing:'right', body, name, hpBg, hp, height: radius * 2, facing: 'right', barW, barDy: -radius - 14, nameDy: radius + 10, big };
   }
   private setMonsterPos(v: MonsterView, x: number, y: number) {
     v.container.setPosition(x, y).setDepth(feetDepth(y));
     const by = v.art ? y : y - v.height / 2;
     v.hpBg.setPosition(x - v.barW / 2, by + v.barDy).setDepth(20); v.hp.setPosition(x - v.barW / 2, by + v.barDy).setDepth(21); v.name.setPosition(x, by + v.nameDy).setDepth(21);
   }
+  private monsterAtlas(defId:string):PersonalizedAtlas|undefined {
+    const id=projectArtForMonster(defId);if(!id)return;
+    if(this.lab)return this.lab.importedMonster?.(id);
+    return (this.registry.get(MONSTER_ART_REGISTRY) as Map<ProjectArtId,PersonalizedAtlas>|undefined)?.get(id);
+  }
+  /** Cadáver não pertence ao mapa de atores: não entra em hitbox, alvo, câmera ou telemetria lógica. */
+  private spawnMonsterCorpse(v:MonsterView){
+    const a=this.monsterAtlas(v.defId);if(!a)return;
+    const pose=samplePose({walking:false,walkPose:1,dead:true,fallProgress:1});
+    const f=importedAtlasFrame(this,a,v.facing,pose,undefined,'creature');if(!f||!f.frame.id.endsWith('_death'))return;
+    if(this.corpses.length>=32)this.corpses.shift()?.sprite.destroy();
+    const sprite=this.add.sprite(v.container.x,v.container.y,f.key,f.frame.id).setOrigin(f.frame.anchor.x/f.frame.w,f.frame.anchor.y/f.frame.h).setScale(ART_SCALE).setDepth(feetDepth(v.container.y)-.01);
+    this.corpses.push({sprite,remaining:900});
+  }
+  private tickCorpses(delta:number){
+    if(delta<=0)return;
+    for(let i=this.corpses.length-1;i>=0;i--){const c=this.corpses[i];c.remaining-=Math.min(delta,300);
+      if(c.remaining<=0){c.sprite.destroy();this.corpses.splice(i,1);}else c.sprite.setAlpha(Math.min(1,c.remaining/360));
+    }
+  }
+  private clearCorpses(){for(const c of this.corpses)c.sprite.destroy();this.corpses.length=0;}
   private destroyMonster(v: MonsterView) { v.container.destroy(true); v.name.destroy(); v.hpBg.destroy(); v.hp.destroy(); }
 
   private focus(id?: string): ArenaPoint | undefined {
@@ -455,7 +484,7 @@ export class Game extends Scene {
   }
   private actor(id?: string) { return id ? this.heroes.get(id) ?? this.enemies.get(id) : undefined; }
   private resetMotion(v:HeroView|MonsterView) {
-    v.action=undefined;v.visualPose=undefined;v.body.setPosition(0,v.baseY).setRotation(0);
+    v.action=undefined;v.visualPose=undefined;v.artBounds=undefined;v.body.setPosition(0,v.baseY).setRotation(0);
     if(v.body instanceof GameObjects.Sprite)v.body.setScale(ART_SCALE).setTint(v.baseTint??0xffffff);
   }
   private advanceActorMotion(delta:number,deathDelta:number){
@@ -472,7 +501,7 @@ export class Game extends Scene {
       if(pose.phase==='idle'){v.idleMs=((v.idleMs??0)+delta)%1200;pose.progress=v.idleMs/1200;}else v.idleMs=0;
       if(v.visualPose?.phase!==pose.phase)this.phaseCounts[pose.phase]=(this.phaseCounts[pose.phase]??0)+1;
       v.visualPose=pose;
-      let authored=false;
+      let authored=false;v.artBounds=undefined;
       v.body.setPosition(pose.offset.x,v.baseY+pose.offset.y).setRotation(pose.rotation);
       if(v.body instanceof GameObjects.Sprite){
         const facing=a&&a.kind==='release'&&(Math.abs(a.direction.x)+Math.abs(a.direction.y)>.001)?dominantDirection({x:0,y:0},a.direction,'direction'in v?v.direction:v.facing):windup?dominantDirection({x:0,y:0},windup.direction,'direction'in v?v.direction:v.facing):'direction'in v?v.direction:v.facing;
@@ -480,14 +509,19 @@ export class Game extends Scene {
           const spec='direction'in v?{kind:'personagens' as const,id:v.look.body,look:v.look}:v.art?{kind:'monstros' as const,id:v.art}:undefined;
           const swordHero='direction'in v&&v.look.body==='squire'&&v.weaponFamily==='sword';
           const equipped='direction'in v&&v.look.body==='squire'?v.weaponFamily:undefined;
-          const imported=equipped?this.lab?.importedArt?.(equipped):undefined;
+          const imported='direction'in v?(equipped?this.lab?.importedArt?.(equipped):undefined):this.monsterAtlas(v.defId);
           const experimental=swordHero&&!!this.lab?.warrior32?.()&&!imported;
           if(experimental&&spec&&'direction'in v&&v.prototypeKey!==v.key){ensureSpriteAtlas(this,spec,true);v.prototypeKey=v.key;}
-          const frame=imported?importedAtlasFrame(this,imported,facing,pose,'direction'in v?v.look:undefined,equipped):spec?(experimental?atlasFrame(this,spec,facing,pose,true):undefined)??atlasFrame(this,spec,facing,pose):undefined;
+          const frame=imported?importedAtlasFrame(this,imported,facing,pose,'direction'in v?v.look:undefined,'direction'in v?equipped:'creature'):spec?(experimental?atlasFrame(this,spec,facing,pose,true):undefined)??atlasFrame(this,spec,facing,pose):undefined;
           if(frame){
             authored=frame.frame.authored;
             if(v.body.texture.key!==frame.key||v.body.frame.name!==frame.frame.id)v.body.setTexture(frame.key,frame.frame.id);
             v.body.setOrigin(frame.frame.anchor.x/frame.frame.w,frame.frame.anchor.y/frame.frame.h);
+            if(imported)v.artBounds=importedFrameBounds(imported,frame.frame);
+            if(!('direction'in v)&&v.art){
+              if(v.importedAtlas!==imported){v.importedAtlas=imported;const meta=ART.meta.find(m=>m.tipo==='monstro'&&m.id===v.art);v.height=imported?importedStandingHeight(imported)*ART_SCALE:(meta?meta.altura*ART_SCALE-this.artTop(v.art):v.height);}
+              const top=Math.min(-v.height,(v.artBounds?.top??0)*ART_SCALE);v.barDy=top-8;v.nameDy=top-22;this.setMonsterPos(v,v.container.x,v.container.y);
+            }
           }else if(!dead){
             const tex='direction'in v?characterTexture(v.look,facing,pose.pose):v.art?monsterTexture(v.art,facing,pose.pose):undefined;
             if(tex&&v.body.texture.key!==tex)v.body.setTexture(tex);

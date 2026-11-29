@@ -104,3 +104,6 @@ Após aprovação do estilo do guerreiro no laboratório, foram produzidos arque
 
 ### Aceite visual de arqueiro e mago (29/11/2026)
 Aprovados pelo proprietário, assim como o guerreiro. Usar os três como referência de acabamento, densidade de pixels e escala corporal para monstros e cenário. Não retomar arte procedural como padrão final. Pendências de reações, modularidade e CI permanecem.
+
+## 10.3B — monstros em produção
+Esqueleto, Ghoul e Rei dos Ossos foram produzidos por prancha original gerada e recortada, com seis desenhos por direção. Células ampliadas para acomodar armas sem recorte, escala fixa por espécie, chefe maior. Não altera tamanho lógico. A queda é uma pose autoral final; reações completas ainda pendentes. Validar silhueta, poses, escala relativa, sobreposição e telegraph antes do aceite.

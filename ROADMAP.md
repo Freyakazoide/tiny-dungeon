@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3A.3 — expansão de heróis PNG (espada, arco, cajado) em validação.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3B — monstros PNG das Catacumbas em validação.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -212,3 +212,6 @@ Proprietário aprovou a estética da imagem conceitual e exigiu preservar person
 
 ### Aceite visual 10.3A.3 — 29/11/2026
 Proprietário aprovou arqueiro e mago em continuidade ao guerreiro. Manter a estética, escala comum, personalização de cores e pipeline PNG + máscara + JSON. Próxima prioridade: 10.3B (esqueleto, ghoul, Rei dos Ossos), seguida de 10.3C (Catacumbas) e 10.3D (iluminação). As reações faltantes dos heróis, corpos de combatente ágil/suporte e equipamento/penteado modular continuam pendentes; aceite visual não equivale a aprovação de todas as animações ou merge. CI 46314522970: 743/744, TypeScript/build e testes de importação/máscaras aprovados. Falha Floresta Sombria 16 > 8 e timeout RPC permanecem impeditivos de merge.
+
+### Registro 10.3B — monstros das Catacumbas
+72 quadros PNG (24 por criatura), quatro direções, seis poses (repouso, duas passadas, preparação, ataque, caída). Esqueleto e Ghoul em células 64×56; Rei dos Ossos em 96×80, escala 2×, pivots fixos. Três atlas carregados no jogo principal via Preloader e no laboratório/estúdio via painel, com fallback legado se o arquivo não carregar. Heróis aprovados continuam no laboratório até completar personalização de forma; jogo principal preserva heróis anteriores. Limites opacos da imagem orientam câmera e barras, sem alterar física. Corpo derrotado separado e limitado a 32, fade após 900ms simulados, sem alvo/colisão; morte final de uma pose, não animação completa. Preparação segue windups reais, marcadores não afetam combate; sem novo ataque/phase do chefe. Prancha IA recortada por componentes, quantizada e alinhada; ainda requer revisão visual quadro a quadro. Reações de dano específicas não desenhadas; tint/FX real e repouso. Próximo: cenário Catacumbas 10.3C. CI anterior 743/744, TypeScript/build passaram; viradas Floresta Sombria e timeout RPC pendentes. CI novo pendente.
