@@ -46,3 +46,6 @@ npm test; npm run typecheck; npm run build-nolog. Testar atlas/CSV, personaliza�
 
 ## Direção artística planejada
 Consultar [Art Bible V1.0](art-bible.md). O formato 32×48 e os chefes 64×80 são alvos de protótipo, não dimensões atuais. Este pipeline ainda depende de dimensões legadas e requer evolução para compor e importar fontes editáveis com anchors próprios. Manter fallback 24×32 e separar escala visual de física.
+
+## Protótipo 32×48 (10.3A.1)
+`warriorPrototype.ts` constrói atlas experimental separado com pivots próprios. No estúdio, selecionar Protótipo e Squire/espada; no laboratório, ativar Guerreiro 32×48 (ou query warrior32=true). Quadros não suportados continuam no atlas anterior. A meta CSV não muda. Cache por aparência com chave distinta e descarte junto ao atlas original. Importação de PNG e equipamento modular ainda pendentes.

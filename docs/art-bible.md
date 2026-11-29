@@ -89,3 +89,6 @@ Critérios: poses claras em quatro direções, equipamento correspondente, nenhu
 ## Estado desta entrega
 
 Somente documentação. A arte atual 24×32 e os efeitos 10.2E/10.3A anteriores continuam em validação; não há migração, novos sprites, biblioteca instalada ou alteração de gameplay neste commit. Alvo 32×48, chefes 64×80 e estilo semi-realista são propostas para protótipo e aprovação, não resultados verificados.
+
+## Registro do protótipo A.1
+Implementado atlas experimental 32×48 para espada, 148 quadros (4 direções × 37 poses), escala inicial 2×. A opção do laboratório muda apenas a apresentação; não é padrão do jogo. Atlas anterior preservado. Poses de guarda e queda são provisórias; espada representativa, sem encaixe modular individual e com comprimento ajustado nas extremidades da célula. Testar comparação à mesma escala e legibilidade em combate antes de aprovar a direção.

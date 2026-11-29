@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3A.0 — Art Bible V1.0 proposta; efeitos/arte anteriores e CI global ainda em validação.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3A.1 — protótipo de guerreiro 32×48 em validação; CI global pendente.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -194,3 +194,6 @@ Timeline de 96 efeitos, camada gráfica única, partículas determinísticas, co
 
 ### Registro 10.3A
 Redesenho Squire de 24×32: cabeça menor com face/perfil/nuca, armaduras segmentadas, couro/metal, pernas e botas, diferenças por família; 196 quadros adicionais para idle de 4 e caminhada de 6, total 556. Pivots, armas, look e hitbox preservados. Estúdio compara versão anterior. Primeira direção artística, ainda corpo compartilhado por famílias e sem retratos novos; monstros e cenário pendentes. CI/visual pendentes.
+
+### Registro 10.3A.1
+Protótipo de guerreiro de espada, 148 quadros nativos em 32×48 (quatro direções, 10 estados), pivot 16,48; atlas isolado e comparação à mesma escala no estúdio. Opção DEV no laboratório sem alteração de gameplay; jogo principal e famílias restantes preservados, cast usa fallback 24×32. Personalização inicial de cor/cabelo/capa/adornos, espada representativa; não há equipamentos individuais ou escudo modular. Lâmina pode encurtar em poses extremas para caber, queda usa deformação discreta em pixels; revisar arte e animar poses-chave antes de aprovar produção. Não migrar demais classes antes de feedback. CI anterior 726/728, testes de texturas e viradas da Floresta Sombria falharam, TypeScript/build passaram; timeout RPC. Novos testes/visual pendentes.

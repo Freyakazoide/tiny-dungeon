@@ -80,6 +80,9 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 ### 10.3A.0 — Art Bible V1.0
 - Especificação proposta de pixel art medieval semi-realista, protótipo 32×48, paleta, arquétipos, equipamento modular, monstros, cenário, iluminação, UI, ferramentas e licenças. Roadmap reorganizado para aprovar um protótipo antes de multiplicar assets. Apenas documentação; nenhuma alteração de runtime, arte, dependência ou gameplay.
 
+### 10.3A.1 — protótipo guerreiro 32×48
+- Atlas experimental separado com 148 quadros nativos, quatro direções, idle/walk/ataque/reações e pivots próprios. Estúdio compara a mesma escala; laboratório ativa/desativa em tempo real para espada. Jogo principal e demais famílias continuam atuais. Sem alteração de física, dano, saves ou meta CSV. CI e avaliação visual pendentes.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.

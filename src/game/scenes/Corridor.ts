@@ -14,7 +14,8 @@ import { ART } from '../art/data';
 import { ART_SCALE, CELL_PX } from '../art/geometry';
 import { obstacleArt } from '../data/obstacles';
 import { FALL_MS } from '../art/reactionFrames';
-import { atlasFrame } from '../art/atlasTextures';
+import { atlasFrame, ensureSpriteAtlas } from '../art/atlasTextures';
+import { warriorSupports } from '../art/warriorPrototype';
 import { lookKey, type Look } from '../art/look';
 import { TOMBSTONE_TEXTURE, TRAP_TEXTURE, cellTexture, characterTexture, ensureLookTextures, monsterTexture, obstacleTexture, type CellKind } from '../art/textures';
 import type { FxKind } from '../systems/spellFx';
@@ -35,7 +36,7 @@ import { dominantDirection, stableDirection, type ArenaPoint } from './movement'
  */
 const SPRITE_PX = 32 * ART_SCALE, BAR_W = 56;
 type ActorMotion = { action?:Action; visualPose?:Pose; idleMs?:number; baseTint?:number; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
-type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; weaponFamily?:Family; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; fallMs?:number; last?: { x: number; y: number } };
+type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; weaponFamily?:Family; prototypeKey?:string; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; fallMs?:number; last?: { x: number; y: number } };
 type MonsterView = ActorMotion & { container: Phaser.GameObjects.Container; body: Phaser.GameObjects.Arc | Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; hpBg: Phaser.GameObjects.Rectangle; hp: Phaser.GameObjects.Rectangle; art?: string; height: number; facing: CharacterDirection; barW: number; barDy: number; nameDy: number; big: boolean; last?: { x: number; y: number } };
 const px = (v: number) => v * CELL_PX;
 
@@ -77,7 +78,7 @@ export class Game extends Scene {
   private pendingFx: GameFx[] = [];
   private lastFxId=0;
   private phaseCounts:Record<string,number>={};
-  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; reducedFx?:()=>boolean; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
+  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; reducedFx?:()=>boolean; warrior32?:()=>boolean; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
 
   /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
   setDebug(enabled: boolean) {
@@ -477,7 +478,9 @@ export class Game extends Scene {
         const facing=a&&a.kind==='release'&&(Math.abs(a.direction.x)+Math.abs(a.direction.y)>.001)?dominantDirection({x:0,y:0},a.direction,'direction'in v?v.direction:v.facing):windup?dominantDirection({x:0,y:0},windup.direction,'direction'in v?v.direction:v.facing):'direction'in v?v.direction:v.facing;
         if(!dead||falling){
           const spec='direction'in v?{kind:'personagens' as const,id:v.look.body,look:v.look}:v.art?{kind:'monstros' as const,id:v.art}:undefined;
-          const frame=spec?atlasFrame(this,spec,facing,pose):undefined;
+          const experimental='direction'in v&&spec&&v.look.body==='squire'&&!!this.lab?.warrior32?.()&&warriorSupports(pose.phase,pose.family)&&v.weaponFamily==='sword';
+          if(experimental&&spec&&'direction'in v&&v.prototypeKey!==v.key){ensureSpriteAtlas(this,spec,true);v.prototypeKey=v.key;}
+          const frame=spec?(experimental?atlasFrame(this,spec,facing,pose,true):undefined)??atlasFrame(this,spec,facing,pose):undefined;
           if(frame){
             authored=frame.frame.authored;
             if(v.body.texture.key!==frame.key||v.body.frame.name!==frame.frame.id)v.body.setTexture(frame.key,frame.frame.id);
