@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.4B — retratos PNG e migração visual gradual dos heróis, em validação.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.4B.2 — consolidação dos sprites e editor; FX 2.0 é a próxima prioridade artística.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -93,39 +93,57 @@ As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar
 
 ## 10.3 — Direção artística e vertical slice Catacumbas (P1)
 
-- [x] Elaborar [Art Bible V1.0](docs/art-bible.md): direção dark medieval semi-realista, paleta, anatomia, equipamentos, ambiente, FX/UI, licença e critérios de aceite. Aprovação da direção e do protótipo ainda pendentes.
-- [ ] 10.3A.1 — prototipar guerreiro 32×48 (alvo proposto) com escala inicial 2×, pivots e bounds próprios; comparar com 24×32 antes de migrar. Chefes 64×80 propostos, tiles 16×16 e célula lógica 64px preservados. Medir legibilidade, memória, câmera e pixel snap.
-- [ ] 10.3A.2–A.3 — bases distintas por arquétipo (tanque, ágil, arqueiro, mago, suporte), equipamentos modulares correspondentes ao inventário, personalização, clips e retratos. Evoluir importação/atlas/estúdio para dimensões variadas e fontes de arte editáveis, com fallback legado; não multiplicar arte antes do aceite do protótipo.
-- [ ] Esqueleto, ghoul e Rei dos Ossos com silhuetas e animações próprias, boss com ataques sinalizados e fases legíveis.
-- [ ] Tileset exclusivo das Catacumbas: pisos, rachaduras, muros, pilares, ossadas, sarcófagos, escadas, velas, tochas, variações e decoração; compatível com corredor procedural.
-- [ ] Camadas de sombra, oclusão, luz de tochas, vinheta moderada, partículas ambientais; não ocultar perigos ou alvos.
-- [ ] Vertical slice reproduzível do início ao chefe/escada, revisão visual em vídeo/capturas e comparação antes/depois.
-**Aceite:** uma região inteira visualmente consistente, combate legível e satisfatório em movimento; aprovação visual do proprietário antes de multiplicar assets.
+- [x] Art Bible e direção medieval semi-realista aprovadas. Protótipo procedural 32×48 rejeitado artisticamente e mantido somente como histórico.
+- [x] Importador PNG + JSON, máscara de cores e estúdio/lab. Guerreiro, arqueiro e mago aprovados visualmente; integração inicial 10.4B.1. Não equivale a modularidade completa.
+- [x] Esqueleto, Ghoul e Rei dos Ossos V2 aprovados; poses de queda/dano ainda incompletas.
+- [x] Tileset exclusivo das Catacumbas e iluminação ambiente localizada aprovados; sem oclusão por geometria.
+- [ ] Fechar a vertical slice somente após a consolidação de arte e efeitos da 10.4 abaixo, incluindo início, combate, chefe, escada, troca de andar e sessão longa.
 
-## 10.4 — Interface 2.0 (P1)
+## 10.4 — Consolidação visual, magias e interface 2.0 (P0 visual / P1)
 
-- [ ] Preservar arquitetura React (Hud, IconRail, PartyBar, ModalHost) e reformular tokens/UI kit, tipografia, espaçamento, ícones e estados. Tema pedra/bronze, contraste e acessibilidade.
-- [ ] Redesenhar HUD com região/andar, progresso, ouro, XP/h e controles; deixar a arena protagonista; widget de sessão compacto, recolhível e sem cobrir área crítica.
-- [ ] Cards do grupo com retratos, função/classe, nível, HP/mana/XP, status e cooldowns; leitura imediata de risco.
-- [ ] Redesenhar ficha, inventário/equipamento (comparação, raridade, slots, stats), comércio, formação, classes e árvore de talentos; preservar ações, atalhos, filtros e persistência.
-- [ ] Padronizar modais, tooltips, toasts, notificações de loot/evolução, números de dano e cura; evitar excesso de nomes/barras/FX.
-- [ ] Revisar responsividade desktop/mobile e escala de UI, teclado, foco, contraste e reduzir movimento; verificar que canvas permanece montado e o jogo não pausa inadvertidamente.
-**Aceite:** telas principais consistentes, sem perda de funcionalidade; informações críticas visíveis sem sobrecarga; testes de UI e inspeção em 1280×720, 1920×1080 e viewport estreito.
+Tema e arte-base já aprovados. A sequência abaixo prevalece sobre a antiga ordem dos identificadores. Não começar novas hunts ou redesenhar mais menus enquanto houver inconsistência nos heróis. Produzir os assets compatíveis em lotes pequenos, integrá-los no mesmo pipeline e publicar na branch para o proprietário testar via git pull --ff-only e npm run dev-nolog. Não entregar pranchas soltas como resultado final. Um lote de integração não significa um único PNG gigante, nem uma migração irreversível.
 
-### 10.4A — base visual e shell (entregue na fonte; aceite pendente)
-Tema escuro pedra/bronze/violeta, HUD com andar, cards do grupo com avatar, HP/MP/XP em barras numéricas, função, nível, estado e quantidade de magias em recarga, painel de sessão compacto e recolhível. Pele compartilhada de menus, slots e modais; atalhos, filtros, dados e canvas preservados. Retratos ainda usam arte legada para refletir a personalização real do jogo principal. A revisão individual de layouts e novos retratos/ícones fica em 10.4B; validar em 1280×720, 1920×1080 e viewport estreito.
+### 10.4A / 10.4B.1 — Estado atual (entrega parcial)
+- [x] Tema compartilhado carvão/bronze/violeta, HUD, grupo, sessão recolhível e modais; tema confirmado pelo proprietário.
+- [x] Atlas iniciais e retratos PNG ligados à arma equipada, com máscara de cores, no jogo principal e em parte da UI.
+- [ ] Paridade visual e personalização completa. Feedback de 29/11: dois retratos novos, terceiro clássico; prévia do editor ainda clássica e cores não correspondem ao visual novo. Não considerar a migração aprovada.
+- [ ] Identificar a arma real do terceiro personagem e o motivo exato do fallback (família sem atlas, sem arma, falha de carga ou mapeamento). Não assumir a causa pelo print.
 
-### 10.4B — Refinamento das telas e ícones (P1)
-- [ ] Revisar layouts de ficha, inventário/equipamentos, comércio, classes/talentos, formação, hunts e configurações individualmente; substituir ícones e retratos legados conforme arte aprovada e personalização modular.
-- [ ] Revisar navegação, leitura de raridade, comparação de equipamento, tooltips, indicadores de recarga e telas estreitas. Aceite funcional e visual.
+### 10.4B.2 — Fonte única dos sprites e editor (próxima implementação, bloqueador)
+- [ ] Centralizar em um resolvedor puro a seleção visual por personagem, arma/equipamento real, Look normalizado, atlas disponível e opção de arte. Consultar catálogo de itens/gear e classificação de famílias existentes; cobrir todos os IDs de armas, sem adivinhar por nome de exibição.
+- [ ] Compartilhar seleção, cache, carregamento e estados explícitos (carregando, novo, indisponível, clássico escolhido) entre arena, ficha, cards, seletor, equipamento, grupo e editor. Não mostrar o retrato de outro personagem durante carregamento; não alternar de atlas durante cast, hit ou morte.
+- [ ] Ao trocar personagem, resetar o draft de nome/aparência sem aplicar alterações a outro ID. O editor recebe personagem e arma reais; as quatro direções usam o atlas PNG e o Look em edição, inclusive antes de Aplicar. Aplicar atualiza imediatamente todas as superfícies; cancelar restaura. Criação sem arma tem base neutra explícita, sem inventar espada equipada.
+- [ ] Cabelo/pele/armadura/capa: revisar as máscaras reais (metal/contorno preservados), incluindo pixels de segmentação incorreta. Formas ainda não suportadas exibidas claramente, mantendo opção clássica temporária até as camadas chegarem. Não fingir que capa removível ou penteado novo funcionam antes da arte.
+- [ ] Testes de troca A/B/C, arma arco/cajado/espada/outras/sem arma, carregamento assíncrono fora de ordem, erro de PNG, mudança de cor, aplicar/cancelar, reabrir ficha, recarregar página, quatro direções e mudança de equipamento na arena.
+**Aceite B.2:** os personagens suportados mostram exatamente a mesma identidade e cores em todas as telas, incluindo editor; não há troca indevida de sprite nem corrupção. Fallback justificado e rastreável, não silenciosamente misturado. Não remover arquivos ainda.
 
-### 10.4C — Magias e habilidades: FX 2.0 (P1, antes de expandir regiões)
-Pedido do proprietário: substituir os símbolos provisórios por efeitos com acabamento compatível com sprites PNG e ambiente.
-- [ ] Inventariar habilidades, elementos, tipo de alvo e eventos reais (cast, release, projectile, impact, heal, shield, buff, área persistente) e mapear clipes autorais PNG por família/elemento; fallback explícito para habilidades ainda sem arte.
-- [ ] Criar atlas de fogo (chama/explosão), gelo (estilhaços/congelamento), energia (raio), terra (fragmentos), veneno (nuvem), sagrado (luz/cura), morte (energia violeta), psíquico e físico; variantes de alcance, alvo único, área, cura e proteção, sem inventar alcance/dano.
-- [ ] Integrar com FxTimeline, projéteis lógicos, alvos e timing real; manter telegraphs de perigo distintos, ordenar camadas, usar limites/pooling e modos reduzidos, sem mover a lógica ou mudar dano.
-- [ ] Estúdio/laboratório de magia com seleção por habilidade/elemento, repetição em 1×/3×, pausa, modo reduzido, alvo e área; aprovação visual antes de expandir a produção. Ícones de magia da interface também revisados.
-**Aceite:** efeitos reconhecíveis por forma e cor, animações próprias, escala e impacto coerentes com a ação, nenhuma mudança de regras e desempenho medido.
+### 10.4C — Magias e habilidades FX 2.0 (prioridade artística imediatamente após B.2)
+- [ ] C.1 Inventário de efeitos: catalogar SPELLS/SPEC_SPELLS, spellFx, proficiências, tipo de alvo e eventos GameFx, windups, run.shots e status. Identificar ataques físicos, ranged, magias arcanas sem elemento, nove elementos e efeitos de monstros. Mapa habilidade -> clip e fallback explícito; auditar casos sem evento suficiente (buff, shield, alvo múltiplo e DoT).
+- [ ] C.2 Contrato único de FX importados (PNG + manifesto JSON, frames/pivot, duração, âncora fonte/alvo/chão, tamanho visual, direção, fases, alpha, limites de atlas). Compartilhar carregamento/validação/cache com a infraestrutura de arte onde fizer sentido; efeitos não precisam de máscara de cabelo. Não exigir contrato de quatro direções de ator para explosão ou aura.
+- [ ] C.3 Primeiro lote completo de teste: fogo (chamas, impacto), gelo (estilhaços), energia (descarga), cura sagrada, barreira e corte físico. Produzir spritesheets originais transparentes, revisar quadros e integrar diretamente ao repo/lab antes de multiplicar. Projétil real acompanha run.shots; magia instantânea não inventa voo ou atrasa dano.
+- [ ] C.4 Segundo lote: terra, veneno, morte, psíquico, arcano, flechas, buffs, regen, status persistentes, golpes em área e efeitos específicos do Rei dos Ossos. Variantes por forma e tipo de alvo; reutilizar famílias de efeitos em habilidades compatíveis, produzir efeitos exclusivos para habilidades marcantes, não centenas de cópias de ícones.
+- [ ] C.5 Integrar FxTimeline, ordem de camadas, pooling/culling, modo reduzido, pausa, 1×/3×, número máximo de instâncias. Distinguir preparação/telegraph real, execução, impacto, cura, absorção, buff e efeito persistente; não sobrepor indicadores de perigo. Evitar duplicar release por alvo. Adicionar metadados visuais aos eventos somente se necessários, sem alterar RNG, dano, custo, cooldown ou alcance.
+- [ ] C.6 Estúdio de magias por habilidade/elemento com seleção de alvo único, múltiplo, área, repetição, pausa/step e comparação com legado; testar no jogo principal com os atlas carregados automaticamente, não somente em prancha. Ícones PNG de magia ligados ao mesmo catálogo, não confundir ícone com FX.
+**Aceite C:** efeitos reconhecíveis por forma, cor e movimento, com origem/alvo corretos, sem símbolos provisórios nas habilidades cobertas e sem efeito fictício de dano. Medir estabilidade, legibilidade e desempenho em combate real. Aprovação visual do proprietário antes de generalizar.
+
+### 10.4B.3 — Completar o pacote visual dos heróis (após primeiro lote de FX; pode produzir arte junto de C.4)
+- [ ] Completar famílias heavy, dagger, fist, sem arma e suporte; conferir catálogo real de armas de classes e especializações (não mapear todas para espada). Arquétipo de curandeiro quando compatível com equipamento/papel visual; preservar escolha de classe e regras.
+- [ ] Criar camadas autorais alinhadas por direção/frame: corpo sem acessórios, cabelos dos seis estilos, elmos/capuzes/adornos, capa removível, armas e escudos. Corpo subjacente completo e ordem de oclusão por pose; composição sem deslocar o pivot ou trocar escala. Manter aparência antiga nos saves e não atribuir equipamento inexistente. Começar por guerreiro, generalizar só após aceite.
+- [ ] Completar reações e locomoção de arqueiro/mago e dos monstros aprovados: dano, guarda, esquiva, recuperação, morte/revive, cast/ataque quando faltantes. Corrigir mãos espelhadas e armas encurtadas quando necessário. Fallback do mesmo atlas até haver clip, sem prometer animação inexistente.
+- [ ] Revisar máscaras, cores, margens e consistência artística de todas as famílias. Empacotar atlas por família, camadas e FX no catálogo comum; carregar sob demanda quando apropriado, não duplicar todas as combinações de cor em disco.
+**Aceite B.3:** cores e formas escolhidas aparecem no editor e na arena, todas as famílias de armas reais têm visual compatível, mudanças de equipamento não mudam física. A troca de personagem e criação funcionam sem depender de sprite antigo para personalização.
+
+### 10.4D — Interface e ícones finais (depois da cobertura de heróis e FX)
+- [ ] Substituir ícones dos menus, atributos, proficiências, classes, talentos, magias, slots, itens, loot e raridade por arte consistente e legível. Ícones de item podem compartilhar família; não prometer um sprite único para todo item.
+- [ ] Revisar ficha, inventário/equipamento, comércio, formação, classes/talentos, hunts e sistema: hierarquia, densidade, comparação, busca/filtros, tooltips, toasts, cooldowns, estados vazios, teclado e foco. Preservar controles, atalhos, saves e canvas. Resolver cortes/scroll da ficha e prévia de aparência.
+- [ ] Testar 1280×720, 1920×1080, viewport estreito e escalas de UI 90/100/115%; modo reduzido; arena e HUD não podem ocultar combate crítico.
+**Aceite D:** todas as telas principais coerentes com o catálogo artístico, sem regressão funcional.
+
+### 10.4E — Fechamento da vertical slice e retirada gradual do legado
+- [ ] Auditar referências a CSV, sprites procedurais, imagens/ícones antigos, efeitos de símbolos e fallbacks. Remover somente recursos comprovadamente sem consumidores, incluindo testes, criação, backup, ferramentas DEV e regiões não migradas. Preservar baseline de rollback via Git; não apagar arte necessária às seis hunts.
+- [ ] Validar Catacumbas completa no jogo principal, com heróis personalizados, magia, boss, morte/revive, loot e nova escada; medir FPS, memória, carregamento inicial, cache e troca de look. Comparar cenas com mesmo seed, escala e câmera.
+- [ ] Em paralelo desde B.2, resolver regressões de CI antes de promover/merge: movimento Floresta Sombria, XP/h e ouro/h, geração de texturas e RPC timeout. Reproduzir baseline determinístico, isolar causa, não alterar limites para mascarar falhas.
+**Gate de expansão:** aceite visual do proprietário e testes/typecheck/build sem regressões; confirmar que os recursos legados ainda necessários estão explicitamente listados. Depois iniciar 10.5, região por região.
 
 ## 10.5 — Identidade das sete hunts (P1)
 
@@ -185,7 +203,7 @@ PR: listar tarefas fechadas, arquivos alterados, comandos/resultados reais, evid
 
 ## 6. Próxima ação
 
-Concluir 10.0: baseline executável, CI e laboratório. A primeira mudança visual será separar posição lógica de offsets de animação e corrigir Y-sort; em seguida colisões e câmera adaptativa. Só depois produzir animações/arte final.
+Executar 10.4B.2 (resolvedor visual e editor PNG), depois 10.4C.1–C.3 (catálogo, contrato e primeiro lote de magias). Completar 10.4C e 10.4B.3 em lotes compatíveis, então D e E. 10.5/10.6/11.0 ficam condicionadas ao gate de expansão. Os registros abaixo são histórico cronológico, não instruções vigentes nem declarações de aceite atual.
 
 ### Registro 10.1C — feedback do proprietário
 1×1 aprovado (fim de combate) e arqueiro solo aprovado (corrida/desvio). Grupo melhor, porém Kael alternava deslocamentos sob pressão. O preset padrão é só uma frente (Aldric), Kael e Lyra atrás, apesar de Lyra usar cajado melee; novo preset dupla frente para isolar a hipótese. Recuo em grupo prefere destinos seguros perto de protetores e mantém destino válido, sem ampliar hitbox nem mudar o solo. CI 46268709792: 679/679 testes, typecheck/build verdes; timeout RPC ainda torna workflow vermelho. Refinamento novo aguardando CI e comparação visual. Fluidez/câmera permanecem pendentes.
@@ -242,3 +260,6 @@ Proprietário aprovou atmosfera das Catacumbas e pediu evolução de efeitos de 
 
 ### Registro 10.4B.1 — retratos e heróis no jogo principal
 Proprietário confirmou tema 10.4A no print e pediu substituir sprites antigos gradualmente. Atlas de espada/arco/cajado carregados no Preloader, utilizados no jogo principal e retratos React pela arma equipada; cores salvas reaproveitadas pela máscara. Opção Sistema > Opções > Nova arte dos heróis (padrão ligada, persistência de UI, não altera saves). Fallback clássico para arma sem atlas/sem arma, falha de carga, corpos não suportados ou opção desligada. Aparência de penteado, elmo, capa e equipamento individual ainda representativa; editor de aparência clássico preservado e não apagar arquivos antes de equivalência modular. Retratos recortados do idle frontal, cache 64, descarte de variantes Phaser sem referência após atualização (até quatro não usadas). Ficha compactada e prévia no equipamento. Outros ícones e revisão dos demais layouts pendentes em 10.4B; magias 10.4C permanece próxima prioridade. CI e visual pendentes.
+
+### Registro de replanejamento 10.4B.2 — 29/11/2026
+Feedback do proprietário: retratos mistos e editor de aparência ainda legado. Priorizar consistência dos sprites, e logo em seguida FX de magia; agrupar produção/importação no catálogo comum, entregar commits testáveis, não enviar imagens soltas. Não remover arte legada antes de paridade. CI 46322032271: 755/759, dois testes novos de retratos passaram, TypeScript e build passaram. Pendências: teste de texturas, viradas Floresta Sombria 16 > 8, XP/h Vulcão .157 < .4, ouro Catacumbas 1.6548 > 1.6, RPC timeout. Revisão apenas documental, nenhuma correção de runtime nesta entrega.

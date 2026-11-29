@@ -119,3 +119,6 @@ Carvão/violeta escuro, bronze envelhecido e texto marfim; tipografia serifada e
 
 ## 10.4B.1 — migração gradual
 Tema 10.4A confirmado visualmente pelo proprietário. Novos retratos são idle frontal do atlas de arma com cores do Look; o jogo principal usa os mesmos atlas aprovados no laboratório, com opção clássica. A forma de acessórios e cabelo ainda não é fiel a todas as combinações; não apagar a arte legada até produzir camadas modulares e famílias faltantes. FX 2.0 segue no roadmap.
+
+## Replanejamento visual após 10.4B.1
+O proprietário identificou inconsistência entre retratos novos e antigos e editor clássico. A sequência oficial está no ROADMAP: B.2 unifica seleção/preview e troca de personagem; C prioriza arte e importação de magias; B.3 completa famílias, reações e camadas; D ícones/menus; E validação e retirada seletiva do legado. Preservar personalização e estética aprovada. Produzir arte diretamente no repositório, não pranchas isoladas. Não declarar novos sprites ou FX completos apenas por existir importador. Nenhuma alteração de runtime neste registro.

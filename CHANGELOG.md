@@ -125,3 +125,6 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 
 ### 10.4B.1 — heróis PNG no jogo e retratos
 - Atlas aprovados de espada/arco/cajado no jogo principal e retratos de ficha, grupo, seletores e equipamento. Cores do Look preservadas, opção clássica em Sistema; sem mudanças em saves, atributos ou inventário. Penteado/capa/elmo modular ainda pendentes. Fallback clássico e cache limitado; ajustes de ficha e inventário. CI/inspeção visual pendentes.
+
+### Planejamento — consolidação e FX 2.0
+- Reordenado ROADMAP após feedback de retratos/editor inconsistentes: B.2 fonte única, C magias, B.3 modularidade e animações, D interface/ícones, E validação e retirada seletiva do legado, depois regiões. Apenas documentação. CI anterior 755/759, typecheck/build aprovados, regressões pendentes.
