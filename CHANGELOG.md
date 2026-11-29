@@ -62,6 +62,11 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - Estúdio DEV /animations.html: seleção de sprite/direção/família/estado, inspeção dos frames e âncoras, pausa, passo, velocidade e exportação PNG/JSON. Manual docs/animacoes.md. Não contém novos desenhos nem importação de PNG externo.
 - Seis testes de atlas novos. CI 10.2A: 709/712, seis testes do controlador aprovados, TypeScript/build passaram; falhas de viradas e XP/h Floresta Sombria, ouro/h Catacumbas e timeout RPC. Continuam abertas; esta entrega não altera simulação.
 
+### Fase 10.2C — primeiros quadros por arma
+- Manifesto Squire com 196 quadros desenhados por partes (7 famílias, quatro direções, 7 poses), incluindo postura e caminhada com arma correta, execução, preparação e recuperação. 204 quadros com fallback legado. Pés fixos, sockets, personalização e composição espelhada left; quadros autorais não recebem deformação corporal genérica.
+- Estúdio com ciclo completo para prévia. Preparação só aparece no jogo quando há windup real. Sem alteração de regras, arte definitiva/monstros/defesa/morte e equipamento específico por item ainda pendentes.
+- Três novos testes do manifesto e preservação dos oito quadros CSV. CI/visual pendentes. CI anterior ainda em andamento ao iniciar esta etapa.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.

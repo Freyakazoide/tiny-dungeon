@@ -1,5 +1,5 @@
 import { ART, type Grid } from './data';
-import { frameRaster, outline, rasterize, toPixels, applyLook, type Raster, type Direction, type SpriteSpec } from './render';
+import { frameRaster, outline, rasterize, toPixels, applyLook, mirror, type Raster, type Direction, type SpriteSpec } from './render';
 import { styleGrid, type FrameDir } from './styles';
 import { type ActionPhase, type Family } from '../presentation/animation/AnimationRegistry';
 
@@ -13,7 +13,7 @@ export interface FrameSource {
 export interface ClipFrame { frame:string;ms:number;event?:'release'|'impact'|'footstep' }
 export interface Clip { id:string;direction:Direction;phase:ActionPhase;family?:Family;loop:boolean;frames:ClipFrame[] }
 export interface AtlasDefinition { version:1;frames:FrameSource[];clips:Clip[] }
-export interface AtlasFrame { id:string;direction:Direction;x:number;y:number;w:number;h:number;anchor:PixelPoint;sockets?:Partial<Record<SocketName,PixelPoint>> }
+export interface AtlasFrame { authored:boolean;id:string;direction:Direction;x:number;y:number;w:number;h:number;anchor:PixelPoint;sockets?:Partial<Record<SocketName,PixelPoint>> }
 export interface Atlas { version:1;width:number;height:number;frames:AtlasFrame[];clips:Clip[];raster:Raster }
 const phases:readonly ActionPhase[]=['idle','walk','windup','attack','cast','recovery','hit','revive','death'];
 const families:readonly Family[]=['sword','heavy','bow','staff','dagger','fist','spell','creature'];
@@ -69,7 +69,7 @@ export function rasterFor(spec:SpriteSpec,f:FrameSource):Raster {
  if('legacy'in f.source)return frameRaster(spec.kind,spec.id,f.direction,f.source.legacy,spec.look);
  let grid:Grid=f.source.grid.map(row=>[...row]);
  // Mesmas regiões de cores e composição de penteado/capa da arte existente; left autoral já desenhado.
- if(spec.kind==='personagens'&&spec.look&&f.direction!=='left')grid=styleGrid(grid,f.direction as FrameDir,spec.look);
+ if(spec.kind==='personagens'&&spec.look)grid=f.direction==='left'?mirror(styleGrid(mirror(grid),'right',spec.look)):styleGrid(grid,f.direction as FrameDir,spec.look);
  const palette=spec.kind==='personagens'&&spec.look?applyLook(ART.palette,spec.look):ART.palette;
  return rasterize(outline(toPixels(grid,palette)));
 }
@@ -80,7 +80,7 @@ export function packAtlas(d:AtlasDefinition,w:number,h:number,read:(f:FrameSourc
   const x=i%columns*(w+2)+1,y=Math.floor(i/columns)*(h+2)+1,r=read(f);
   if(r.width!==w||r.height!==h||r.data.length!==w*h*4)throw Error('Raster fora das dimensões: '+f.id);
   for(let j=0;j<h;j++)data.set(r.data.subarray(j*w*4,(j+1)*w*4),((y+j)*width+x)*4);
-  return {id:f.id,direction:f.direction,x,y,w,h,anchor:{...f.anchor},sockets:f.sockets};
+  return {authored:'grid'in f.source,id:f.id,direction:f.direction,x,y,w,h,anchor:{...f.anchor},sockets:f.sockets};
  });
  return {version:1,width,height,frames,clips:d.clips,raster:{width,height,data}};
 }

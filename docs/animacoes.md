@@ -34,3 +34,6 @@ Os metadados exportados descrevem o atlas empacotado, não são um manifesto imp
 
 ## Validação
 npm test; npm run typecheck; npm run build-nolog. Testar atlas/CSV, personalização, quatro direções, pausa, velocidades, troca de mapa e morte/revive. Caso manifesto inválido, runtime registra aviso e usa texturas CSV legadas. Não alterar hitbox ou escala base para acomodar animação.
+
+## Primeira arte por arma (10.2C)
+`arte/animacoes/personagens/squire.json` inclui 196 quadros novos, com 7 poses por família/direção. São desenhos em pixels por partes baseados no Squire antigo, com arma representativa, não a arte final. O clip `sequence` do estúdio concatena windup, ataque/cast e recuperação apenas para prévia. O runtime escolhe família da arma equipada quando não há ação específica. Quadros autorais mantêm pivot e não usam rotação/escala/offset de corpo inteiro; queda e revive ainda seguem controlador. A composição left usa mirror/styleGrid/mirror para conservar penteado e capa. Defesa, morte, equipamentos por item e ciclos de caminhada completos permanecem pendentes.

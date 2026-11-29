@@ -90,3 +90,6 @@ Motor emite ataques básicos depois de aplicar dano (arco real via run.shots); m
 
 ## Fase 10.2B
 CI [46288540540](https://github.com/Freyakazoide/tiny-dungeon/actions/runs/46288540540): 709/712, seis testes de AnimationController passaram, typecheck/build verdes. Falhas: 16 viradas vs máximo 8 em Floresta Sombria, XP/h .2832857 vs mínimo .4, ouro/h Catacumbas 1.758 vs máximo 1.6; timeout RPC. Pipeline de atlas e estúdio DEV novos; testar customização, quatro direções, comparação de CSV, pivots, frames, export PNG/JSON e luta normal. Arte ainda legada; sockets opcionais ainda não ligados a equipamentos. CI e visual pendentes.
+
+## 10.2C
+Validar no estúdio o Squire em cada família e direção, ciclo completo e quadros individuais; testar no laboratório espada/arco/cajado/manoplas, troca de arma no jogo normal, penteado/capa/cor, offsets zero em quadros autorais, flecha lógica sem duplicação e manutenção dos pés. 196 quadros novos são uma primeira versão de pixel art baseada no corpo anterior; não são a revisão de proporções da 10.3. CI da 10.2B ainda em execução ao iniciar a etapa; pendências globais continuam abertas.

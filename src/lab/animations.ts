@@ -7,18 +7,22 @@ import './lab.css';
 const root=document.getElementById('animation-root')!;
 if(!import.meta.env.DEV)root.textContent='Disponível apenas em desenvolvimento.';
 else{
- root.innerHTML=`<header><div><small>TINY DUNGEON / FASE 10.2B</small><h1>Estúdio de animação</h1><p>Atlas real dos sprites atuais · quadro, duração, âncora e sockets · arte definitiva pendente</p></div><a href="./lab.html">Laboratório de combate</a></header><main><aside><h2>Sprite</h2><label>Personagem ou monstro<select id="sprite"></select></label><label>Direção<select id="direction"></select></label><label>Estado<select id="phase"></select></label><label>Família<select id="family"></select></label><label>Velocidade<select id="speed"><option>.25</option><option>.5</option><option selected>1</option><option>2</option></select></label><div class="two"><button id="play">Pausar</button><button id="next">Próximo quadro</button></div><button id="png">Exportar PNG do atlas</button><button id="json">Exportar metadados JSON</button><p id="details" role="status"></p></aside><section class="workspace"><div style="background:#111821;border:1px solid #41404a;padding:16px"><canvas id="preview" width="360" height="300" style="width:100%;max-width:560px;image-rendering:pixelated"></canvas></div><h2>Quadros do clip</h2><div id="strip" style="display:flex;gap:8px;flex-wrap:wrap"></div><h2>Atlas completo</h2><div id="atlas" style="overflow:auto;background:#10151d;padding:12px"></div><p class="hint">As poses atuais são reutilizadas. Os novos desenhos serão adicionados por manifestos de animação. Pontos de encaixe não definidos não são inventados. Marcadores de eventos são somente visuais.</p></section></main>`;
+ root.innerHTML=`<header><div><small>TINY DUNGEON / FASE 10.2C</small><h1>Estúdio de animação</h1><p>Quadros por arma · âncora e sockets · primeira versão artística</p></div><a href="./lab.html">Laboratório de combate</a></header><main><aside><h2>Sprite</h2><label>Personagem ou monstro<select id="sprite"></select></label><label>Direção<select id="direction"></select></label><label>Estado<select id="phase"></select></label><label>Família<select id="family"></select></label><label>Velocidade<select id="speed"><option>.25</option><option>.5</option><option selected>1</option><option>2</option></select></label><div class="two"><button id="play">Pausar</button><button id="next">Próximo quadro</button></div><button id="png">Exportar PNG do atlas</button><button id="json">Exportar metadados JSON</button><p id="details" role="status"></p></aside><section class="workspace"><div style="background:#111821;border:1px solid #41404a;padding:16px"><canvas id="preview" width="360" height="300" style="width:100%;max-width:560px;image-rendering:pixelated"></canvas></div><h2>Quadros do clip</h2><div id="strip" style="display:flex;gap:8px;flex-wrap:wrap"></div><h2>Atlas completo</h2><div id="atlas" style="overflow:auto;background:#10151d;padding:12px"></div><p class="hint">Squire tem quadros novos por arma; monstros ainda usam CSV legado. Ciclo completo é prévia artística (não antecipa ataques instantâneos no jogo). Marcadores de eventos são somente visuais.</p></section></main>`;
  const get=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
  const sel=(id:string)=>get<HTMLSelectElement>(id);
  const opts=(id:string,values:[string,string][])=>values.forEach(([value,label])=>sel(id).add(new Option(label,value)));
  opts('sprite',ART.meta.filter(m=>m.tipo==='personagem'||m.tipo==='monstro').map(m=>[m.tipo+':'+m.id,(m.tipo==='personagem'?'Herói · ':'Monstro · ')+m.id]));
  opts('direction',ATLAS_DIRECTIONS.map(d=>[d,d]));
- opts('phase',['idle','walk','windup','attack','cast','recovery','hit','revive','death'].map(v=>[v,v]));
+ opts('phase',['sequence','idle','walk','windup','attack','cast','recovery','hit','revive','death'].map(v=>[v,v==='sequence'?'Ciclo completo':v]));
  opts('family',['','sword','heavy','bow','staff','dagger','fist','spell','creature'].map(v=>[v,v||'Genérica']));
- sel('phase').value='walk';
+ sel('phase').value='sequence';sel('family').value='sword';
  let atlas:Atlas,source:HTMLCanvasElement,elapsed=0,playing=true,last=performance.now(),raf=0;
  const preview=get<HTMLCanvasElement>('preview'),ctx=preview.getContext('2d')!;
- const clip=()=>resolveClip(atlas,sel('direction').value as Direction,sel('phase').value as ActionPhase,(sel('family').value||undefined) as Family|undefined)!;
+ const clip=()=>{const d=sel('direction').value as Direction,f=(sel('family').value||undefined) as Family|undefined,p=sel('phase').value;
+ if(p!=='sequence')return resolveClip(atlas,d,p as ActionPhase,f)!;
+ const parts=(['windup',f==='spell'?'cast':'attack','recovery'] as const).map(phase=>resolveClip(atlas,d,phase,f)!);
+ return {...parts[0],id:d+':ciclo:'+(f??'generic'),loop:true,frames:parts.flatMap(c=>c.frames)};
+ };
  function renderStrip(){
   get('strip').replaceChildren(...clip().frames.map((entry,i)=>{
    const f=atlas.frames.find(f=>f.id===entry.frame)!,wrap=document.createElement('div'),c=document.createElement('canvas');c.width=f.w*3;c.height=f.h*3;const g=c.getContext('2d')!;g.imageSmoothingEnabled=false;g.drawImage(source,f.x,f.y,f.w,f.h,0,0,c.width,c.height);

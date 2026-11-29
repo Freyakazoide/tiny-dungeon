@@ -17,6 +17,7 @@ export function familyFor(i:{animation?:string;weaponId?:string;skill?:string;sh
  if(i.shot||i.skill==='ranged'||i.fx==='arrow')return 'bow';
  if(i.monster)return i.fx&&i.fx!=='slash'&&i.fx!=='physical'?'spell':'creature';
  const id=i.weaponId??'';
+ if(/bow|crossbow/i.test(id))return 'bow';
  if(/dagger|knife|stiletto/i.test(id))return 'dagger';
  if(/knuckle|fist|gauntlet|unarmed/i.test(id))return 'fist';
  if(/staff|rod|wand/i.test(id))return 'staff';

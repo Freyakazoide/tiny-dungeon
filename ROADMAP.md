@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.2B — pipeline de atlas e quadros; CI global e regressões de IA ainda pendentes.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.2C — primeiros quadros por arma; validação visual e CI global pendentes.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -182,3 +182,6 @@ Após .7s de bloqueio, herói em grupo durante travel/engage/peel/recoverPositio
 Perfis espada, pesado, arco, cajado, adaga, punho, magia e criatura; execução imediata no evento, preparação somente quando windup real existe, recuperação e reação a dano. Eventos carimbados com ID, relógio do analisador, mapa e posições; aceleração entrega até 128 FX por quadro, catchUp continua silencioso. Sprite filho recebe offset/rotação/escala temporários; posição lógica não muda. Projéteis reais continuam em run.shots; magia instantânea recebe efeito sem voo atrasado. Pausa congela poses/tweens, passo lógico atualiza evento sem garantir avanço exato de todos os FX. Morte mantém lápide/partículas existentes; defesa explícita, clips de morte, spritesheets e antecipação real dos heróis ficam pendentes. Seis testes puros novos, CI/visual pendentes.
 
 Pendência de regressão 10.1F: CI 46287970531 (704/706) falhou no limite de viradas bruscas na Floresta Sombria (16 > 8) e ouro/h (2.0576 > 2), além de timeout RPC. Cinco testes de desvio e typecheck/build passaram. Investigar antes de integrar master; não afrouxar os limites. 10.2A não altera IA.
+
+### Registro 10.2C
+Manifesto Squire com 196 quadros novos (7 poses × 7 famílias × 4 direções), 204 com os legados. Armas: espada, pesada, arco, cajado, adaga, manoplas, magia. Cada família tem postura, caminhada, preparação, release/follow e recuperação, com arma desenhada e âncora dos pés. Armas reconhecidas também fora do ataque, pivots e sockets autorais, sem rotação/escala/deslocamento integral dos quadros novos. A prévia mostra ciclo completo; no combate a preparação só aparece quando há windup real. Cor/penteado/capa preservados, left espelhado para composição. Equipamento ainda representativo da família, não o visual de cada item; monstros, idle respiratório, caminhada 6–8 quadros, defesa, esquiva, morte e arte final pendentes. CI/visual pendentes; não altera regras de combate.

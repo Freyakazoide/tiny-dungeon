@@ -32,7 +32,7 @@ import { dominantDirection, stableDirection, type ArenaPoint } from './movement'
  */
 const SPRITE_PX = 32 * ART_SCALE, BAR_W = 56;
 type ActorMotion = { action?:Action; visualPose?:Pose; baseTint?:number; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
-type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; last?: { x: number; y: number } };
+type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; weaponFamily?:Family; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; last?: { x: number; y: number } };
 type MonsterView = ActorMotion & { container: Phaser.GameObjects.Container; body: Phaser.GameObjects.Arc | Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; hpBg: Phaser.GameObjects.Rectangle; hp: Phaser.GameObjects.Rectangle; art?: string; height: number; facing: CharacterDirection; barW: number; barDy: number; nameDy: number; big: boolean; last?: { x: number; y: number } };
 const px = (v: number) => v * CELL_PX;
 
@@ -332,6 +332,7 @@ export class Game extends Scene {
       const pos = this.heroPos(state, c, i);
       let v = this.heroes.get(c.id); if (!v) { v = this.createHero(c); this.heroes.set(c.id, v); }
       if (v.key !== lookKey(c.look)) { v.look = ensureLookTextures(this, c.look, new Set([...this.heroes.values()].map(h => h.key))); v.key = lookKey(v.look); }
+      v.weaponFamily=familyFor({weaponId:c.gear.weapon?.baseId??c.equipment.weapon});
       v.name.setText(`${c.name}${c.hp <= 0 ? '  ☠' : ''}`);
       if (c.hp <= 0 && !v.dead) { v.dead = true; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.body.stop(); v.body.setTexture(TOMBSTONE_TEXTURE).setOrigin(.5,1).setAlpha(1); }   // lápide no lugar onde caiu
       else if (c.hp > 0 && v.dead) { v.dead = false; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.direction=v.idleFacing='down'; v.last = undefined; }
@@ -449,8 +450,11 @@ export class Game extends Scene {
       const windup=w?{progress:1-w.t/Math.max(.001,w.total),family:(w.role==='archer'?'bow':w.role==='caster'?'spell':'heavy') as Family,direction:directionTo(center,{x:px(w.x),y:px(w.y)})}:undefined;
       // Amostra antes de avançar para nunca perder o primeiro quadro do golpe em 3×.
       const pose=samplePose({action:a,windup,walking:v.gait.walking,walkPose:v.gait.pose,dead});
+      if('direction'in v&&!pose.family)pose.family=v.weaponFamily;
+      if(pose.phase==='walk')pose.progress=v.gait.phase/2;
       if(v.visualPose?.phase!==pose.phase)this.phaseCounts[pose.phase]=(this.phaseCounts[pose.phase]??0)+1;
       v.visualPose=pose;
+      let authored=false;
       v.body.setPosition(pose.offset.x,v.baseY+pose.offset.y).setRotation(pose.rotation);
       if(v.body instanceof GameObjects.Sprite){
         const facing=a&&a.kind==='release'&&(Math.abs(a.direction.x)+Math.abs(a.direction.y)>.001)?dominantDirection({x:0,y:0},a.direction,'direction'in v?v.direction:v.facing):windup?dominantDirection({x:0,y:0},windup.direction,'direction'in v?v.direction:v.facing):'direction'in v?v.direction:v.facing;
@@ -458,6 +462,7 @@ export class Game extends Scene {
           const spec='direction'in v?{kind:'personagens' as const,id:v.look.body,look:v.look}:v.art?{kind:'monstros' as const,id:v.art}:undefined;
           const frame=spec?atlasFrame(this,spec,facing,pose):undefined;
           if(frame){
+            authored=frame.frame.authored;
             if(v.body.texture.key!==frame.key||v.body.frame.name!==frame.frame.id)v.body.setTexture(frame.key,frame.frame.id);
             v.body.setOrigin(frame.frame.anchor.x/frame.frame.w,frame.frame.anchor.y/frame.frame.h);
           }else{
@@ -466,7 +471,8 @@ export class Game extends Scene {
             v.body.setOrigin(.5,1);
           }
         }
-        v.body.setScale(ART_SCALE*pose.scaleX,ART_SCALE*pose.scaleY).setTint(pose.flash?0xffc4ad:v.baseTint??0xffffff);
+        if(authored)v.body.setPosition(0,v.baseY).setRotation(0);
+        v.body.setScale(ART_SCALE*(authored?1:pose.scaleX),ART_SCALE*(authored?1:pose.scaleY)).setTint(pose.flash?0xffc4ad:v.baseTint??0xffffff);
       }
       v.action=dead?undefined:advanceAction(a,delta);
     };
