@@ -1,4 +1,5 @@
 import type { Scene } from 'phaser';
+import { stableFrame } from './importedAtlas';
 import { buildWarriorAtlas } from './warriorPrototype';
 import { buildSpriteAtlas, frameAtProgress, resolveClip, type Atlas, type AtlasFrame } from './animationAtlas';
 import { rasterToCanvas, type SpriteSpec, type Direction } from './render';
@@ -25,7 +26,18 @@ export function ensureSpriteAtlas(scene:Scene,s:SpriteSpec,prototype=false):Atla
 export function atlasFrame(scene:Scene,s:SpriteSpec,dir:Direction,pose:Pose,prototype=false):{key:string;frame:AtlasFrame}|undefined{
  const key=atlasKey(s,prototype),a=cache.get(scene.textures)?.get(key);
  if(!a||!scene.textures.exists(key))return;
+ if(prototype){const frame=stableFrame(a,dir,pose);return frame?{key,frame}:undefined;}
  const clip=resolveClip(a,dir,pose.phase,pose.family);if(!clip)return;
  const f=frameAtProgress(clip,pose.progress??(pose.pose===2?.5:0));
  const frame=a.frames.find(x=>x.id===f.frame);return frame?{key,frame}:undefined;
+}
+
+/** Um atlas importado por instância do laboratório. A textura nunca é descartada com atores em uso. */
+export function importedAtlasFrame(scene:Scene,a:Atlas,dir:Direction,pose:Pose):{key:string;frame:AtlasFrame}|undefined{
+ const key='td-imported-warrior';
+ if(!scene.textures.exists(key)){
+  try{const t=scene.textures.addCanvas(key,rasterToCanvas(a.raster));if(!t)return;t.setFilter(1);for(const f of a.frames)t.add(f.id,0,f.x,f.y,f.w,f.h);}
+  catch(e){if(scene.textures.exists(key))scene.textures.remove(key);console.warn('PNG importado indisponível',e);return;}
+ }
+ const frame=stableFrame(a,dir,pose);return frame?{key,frame}:undefined;
 }

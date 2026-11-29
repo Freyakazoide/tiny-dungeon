@@ -83,6 +83,10 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 ### 10.3A.1 — protótipo guerreiro 32×48
 - Atlas experimental separado com 148 quadros nativos, quatro direções, idle/walk/ataque/reações e pivots próprios. Estúdio compara a mesma escala; laboratório ativa/desativa em tempo real para espada. Jogo principal e demais famílias continuam atuais. Sem alteração de física, dano, saves ou meta CSV. CI e avaliação visual pendentes.
 
+### 10.3A.1b — Importação PNG / estabilidade visual
+- Importador de atlas PNG + manifesto JSON, validação estrutural e transparência, estúdio e laboratório com carregamento local ou do projeto, modelo JSON, escala 2× fixa. Sem arte final nova nesta entrega.
+- Protótipo 32×48 não alterna para 24×32 em cast/recuperação sem clip: mantém o mesmo atlas e usa repouso. Âncora e escala constantes; nenhum ajuste de gameplay. Protótipo procedural fica como comparação, não aprovado artisticamente.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.

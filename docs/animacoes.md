@@ -49,3 +49,6 @@ Consultar [Art Bible V1.0](art-bible.md). O formato 32×48 e os chefes 64×80 s�
 
 ## Protótipo 32×48 (10.3A.1)
 `warriorPrototype.ts` constrói atlas experimental separado com pivots próprios. No estúdio, selecionar Protótipo e Squire/espada; no laboratório, ativar Guerreiro 32×48 (ou query warrior32=true). Quadros não suportados continuam no atlas anterior. A meta CSV não muda. Cache por aparência com chave distinta e descarte junto ao atlas original. Importação de PNG e equipamento modular ainda pendentes.
+
+## Importação de PNG (10.3A.1b)
+Ver [Guia de arte importada](arte-importada.md). Não é necessário converter arte PNG em CSV. Células completas, sem trimming/rotação; escala fixa, pivot comum, fallback de repouso do mesmo atlas. PNG importado mantém pixels originais, sem recoloração automática. O estúdio exporta JSON/PNG; o laboratório carrega o par local ou do diretório do projeto. Uso experimental de espada; jogo principal inalterado.

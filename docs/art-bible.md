@@ -92,3 +92,6 @@ Somente documentação. A arte atual 24×32 e os efeitos 10.2E/10.3A anteriores 
 
 ## Registro do protótipo A.1
 Implementado atlas experimental 32×48 para espada, 148 quadros (4 direções × 37 poses), escala inicial 2×. A opção do laboratório muda apenas a apresentação; não é padrão do jogo. Atlas anterior preservado. Poses de guarda e queda são provisórias; espada representativa, sem encaixe modular individual e com comprimento ajustado nas extremidades da célula. Testar comparação à mesma escala e legibilidade em combate antes de aprovar a direção.
+
+## Revisão de direção A.1b
+O proprietário rejeitou a qualidade visual e o perfil lateral do protótipo procedural e relatou mudanças abruptas de tamanho. Congelar essa arte como experimento; não multiplicar bases procedurais. A produção deve usar PNG de pixel art autoral ou licenciado, revisado quadro a quadro, com célula/pivot estáveis. Importação de PNG + manifesto agora é o caminho de validação DEV; não promove automaticamente ao jogo principal. O primeiro PNG definitivo ainda deve ser produzido/selecionado e aprovado. Sem promessa de qualidade SNES apenas por troca de formato.

@@ -1,0 +1,19 @@
+# Arte importada — PNG + manifesto JSON
+
+O protótipo procedural foi rejeitado. Use Aseprite/LibreSprite, um artista ou um asset pack com licença adequada para criar/obter um spritesheet. PNG é a arte final; o jogo não redesenha, recolore ou deforma esses pixels. O formato não garante beleza: cada pose deve ser revisada.
+
+## Formato v1
+- PNG RGBA transparente, no máximo 2048×2048 e 8 MiB. Quadro até 128×128, recomendado iniciar em 32×48 ou canvas maior para a arma sem reduzir o corpo. Todos os frames: dimensões e pivot comuns, sem cortar margem, sem rotação ou trimming.
+- JSON até 1 MiB, até 512 quadros e clips, retângulos disjuntos. Quatro direções down/up/left/right; idle e walk de espada (ou genérico) obrigatórios. As demais fases são opcionais para prévia e caem no idle da mesma direção, sem mudar resolução. Para arte final produzir todos os estados, inclusive cast e reações. Marcadores não alteram gameplay.
+- Use exportação do estúdio ou "Baixar modelo JSON (32×48)" como ponto de partida (3 colunas × 4 linhas, 96×192, uma pose idle e duas walk por direção). Adapte rects/durações ao PNG real. JSON não é automaticamente gerado por IA. O modelo é só coordenadas, não arte.
+- Cada frame: id, direction, x,y,w,h em pixels no PNG, anchor:{x,y} local ao quadro, sockets opcionais. Ex.: pivot (16,48) para 32×48. Clips: id, direction, phase, family (sword ou genérico), loop, frames:[{frame,ms,event?}].
+- A exportação padrão de Aseprite pode ter outro esquema; converter para o manifesto Tiny Dungeon. Não há conversor Aseprite automático nesta etapa.
+
+## Testar localmente
+1. npm run dev-nolog; abra /animations.html, selecione PNG e JSON e clique Validar e carregar. Inspecione direções, estados, âncora e cada frame; compare com a arte anterior. Um arquivo por sessão; recarregue para outro.
+2. Abra /lab.html; selecione os mesmos dois arquivos no painel Arte PNG importada, clique Validar e carregar. A opção Usar PNG importado fica ligada. Aplica a heróis de espada, inclusive ataques mágicos via fallback de mesmo atlas. Para comparar tamanho fixe zoom 1× (desative câmera adaptativa). Outros heróis usam arte anterior. Nenhum dado persistido, nenhum upload externo.
+3. Para guardar no repositório: coloque atlas.png e atlas.json em public/arte-importada/guerreiro/; use Carregar atlas do projeto nas duas páginas. Registre licença em arte/credits.md antes de commitar material de terceiros. O carregamento é manual DEV e não substitui automaticamente a arte principal.
+4. Só após aprovação do desenho e das animações, implementar integração no jogo principal, equipamento modular e demais corpos.
+
+## Por que mudou o tamanho?
+A condição anterior exigia que o estado fosse suportado pelo atlas 32×48. Ao lançar magia, voltava ao 24×32 e depois ao maior. Agora a seleção depende da arma equipada e opção visual, não do estado do ataque. Sem clip específico usa idle do mesmo atlas. Zoom automático ainda varia o tamanho de toda a cena (inclusive monstros), independente do atlas.

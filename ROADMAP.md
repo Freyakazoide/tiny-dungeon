@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3A.1 — protótipo de guerreiro 32×48 em validação; CI global pendente.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3A.1b — importação de arte PNG e estabilidade de atlas; protótipo procedural rejeitado artisticamente.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -197,3 +197,6 @@ Redesenho Squire de 24×32: cabeça menor com face/perfil/nuca, armaduras segmen
 
 ### Registro 10.3A.1
 Protótipo de guerreiro de espada, 148 quadros nativos em 32×48 (quatro direções, 10 estados), pivot 16,48; atlas isolado e comparação à mesma escala no estúdio. Opção DEV no laboratório sem alteração de gameplay; jogo principal e famílias restantes preservados, cast usa fallback 24×32. Personalização inicial de cor/cabelo/capa/adornos, espada representativa; não há equipamentos individuais ou escudo modular. Lâmina pode encurtar em poses extremas para caber, queda usa deformação discreta em pixels; revisar arte e animar poses-chave antes de aprovar produção. Não migrar demais classes antes de feedback. CI anterior 726/728, testes de texturas e viradas da Floresta Sombria falharam, TypeScript/build passaram; timeout RPC. Novos testes/visual pendentes.
+
+### Registro 10.3A.1b
+Feedback: silhueta lateral e alternância de tamanho rejeitadas. Causa identificada: troca de atlas 32×48 para 24×32 em estados sem clip (ex.: cast). Seleção estável por arma; fallback repouso no mesmo atlas. Importação DEV de PNG + manifesto JSON, local ou em public/arte-importada/guerreiro, com validação de dimensões, retângulos, pivot constante, referências e transparência; preview e combate isolado. Sem PNG artístico definitivo nesta etapa; o protótipo procedural não será expandido. Próximo: produzir/aprovar um spritesheet de arte real e então incorporar ao jogo principal. CI anterior 729/731, testes do protótipo, TypeScript e build aprovados; falhas de IA Floresta Sombria e XP/h Vulcão, timeout RPC. Não alterar limites.

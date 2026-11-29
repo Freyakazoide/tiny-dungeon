@@ -1,0 +1,103 @@
+import {ATLAS_DIRECTIONS,resolveClip,frameAtProgress,type Atlas,type AtlasFrame,type Clip,type PixelPoint} from './animationAtlas';
+import type {Direction} from './render';
+import type {ActionPhase,Family} from '../presentation/animation/AnimationRegistry';
+import type {Pose} from '../presentation/animation/AnimationController';
+
+export const MAX_PNG_BYTES=8*1024*1024,MAX_JSON_BYTES=1024*1024,MAX_DIM=2048;
+const PHASES:readonly ActionPhase[]=['idle','walk','windup','attack','cast','recovery','hit','guard','evade','revive','death'];
+const FAMILIES:readonly Family[]=['sword','heavy','bow','staff','dagger','fist','spell','creature'];
+const record=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
+const integer=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=min&&v<=max;
+const id=(v:unknown):v is string=>typeof v==='string'&&/^[a-zA-Z0-9_:-]{1,100}$/.test(v);
+function requireThat(v:unknown,msg:string):asserts v{if(!v)throw Error(msg);}
+function point(v:unknown,w:number,h:number):PixelPoint{
+ requireThat(record(v)&&integer(v.x,0,w)&&integer(v.y,0,h),'Pivot/socket fora do quadro');
+ return {x:v.x,y:v.y};
+}
+export interface ImportedManifest {version:1;width:number;height:number;frames:AtlasFrame[];clips:Clip[]}
+/** PNG retangular não rotacionado, com célula e pivot constantes; aceita metadados exportados pelo estúdio. */
+export function validateImportedManifest(raw:unknown):ImportedManifest{
+ requireThat(record(raw)&&raw.version===1&&integer(raw.width,1,MAX_DIM)&&integer(raw.height,1,MAX_DIM),'Manifesto v1: dimensões do PNG inválidas (máx. 2048)');
+ const {width,height}=raw;
+ requireThat(Array.isArray(raw.frames)&&raw.frames.length>0&&raw.frames.length<=512,'Manifesto: 1 a 512 quadros');
+ requireThat(Array.isArray(raw.clips)&&raw.clips.length>0&&raw.clips.length<=512,'Manifesto: 1 a 512 clips');
+ const frames:AtlasFrame[]=[],byId=new Map<string,AtlasFrame>();
+ for(const f of raw.frames){
+  requireThat(record(f)&&id(f.id)&&!byId.has(f.id)&&ATLAS_DIRECTIONS.includes(f.direction as Direction),'Quadro duplicado, sem nome ou direção inválida');
+  requireThat(integer(f.x,0,width-1)&&integer(f.y,0,height-1)&&integer(f.w,1,128)&&integer(f.h,1,128)&&f.x+f.w<=width&&f.y+f.h<=height,'Quadro fora do PNG: '+f.id);
+  const anchor=point(f.anchor,f.w,f.h);
+  const first=frames[0];
+  requireThat(!first||(first.w===f.w&&first.h===f.h&&first.anchor.x===anchor.x&&first.anchor.y===anchor.y),'Todos os quadros precisam ter a mesma célula e pivot');
+  const {x,y,w,h}=f;
+  requireThat(!frames.some(q=>x<q.x+q.w&&x+w>q.x&&y<q.y+q.h&&y+h>q.y),'Retângulos sobrepostos: '+f.id);
+  const sockets:AtlasFrame['sockets']={};
+  if(f.sockets!==undefined){
+   requireThat(record(f.sockets),'Sockets inválidos: '+f.id);
+   for(const [name,p] of Object.entries(f.sockets)){requireThat(name==='weapon'||name==='shield'||name==='cast','Socket desconhecido');sockets[name]=point(p,f.w,f.h);}
+  }
+  const out:AtlasFrame={authored:true,id:f.id,direction:f.direction as Direction,x:f.x,y:f.y,w:f.w,h:f.h,anchor,sockets};
+  frames.push(out);byId.set(out.id,out);
+ }
+ const clips:Clip[]=[],keys=new Set<string>(),names=new Set<string>();
+ for(const c of raw.clips){
+  requireThat(record(c)&&id(c.id)&&!names.has(c.id)&&ATLAS_DIRECTIONS.includes(c.direction as Direction)&&PHASES.includes(c.phase as ActionPhase)&&typeof c.loop==='boolean','Clip inválido');
+  requireThat(c.family===undefined||FAMILIES.includes(c.family as Family),'Família desconhecida: '+c.id);
+  requireThat(Array.isArray(c.frames)&&c.frames.length>0&&c.frames.length<=64,'Clip sem quadros: '+c.id);
+  const key=c.direction+':'+c.phase+':'+(c.family??'*');requireThat(!keys.has(key),'Clip duplicado: '+key);
+  const sequence:Clip['frames']=[];
+  for(const f of c.frames){
+   requireThat(record(f)&&id(f.frame)&&byId.get(f.frame)?.direction===c.direction&&integer(f.ms,1,10000),'Referência, direção ou duração inválida: '+c.id);
+   requireThat(f.event===undefined||f.event==='release'||f.event==='impact'||f.event==='footstep','Marcador inválido: '+c.id);
+   sequence.push({frame:f.frame,ms:f.ms,event:f.event as Clip['frames'][number]['event']});
+  }
+  clips.push({id:c.id,direction:c.direction as Direction,phase:c.phase as ActionPhase,family:c.family as Family|undefined,loop:c.loop,frames:sequence});keys.add(key);names.add(c.id);
+ }
+ // Um conjunto completo de direções evita espelhamento acidental e troca de personagem.
+ for(const d of ATLAS_DIRECTIONS)for(const p of ['idle','walk'] as const)requireThat(resolveClip({clips},d,p,'sword'),'Falta '+d+' / '+p+' (espada ou genérico)');
+ return {version:1,width,height,frames,clips};
+}
+export function pngDimensions(bytes:Uint8Array){
+ requireThat(bytes.length>=33&&[137,80,78,71,13,10,26,10].every((x,i)=>bytes[i]===x),'Arquivo não é PNG');
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ requireThat(v.getUint32(8)===13&&v.getUint32(12)===0x49484452,'Cabeçalho PNG inválido');
+ const width=v.getUint32(16),height=v.getUint32(20);
+ requireThat(integer(width,1,MAX_DIM)&&integer(height,1,MAX_DIM),'PNG excede 2048×2048');
+ return {width,height};
+}
+export async function importAtlas(png:Blob,json:Blob):Promise<Atlas>{
+ requireThat(png.size>0&&png.size<=MAX_PNG_BYTES,'PNG excede 8 MiB ou está vazio');
+ requireThat(json.size>0&&json.size<=MAX_JSON_BYTES,'JSON excede 1 MiB ou está vazio');
+ const m=validateImportedManifest(JSON.parse(await json.text()));
+ const size=pngDimensions(new Uint8Array(await png.slice(0,33).arrayBuffer()));
+ requireThat(size.width===m.width&&size.height===m.height,'Dimensões do PNG e manifesto não coincidem');
+ const img=await createImageBitmap(png);
+ try{
+  requireThat(img.width===m.width&&img.height===m.height,'Decodificação PNG incompatível');
+  const canvas=document.createElement('canvas');canvas.width=m.width;canvas.height=m.height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});requireThat(ctx,'Canvas indisponível');
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(img,0,0);
+  const data=ctx.getImageData(0,0,m.width,m.height).data;
+  for(const f of m.frames){
+   let visible=false,transparent=false;
+   for(let y=f.y;y<f.y+f.h;y++)for(let x=f.x;x<f.x+f.w;x++){const a=data[(y*m.width+x)*4+3];if(a)visible=true;else transparent=true;}
+   requireThat(visible&&transparent,'Quadro vazio ou sem transparência: '+f.id);
+  }
+  return {...m,raster:{width:m.width,height:m.height,data}};
+ }finally{img.close();}
+}
+/** Nunca alterna de atlas quando um estado não existe. Repouso da mesma direção é fallback visual explícito. */
+export function stableFrame(a:Pick<Atlas,'frames'|'clips'>,dir:Direction,pose:Pose,family:Family='sword'):AtlasFrame|undefined{
+ const clip=resolveClip(a,dir,pose.phase,pose.family??family)??resolveClip(a,dir,'idle',family);
+ if(!clip)return;
+ const f=frameAtProgress(clip,clip.phase===pose.phase?(pose.progress??(pose.pose===2?.5:0)):0);
+ return a.frames.find(x=>x.id===f.frame);
+}
+export function missingSwordClips(a:Pick<Atlas,'clips'>):string[]{
+ return ATLAS_DIRECTIONS.flatMap(d=>PHASES.filter(p=>!resolveClip(a,d,p,p==='cast'?'spell':'sword')).map(p=>d+'/'+p));
+}
+export async function loadProjectAtlas():Promise<Atlas>{
+ const path=import.meta.env.BASE_URL+'arte-importada/guerreiro/';
+ const [p,j]=await Promise.all([fetch(path+'atlas.png'),fetch(path+'atlas.json')]);
+ requireThat(p.ok&&j.ok,'Atlas do projeto ausente. Coloque atlas.png e atlas.json em public/arte-importada/guerreiro.');
+ return importAtlas(await p.blob(),await j.blob());
+}
