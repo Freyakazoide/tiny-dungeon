@@ -110,3 +110,6 @@ Esqueleto, Ghoul e Rei dos Ossos foram produzidos por prancha original gerada e 
 
 ## Aceite parcial dos monstros e revisão 10.3C
 Esqueleto e Ghoul aprovados pelo proprietário. Rei dos Ossos recebeu nova prancha com violeta/metal/dourado, coroa, golpe de espada em vez de mera elevação do braço. Catacumbas passa a usar tiles PNG recortados da proposta visual, não uma captura fixa do cenário. Pisos, faces de parede e props encaixam no corredor existente; iluminação dinâmica reservada para etapa D. Arte nova ainda requer aceite no jogo.
+
+## Aceite e iluminação 10.3D
+Proprietário aprovou cenário das Catacumbas e revisão do Rei dos Ossos. Luz dinâmica suave por halos de tocha (âmbar) e santuário (violeta), sombra de contato nos pés, partículas discretas. Preservar contraste das ameaças, sprites e interface. Modo reduzido sem partículas/oscilação, desligado para comparação. Não são sombras projetadas/oclusão por geometria; avaliar densidade e performance no navegador antes de ampliar às seis regiões.

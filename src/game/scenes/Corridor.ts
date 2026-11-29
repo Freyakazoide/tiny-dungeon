@@ -15,6 +15,8 @@ import { ART_SCALE, CELL_PX } from '../art/geometry';
 const BAR_W = 56;
 import { obstacleArt } from '../data/obstacles';
 import {cryptReady,cryptTexture,cryptTile,cryptObstacle,cryptBones} from '../art/catacombArt';
+import {CryptLighting,type ShadowPoint} from '../presentation/lighting/CryptLighting';
+import {lightForTile,type LightSource,type LightingMode} from '../presentation/lighting/lighting';
 import { FALL_MS } from '../art/reactionFrames';
 import { atlasFrame, ensureSpriteAtlas, importedAtlasFrame } from '../art/atlasTextures';
 import {MONSTER_ART_REGISTRY,projectArtForMonster,importedFrameBounds,importedStandingHeight,type PersonalizedAtlas,type ProjectArtId} from '../art/importedAtlas';
@@ -47,6 +49,7 @@ export class Game extends Scene {
   private corpses:{sprite:GameObjects.Sprite;remaining:number}[]=[];
   private tiles = new Map<string, Phaser.GameObjects.Image>();
   private props = new Map<string, Phaser.GameObjects.Image>();
+  private cryptLighting?:CryptLighting;
   private floatLanes = new Map<string, number>();
   private unsubscribe?: () => void;
   private unsubscribeFx?: () => void;
@@ -80,7 +83,7 @@ export class Game extends Scene {
   private pendingFx: GameFx[] = [];
   private lastFxId=0;
   private phaseCounts:Record<string,number>={};
-  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; reducedFx?:()=>boolean; warrior32?:()=>boolean; importedArt?:(family:Family)=>PersonalizedAtlas|undefined; importedMonster?:(id:ProjectArtId)=>PersonalizedAtlas|undefined; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
+  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; reducedFx?:()=>boolean; lighting?:()=>LightingMode; warrior32?:()=>boolean; importedArt?:(family:Family)=>PersonalizedAtlas|undefined; importedMonster?:(id:ProjectArtId)=>PersonalizedAtlas|undefined; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
 
   /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
   setDebug(enabled: boolean) {
@@ -114,6 +117,7 @@ export class Game extends Scene {
     this.shotsG = this.add.graphics().setDepth(40);
     this.combatFxG=this.add.graphics().setDepth(13);
     this.stairsG = this.add.graphics().setDepth(1);   // escada do fim do andar, no chão
+    this.cryptLighting=new CryptLighting(this);
     this.focusG = this.add.graphics().setDepth(4);   // abaixo dos bonecos: anéis no chão
     this.layoutHud();
     this.scale.on('resize', () => this.layoutHud());
@@ -123,7 +127,7 @@ export class Game extends Scene {
     if (import.meta.env.DEV) { (window as unknown as { __scene?: unknown }).__scene = this; (window as unknown as { __fx?: unknown }).__fx = (kind: FxKind, a: ArenaPoint, b: ArenaPoint) => playAttackFx(this, kind, a, b); }
     // Fechar o jogo (ex.: "apagar tudo" volta à criação e desmonta a arena) destrói a cena sem passar por 'shutdown': solta as
     // inscrições nos dois eventos, senão o estado novo mandaria escrever em textos já destruídos.
-    const cleanup = () => { this.dead = true; this.unsubscribe?.(); this.unsubscribeFx?.(); this.heroes.clear(); this.enemies.clear(); this.corpses.length=0; this.tiles.clear(); this.props.clear(); this.floatLanes.clear(); this.pendingFx.length = 0; this.combatFx.clear(); this.debug = undefined; this.debugLabels = []; };
+    const cleanup = () => { this.dead = true; this.unsubscribe?.(); this.unsubscribeFx?.(); this.heroes.clear(); this.enemies.clear(); this.corpses.length=0; this.tiles.clear(); this.props.clear(); this.cryptLighting=undefined; this.floatLanes.clear(); this.pendingFx.length = 0; this.combatFx.clear(); this.debug = undefined; this.debugLabels = []; };
     this.events.once('shutdown', cleanup); this.events.once('destroy', cleanup);
     this.renderState();
     EventBus.emit('current-scene-ready', this);
@@ -157,7 +161,7 @@ export class Game extends Scene {
     const paused=this.engine.getSnapshot().status==='paused'||!!this.lab?.paused?.()&&!finalVisual;
     if(paused&&!this.visualPaused){this.tweens.pauseAll();this.anims.pauseAll();this.visualPaused=true;}
     else if(!paused&&this.visualPaused){this.tweens.resumeAll();this.anims.resumeAll();this.visualPaused=false;}
-    this.drawWorld(this.engine.getSnapshot(), delta);
+    this.drawWorld(this.engine.getSnapshot(), delta, paused);
     if (this.lab?.sample) this.lab.sample(this.labView(), playing ? delta : 0);
     this.drawTelegraphs(this.engine.getSnapshot());
     this.drawShots(this.engine.getSnapshot());
@@ -174,7 +178,7 @@ export class Game extends Scene {
     if (key !== this.planKey || !this.plan) { const first = !!this.plan; this.plan = new RunPlan({ seed, huntId: state.huntId, capped: true, floor }); this.planKey = key; this.clearWorld(); if (first && state.run) this.cameras.main.fadeIn(900, 0, 0, 0); }
     return this.plan;
   }
-  private clearWorld() { this.combatFx.clear(); this.clearCorpses(); for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam = newAdaptiveCamera(); for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); if('direction'in v)v.fallMs=undefined; v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
+  private clearWorld() { this.cryptLighting?.reset(); this.combatFx.clear(); this.clearCorpses(); for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam = newAdaptiveCamera(); for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); if('direction'in v)v.fallMs=undefined; v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
   /** Posição (x, y) de um herói: da run, ou a formação de parada na entrada. */
   private heroPos(state: GameState, c: Character, index: number) {
     const p = state.run?.pos[c.id]; if (p) return p;
@@ -187,7 +191,7 @@ export class Game extends Scene {
     return state.team.map(id => state.characters.find(c => c.id === id)).filter((c): c is Character => !!c && c.hp > 0).map((c, i) => state.run?.pos[c.id] ?? this.heroPos(state, c, i));
   }
   /** Câmera e blocos do que aparece na tela: chão, parede (com tocha) e pedra de preenchimento; obstáculos por cima. */
-  private drawWorld(state: GameState, delta = 16) {
+  private drawWorld(state: GameState, delta = 16, paused = false) {
     const plan = this.planFor(state), anchor = state.run?.anchor ?? 4, cam = this.cameras.main, { width, height } = this.scale;
     plan.ensure(plan.indexAt(anchor));
     // câmera: segue a ação (heróis vivos + inimigos relevantes) misturada com a âncora, com suavização e safe screen area (ver run/camera.ts)
@@ -211,15 +215,22 @@ export class Game extends Scene {
     const huntId = state.huntId, x0=Math.floor(visible.left)-1,x1=Math.ceil(visible.right)+1,y0=Math.floor(visible.top)-1,y1=Math.ceil(visible.bottom)+1;
     const keep = new Set<string>(), propKeep = new Set<string>();
     const crypt=huntId==='catacumbas'&&cryptReady(this);
+    const requested=this.lab?.lighting?.()??'full';
+    const lighting:LightingMode=!crypt?'off':requested==='full'&&this.lab?.reducedFx?.()?'reduced':requested;
+    const sources:LightSource[]=[];
     for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
       const kind = plan.cellKind(cx, cy); let tex: CellKind;
       if (kind) { const h = (cx * 7 + cy * 13) & 15; tex = h === 0 ? 'floor1' : h === 1 ? 'floor2' : h === 2 ? 'floor3' : 'floor0'; }
       else if (plan.cellKind(cx, cy + 1)) tex = ((cx * 5 + cy) % 9 + 9) % 9 === 0 ? 'torch' : 'wall';
       else tex = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]].some(([dx, dy]) => plan.cellKind(cx + dx, cy + dy)) ? 'top' : 'fill';
       const key = `${cx},${cy}`; keep.add(key);
-      const texture = crypt?cryptTexture(cryptTile(tex,cx,cy)):cellTexture(huntId, tex), have = this.tiles.get(key);
-      if (!have) this.tiles.set(key, this.add.image(px(cx), px(cy), texture).setOrigin(0).setScale(ART_SCALE).setDepth(0));
-      else if (have.texture.key !== texture) have.setTexture(texture);
+      const tile=crypt?cryptTile(tex,cx,cy):undefined;
+      const texture = tile?cryptTexture(tile):cellTexture(huntId, tex), have = this.tiles.get(key);
+      const img=have??this.add.image(px(cx),px(cy),texture).setOrigin(0).setScale(ART_SCALE).setDepth(0);
+      if(!have)this.tiles.set(key,img);else if(have.texture.key!==texture)have.setTexture(texture);
+      const tint=lighting==='off'?0xffffff:kind?0xded6e2:0xe8e0ed;
+      if(img.tintTopLeft!==tint)img.setTint(tint);
+      if(tile&&lighting!=='off'){const light=lightForTile(tile,cx,cy,CELL_PX);if(light)sources.push(light);}
       if (kind === 3) {
         propKeep.add(key);
         if (!this.props.has(key)) this.props.set(key, this.add.image(px(cx), px(cy), TRAP_TEXTURE).setOrigin(0).setScale(ART_SCALE).setDepth(2));
@@ -236,7 +247,16 @@ export class Game extends Scene {
     for (const [key, img] of this.tiles) if (!keep.has(key)) { img.destroy(); this.tiles.delete(key); }
     for (const [key, img] of this.props) if (!propKeep.has(key)) { img.destroy(); this.props.delete(key); }
     this.drawStairs(state, plan);
+    if(lighting==='off'){this.cryptLighting?.clear();}
+    else {
+      const shadows:ShadowPoint[]=[];
+      for(const v of this.heroes.values())if(!v.dead&&v.container.visible)shadows.push({x:v.container.x,y:v.container.y,big:false});
+      for(const v of this.enemies.values())if(v.container.visible)shadows.push({x:v.container.x,y:v.container.y,big:v.big});
+      for(const v of this.corpses)shadows.push({x:v.sprite.x,y:v.sprite.y,big:false,corpse:true});
+      this.cryptLighting?.draw(sources,shadows,{left:px(visible.left),right:px(visible.right),top:px(visible.top),bottom:px(visible.bottom)},lighting,delta,paused);
+    }
   }
+  lightingStats(){return this.cryptLighting?.stats()??{lights:0,shadows:0,motes:0};}
 
   private actorBounds(v:HeroView|MonsterView):Rect {
     const x=v.container.x+v.body.x,y=v.container.y+v.body.y,w=v.body.displayWidth,h=v.body.displayHeight;

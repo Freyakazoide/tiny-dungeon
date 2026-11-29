@@ -116,3 +116,6 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 ### Fase 10.3C — cenário importado e revisão do Rei dos Ossos
 - Novo atlas PNG do Rei dos Ossos em violeta e ouro, 24 poses, ataque de espada legível, cast explícito e recuperação; evento de dano não cancela a animação de release em andamento do chefe. Apenas apresentação.
 - Tileset PNG exclusivo de Catacumbas com piso, paredes decoradas, tochas, santuário violeta, pilares, sarcófagos e ossadas; culling e mapa procedural preservados, sem alterar colisão. Carregamento no jogo e laboratório, fallback para CSV e outras regiões intactas. Luz dinâmica e revisão no navegador pendentes.
+
+### Fase 10.3D — atmosfera nas Catacumbas
+- Iluminação localizada âmbar/violeta, sombra de contato, partículas determinísticas e tonalidade ambiente suave. Pools limitados, pausa, culling, modo reduzido e comparação desligada no lab. Jogo principal carrega automaticamente em Catacumbas; demais hunts intactas. Sem mudanças no motor lógico. Três testes puros novos; CI e inspeção visual pendentes.
