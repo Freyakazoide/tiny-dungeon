@@ -60,7 +60,7 @@ else{
  get('play').onclick=()=>{playing=!playing;get('play').textContent=playing?'Pausar':'Reproduzir';};
  get('next').onclick=()=>{playing=false;get('play').textContent='Reproduzir';const c=clip(),total=clipDuration(c),t=c.loop?elapsed%total:Math.min(elapsed,total-.001);let end=0;for(const f of c.frames){end+=f.ms;if(end>t){elapsed=end>=total?0:end;break;}}};
  sel('sprite').onchange=rebuild;sel('artStyle').onchange=rebuild;for(const id of ['direction','phase','family'])sel(id).onchange=()=>{if(sel('artStyle').value==='warrior32'&&id!=='direction')rebuild();else{elapsed=0;renderStrip();}};
- mountImportPanel(get('importPanel'),a=>{imported=a;const opt=Array.from(sel('artStyle').options).find(o=>o.value==='imported')!;opt.disabled=false;sel('artStyle').value='imported';sel('family').value='sword';sel('phase').value='idle';rebuild();});
+ mountImportPanel(get('importPanel'),a=>{imported=a;const opt=Array.from(sel('artStyle').options).find(o=>o.value==='imported')!;opt.disabled=false;sel('artStyle').value='imported';sel('family').value='sword';sel('phase').value='idle';get<HTMLInputElement>('applyColors').checked=false;rebuild();},new URLSearchParams(location.search).get('imported')!=='false');
  const download=(name:string,blob:Blob)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  get('template').onclick=()=>download('atlas.modelo.json',new Blob([JSON.stringify(manifestTemplate(),null,2)],{type:'application/json'}));
  get('png').onclick=()=>source.toBlob(blob=>{if(blob)download('tiny-dungeon-atlas.png',blob);});

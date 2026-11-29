@@ -30,3 +30,6 @@ A máscara muda cores, não geometria. Penteado, elmo, arma, remoção de capa, 
 
 ## Teste
 No estúdio, importar PNG+JSON+máscara, mudar quatro cores, desmarcar Aplicar cores e comparar. Verificar metal e contorno intocados. No laboratório importar os mesmos arquivos, usar grupo frente dupla para comparar as cores salvas de cada herói; manter zoom fixo para conferir tamanho. Testes puros verificam validade, alpha, regiões fixas, cores livres, rampa ordenada e não mutação do raster.
+
+## Primeira extração da prancha aprovada
+Os três arquivos agora existem em `public/arte-importada/guerreiro/`. 148 quadros e máscara preliminar, com células 48×48 e pivot (24,46) para acomodar as armas. Estúdio e laboratório carregam automaticamente em DEV; `?imported=false` permite carregar manualmente outro conjunto. O estúdio começa com as cores originais. Não confundir a segmentação estimada com máscaras revisadas manualmente: algumas regiões podem necessitar retoque. Não há ainda troca de penteado, remoção de capa, acessórios ou equipamento modular na arte importada.

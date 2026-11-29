@@ -1,6 +1,6 @@
 import {importAtlas,loadProjectAtlas,missingSwordClips,type ImportedManifest,type PersonalizedAtlas} from '../game/art/importedAtlas';
 
-export function mountImportPanel(root:HTMLElement,onReady:(a:PersonalizedAtlas)=>void){
+export function mountImportPanel(root:HTMLElement,onReady:(a:PersonalizedAtlas)=>void,autoLoad=false){
  root.innerHTML='<fieldset style="margin:12px 0;padding:10px;border:1px solid #59616e"><legend>Arte PNG importada</legend><label>Spritesheet PNG<input type="file" accept="image/png,.png" data-png></label><label>Manifesto JSON<input type="file" accept="application/json,.json" data-json></label><label>Máscara de cores PNG (opcional)<input type="file" accept="image/png,.png" data-mask></label><button type="button" data-load>Validar e carregar</button><button type="button" data-project>Carregar atlas do projeto</button><p data-info role="status">Nenhum PNG autoral carregado. A arte anterior permanece disponível.</p></fieldset>';
  const mask=root.querySelector<HTMLInputElement>('[data-mask]')!,png=root.querySelector<HTMLInputElement>('[data-png]')!,json=root.querySelector<HTMLInputElement>('[data-json]')!,info=root.querySelector<HTMLElement>('[data-info]')!,load=root.querySelector<HTMLButtonElement>('[data-load]')!,project=root.querySelector<HTMLButtonElement>('[data-project]')!;
  const run=async(job:()=>Promise<PersonalizedAtlas>)=>{
@@ -13,6 +13,7 @@ export function mountImportPanel(root:HTMLElement,onReady:(a:PersonalizedAtlas)=
  };
  load.onclick=()=>{const p=png.files?.[0],j=json.files?.[0];if(!p||!j){info.textContent='Selecione o PNG e seu JSON.';return;}void run(()=>importAtlas(p,j,mask.files?.[0]));};
  project.onclick=()=>void run(loadProjectAtlas);
+ if(autoLoad)void run(loadProjectAtlas);
 }
 export function manifestTemplate(w=32,h=48):ImportedManifest{
  const dirs=['down','up','left','right'] as const;

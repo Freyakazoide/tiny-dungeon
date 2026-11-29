@@ -90,6 +90,10 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 ### 10.3A.2 — máscara de cores do PNG
 - Contrato opcional de máscara indexada RGBA, validação de dimensões, tons e pixels opacos; rampas de cor para pele, cabelo, armadura/tecido e capa, sem alteração do Look existente. Atlas por aparência no laboratório e prévia de cores no estúdio. Arte final e camadas de equipamento/penteado continuam pendentes.
 
+### 10.3A.2b — guerreiro da prancha aprovada
+- Atlas PNG de 148 quadros com transparência e máscara RGBA, extraído da arte conceitual aprovada. Quatro direções, dez grupos de animação, célula 48×48 e pivots constantes. Cores e poses precisam de revisão no jogo; sem alteração de física.
+- Arquivos versionados no projeto e carregamento automático DEV no estúdio e laboratório; `?imported=false` permite começar sem importação. Original disponível no estúdio; cores do Look aplicadas no laboratório. Jogo principal e demais famílias permanecem com a arte anterior.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.

@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3A.2 — máscara de personalização da arte importada; arte final ainda pendente.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3A.2 — primeira arte importada de guerreiro com máscara de cores, em validação visual.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -203,3 +203,6 @@ Feedback: silhueta lateral e alternância de tamanho rejeitadas. Causa identific
 
 ### 10.3A.2 — contrato de personalização
 Proprietário aprovou a estética da imagem conceitual e exigiu preservar personalização. [Especificação de máscara](docs/personalizacao-arte.md). Máscara PNG indexada opcional, quatro regiões reais do Look, quatro tons, preserva pixels não marcados. Estúdio permite prévia e comparação; laboratório utiliza cores individuais existentes sem alterar saves. A capa ausente, penteados e acessórios exigem camadas/arte adicional. Ainda não há PNG final aprovado recortado nem máscara artística correspondente. CI e visual pendentes.
+
+### Registro 10.3A.2b — guerreiro da prancha aprovada
+148 quadros extraídos da imagem conceitual aprovada pelo proprietário, quatro direções e dez grupos de animação; atlas 384×912, células 48×48, pivot (24,46), máscara RGBA de pele/cabelo/tecido/capa. A célula de 48px é margem artística para lâminas e poses, não hitbox. Recorte, transparência, alinhamento em escala comum e segmentação cromática preliminar por código; não equivale a revisão manual quadro a quadro. PNGs e JSON armazenados em public/arte-importada/guerreiro; laboratório e estúdio carregam automaticamente, ?imported=false desativa carga inicial. PNG original visível por padrão no estúdio; laboratório usa Look. Cast ausente usa repouso do mesmo atlas. Guard da prancha inclui escudo desenhado, não equipamento modular. Não promover ao jogo principal antes do aceite. CI e visual no navegador pendentes.
