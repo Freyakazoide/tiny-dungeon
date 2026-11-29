@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.1C em desenvolvimento, 10.0 ainda com pendências de CI/laboratório.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.1C em validação, com refinamento antecipado de proteção da retaguarda; 10.0 ainda com pendências de CI.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -171,3 +171,6 @@ PR: listar tarefas fechadas, arquivos alterados, comandos/resultados reais, evid
 ## 6. Próxima ação
 
 Concluir 10.0: baseline executável, CI e laboratório. A primeira mudança visual será separar posição lógica de offsets de animação e corrigir Y-sort; em seguida colisões e câmera adaptativa. Só depois produzir animações/arte final.
+
+### Registro 10.1C — feedback do proprietário
+1×1 aprovado (fim de combate) e arqueiro solo aprovado (corrida/desvio). Grupo melhor, porém Kael alternava deslocamentos sob pressão. O preset padrão é só uma frente (Aldric), Kael e Lyra atrás, apesar de Lyra usar cajado melee; novo preset dupla frente para isolar a hipótese. Recuo em grupo prefere destinos seguros perto de protetores e mantém destino válido, sem ampliar hitbox nem mudar o solo. CI 46268709792: 679/679 testes, typecheck/build verdes; timeout RPC ainda torna workflow vermelho. Refinamento novo aguardando CI e comparação visual. Fluidez/câmera permanecem pendentes.

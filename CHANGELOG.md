@@ -30,6 +30,11 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - Laboratório: corrigido modo corredor nos testes (setup antigo desabilitava RUN_CONFIG); configuração restaurada após cada chamada; arco solo usa ranged em vez de tank. Métrica de colisão alinhada à tolerância nova.
 - Feedback do proprietário: 10.1A/B visualmente melhor em 1×1 e grupo; marcha prematura no fim e arqueiro parado observados. CI anterior 666/668, quatro testes visuais passaram, typecheck/build verdes, falha do fixture e falha antiga de ouro/h + timeout. Nova CI ainda pendente.
 
+### Proteção da retaguarda (refinamento 10.1C)
+- Laboratório ganha preset de duas espadas na frente e Kael atrás; mostra linha, papel e inimigos com vaga em cada herói. Preset original preservado.
+- Arqueiro ameaçado com protetores saudáveis prefere recuos seguros perto deles e mantém destino anterior enquanto válido; sem alterações no solo, hitbox, aggro ou alcance. Testar visualmente.
+- CI anterior: todos os 679 testes passaram, typecheck/build verdes; timeout RPC permanece. Feedback: 1×1 e solo ranged aprovados, grupo melhor mas Kael ainda alterna recuos.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.

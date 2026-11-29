@@ -14,14 +14,14 @@ import type { VisualSample } from '../game/presentation/actors/visualMotion';
 import type { GameState } from '../game/core/types';
 
 export const STEP_MS = 50;
-export type LabConfig = { seed: number; hunt: string; floor: number; level: number; mode: 'natural' | 'fixture'; party: 'solo' | 'group'; weapon: string; enemy: string; count: number; rear: boolean; stopAfter: boolean };
-export const DEFAULT_CONFIG: LabConfig = { seed: 42, hunt: 'catacumbas', floor: 0, level: 7, mode: 'fixture', party: 'group', weapon: 'rusty_sword', enemy: 'skeleton', count: 5, rear: false, stopAfter: true };
+export type LabConfig = { seed: number; hunt: string; floor: number; level: number; mode: 'natural' | 'fixture'; party: 'solo' | 'group'; frontline: 'standard' | 'double'; weapon: string; enemy: string; count: number; rear: boolean; stopAfter: boolean };
+export const DEFAULT_CONFIG: LabConfig = { seed: 42, hunt: 'catacumbas', floor: 0, level: 7, mode: 'fixture', party: 'group', frontline:'standard', weapon: 'rusty_sword', enemy: 'skeleton', count: 5, rear: false, stopAfter: true };
 const int = (value: string | null, fallback: number, min: number, max: number) => value === null || value.trim() === '' || !Number.isFinite(Number(value)) ? fallback : Math.max(min, Math.min(max, Math.trunc(Number(value))));
 export function parseConfig(p: URLSearchParams): LabConfig {
   const hunt = p.get('hunt') ?? '', enemy = p.get('enemy') ?? '', weapon = p.get('weapon') ?? '';
   return { seed: int(p.get('seed'), 42, 0, 2147483647), hunt: Object.prototype.hasOwnProperty.call(HUNT_BY_ID, hunt) ? hunt : DEFAULT_CONFIG.hunt,
     floor: int(p.get('floor'), 0, 0, 6), level: int(p.get('level'), 7, 1, 100),
-    mode: p.get('mode') === 'natural' ? 'natural' : 'fixture', party: p.get('party') === 'solo' ? 'solo' : 'group',
+    mode: p.get('mode') === 'natural' ? 'natural' : 'fixture', party: p.get('party') === 'solo' ? 'solo' : 'group', frontline:p.get('frontline')==='double'?'double':'standard',
     weapon: STARTER_WEAPONS.some(w => w.id === weapon) ? weapon : DEFAULT_CONFIG.weapon,
     enemy: Object.prototype.hasOwnProperty.call(MONSTERS, enemy) ? enemy : DEFAULT_CONFIG.enemy, count: int(p.get('count'), 5, 1, 20), rear: p.get('rear') === 'true', stopAfter: p.get('stopAfter') !== 'false' };
 }
@@ -52,7 +52,7 @@ export class LabSession {
     this.rng = mulberry32(config.seed);
     this.engine = new GameEngine(initialState(), 0);
     this.seeded(() => {
-      const specs = DEFAULT_SPECS.map((s, i) => i === 0 ? { ...s, weaponId: config.weapon, row: STARTER_WEAPONS.find(w=>w.id===config.weapon)?.row ?? s.row } : { ...s });
+      const specs = DEFAULT_SPECS.map((s, i) => i === 0 ? { ...s, weaponId: config.weapon, row: STARTER_WEAPONS.find(w=>w.id===config.weapon)?.row ?? s.row } : i===2 && config.party==='group' && config.frontline==='double' ? { ...s, row:'front' as const, weaponId:'rusty_sword' } : { ...s });
       if (!this.engine.createParty(specs)) throw new Error('Não foi possível criar o grupo de laboratório.');
       const state = this.engine.getSnapshot();
       state.characters.forEach((c, i) => { c.id = 'lab-hero-' + i; c.profile.level = config.level; const stats = characterStats(c, state); c.hp = stats.maxHp; c.mana = stats.maxMana; });

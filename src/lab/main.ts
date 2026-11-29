@@ -1,6 +1,7 @@
 import { AUTO, Game, Scale } from 'phaser';
 import { Game as Corridor } from '../game/scenes/Corridor';
 import { Preloader } from '../game/scenes/Preloader';
+import { heroRole } from '../game/run/world';
 import { HUNTS } from '../game/data/hunts';
 import { MONSTERS } from '../game/data/monsters';
 import { STARTER_WEAPONS } from '../game/data/starter';
@@ -16,7 +17,7 @@ else {
   <label>Semente<input name="seed" type="number" min="0" max="2147483647" required></label><label>Hunt<select name="hunt"></select></label>
   <div class="two"><label>Andar (0–6)<input name="floor" type="number" min="0" max="6" required></label><label>Nível<input name="level" type="number" min="1" max="100" required></label></div>
   <label>Formação<select name="party"><option value="group">Grupo (3)</option><option value="solo">Solo</option></select></label>
-  <label>Arma / função inicial do primeiro herói<select name="weapon"></select></label><label>Inimigo<select name="enemy"></select></label>
+  <label>Linha de frente (grupo)<select name="frontline"><option value="standard">Padrão: Aldric / Kael e Lyra atrás</option><option value="double">Dupla: Aldric e Lyra (espada) / Kael atrás</option></select></label><label>Arma / função inicial do primeiro herói<select name="weapon"></select></label><label>Inimigo<select name="enemy"></select></label>
   <label>Quantidade<input name="count" type="number" min="1" max="20" required></label><label class="check"><input name="rear" type="checkbox"> Emboscada por trás</label><label class="check"><input name="stopAfter" type="checkbox"> Encerrar após o encontro inicial</label>
   <button type="submit">Aplicar cenário / reiniciar</button></form><h2>Controles</h2><div class="two"><button id="play">Iniciar</button><button id="step">+50 ms</button></div>
   <label>Velocidade<select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>3</option></select></label>
@@ -45,7 +46,7 @@ else {
     if (lab.finished) { play.textContent = lab.finished === 'victory' ? 'Encontro concluído' : 'Equipe derrotada'; play.disabled = step.disabled = true; }
     const stats = [['Tempo simulado', lab.seconds.toFixed(2)+' s'], ['Passos', lab.steps], ['FPS', Math.round(game.loop.actualFps)], ['Inimigos vivos', live], ['Fixture inicial', config.mode === 'fixture' ? lab.spawned+'/'+config.count : '—'], ['Sobreposições lógicas', overlapCount(s)], ['Pico colisões lógicas',lab.peakOverlap], ['Passos com colisão',lab.overlapSteps], ['Colisão (par·s simulados)',(lab.overlapPairMs/1000).toFixed(2)], ['Heróis fora da área segura (centros)', view?.outsideSafe ?? '—'], ['Sprites fora da tela', view?.outsideViewport ?? '—'], ['Fora da tela (herói·s reais)',(lab.outsideHeroMs/1000).toFixed(2)], ['Pico pares de sprites sobrepostos',lab.peakSpritePairs], ['Pico offset visual (px)',lab.peakOffset.toFixed(2)], ['Eventos de dano', lab.damageEvents], ['Eventos FX', lab.fxCount], ['Trocas de alvo', lab.engine.telemetry.switches], ['Dano causado', a.damage], ['Andar atual', (s.run?.floor ?? 0)+1]];
     get('metrics').replaceChildren(...stats.map(([k,v]) => { const el=document.createElement('div'); const label=document.createElement('small'), value=document.createElement('strong'); label.textContent=String(k); value.textContent=String(v); el.append(label,value); return el; }));
-    get('party').replaceChildren(...s.characters.filter(c=>s.team.includes(c.id)).map(c=>{ const el=document.createElement('div'); const p=s.run?.pos[c.id]; el.textContent=c.name+' · HP '+Math.round(c.hp)+' · MP '+Math.round(c.mana)+' · '+(p ? p.x.toFixed(2)+', '+p.y.toFixed(2) : '—')+' · '+(s.run?.ai?.[c.id]?.state??'—'); return el; }));
+    get('party').replaceChildren(...s.characters.filter(c=>s.team.includes(c.id)).map(c=>{ const el=document.createElement('div'); const p=s.run?.pos[c.id]; el.textContent=c.name+' · '+(c.row==='front'?'Frente':'Retaguarda')+' / '+heroRole(c)+' · Alvos em vaga: '+s.monsters.filter(m=>m.alive&&m.slot?.hero===c.id).length+' · HP '+Math.round(c.hp)+' · MP '+Math.round(c.mana)+' · '+(p ? p.x.toFixed(2)+', '+p.y.toFixed(2) : '—')+' · '+(s.run?.ai?.[c.id]?.state??'—'); return el; }));
   }, 200);
   window.addEventListener('pagehide', () => { clearInterval(timer); observer.disconnect(); game.destroy(true); }, { once:true });
 }

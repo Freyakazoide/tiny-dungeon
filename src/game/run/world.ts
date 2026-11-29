@@ -458,7 +458,7 @@ function stepHeroes(state: GameState, plan: RunPlan, dt: number, hooks: WorldHoo
   const stats = new Map(team.map(c => [c.id, characterStats(c, state)]));
   const { ctx, views, foeById } = buildPartyCtx(state, plan, env, { stats });
   const tank = ctx.heroes.find(h => h.role === 'tank');
-  const pctx = { ...ctx, tank, lineClear: (a: Pt, b: Pt) => lineClear(plan, a, b) };
+  const pctx = { ...ctx, tank, lineClear: (a: Pt, b: Pt) => lineClear(plan, a, b), canOccupy: (p:Pt) => fits(plan,p.x,p.y,RADIUS.unit) };
   const along = (p: Pt, o: Pt) => (p.x - o.x) * fwd.x + (p.y - o.y) * fwd.y;
   const engaged = ctx.infos.some(i => dist(i.foe.pt, env.tankAt) < R.engage + 3);
   for (const id of Object.keys(ais)) if (!views.has(id)) delete ais[id];

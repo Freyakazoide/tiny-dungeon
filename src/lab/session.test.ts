@@ -70,3 +70,10 @@ describe('Fixture real de corredor e marcha', () => {
     expect(lab.engine.getSnapshot().run!.anchor).toBeCloseTo(anchor,8);
   });
 });
+
+it('preset duplo tem duas espadas na frente e arqueiro atrás',()=>{
+  const lab=new LabSession({...DEFAULT_CONFIG,frontline:'double'}), s=lab.engine.getSnapshot();
+  expect(s.characters.filter(c=>s.team.includes(c.id)&&c.row==='front').map(c=>c.name)).toEqual(['Aldric','Lyra']);
+  expect(heroRole(s.characters[1])).toBe('ranged');
+  expect(s.characters[2].equipment.weapon).toBe('rusty_sword');
+});
