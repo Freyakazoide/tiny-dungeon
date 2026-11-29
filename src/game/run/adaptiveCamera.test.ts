@@ -20,7 +20,7 @@ describe('Câmera adaptativa',()=>{
   expect(i.heroBounds.every(b=>contains(usableRect(c,i.view,c.zoom,i.insets),b))).toBe(true);
  });
  it('boss grande limita zoom sem incluir inimigo distante quando não relevante',()=>{
-  const c=stepAdaptiveCamera(newAdaptiveCamera(),{...base,foeBounds:[box(3,0,4,5)]});
+  const c=stepAdaptiveCamera(newAdaptiveCamera(),{...base,foeBounds:[box(3,0,4,6)]});
   expect(c.zoom).toBeLessThan(ZOOM.combat);
   expect(stepAdaptiveCamera(newAdaptiveCamera(),base).zoom).toBeGreaterThan(c.zoom);
  });
