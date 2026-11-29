@@ -101,3 +101,6 @@ O proprietário aprovou o conceito visual de guerreiro com armadura metálica, c
 
 ## Expansão 10.3A.3
 Após aprovação do estilo do guerreiro no laboratório, foram produzidos arqueiro e mago em PNG com o mesmo padrão de escala e máscaras. O corpo tem cerca de 37–42 pixels de altura artística; envelope 56×48 para armas/cajado, 2× no jogo. O perfil esquerdo espelhado troca a mão visual da arma. As reações ainda não têm desenho específico. A qualidade e a leitura em combate devem ser validadas antes da promoção; não representar as 20 poses como um conjunto completo.
+
+### Aceite visual de arqueiro e mago (29/11/2026)
+Aprovados pelo proprietário, assim como o guerreiro. Usar os três como referência de acabamento, densidade de pixels e escala corporal para monstros e cenário. Não retomar arte procedural como padrão final. Pendências de reações, modularidade e CI permanecem.
