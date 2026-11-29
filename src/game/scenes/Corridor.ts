@@ -23,7 +23,9 @@ import { relevantFoes } from '../run/camera';
 import { newAdaptiveCamera, stepAdaptiveCamera, visibleRect, usableRect, normalizeInsets, hudPosition, phaserScroll, type Insets, type FrameRect } from '../run/adaptiveCamera';
 import { aggroGroups, freeNear, homePoint, radiusOf, RADIUS, ringPoint } from '../run/world';
 import { perp } from '../run/geom';
-import { playAttackFx, playReleaseFx, playImpactFx } from './effects';
+import { playAttackFx } from './effects';
+import { FxTimeline } from '../presentation/fx/FxTimeline';
+import { drawCombatFx } from '../presentation/fx/drawCombatFx';
 import { dominantDirection, stableDirection, type ArenaPoint } from './movement';
 
 /**
@@ -65,6 +67,8 @@ export class Game extends Scene {
   private debugLabels: GameObjects.Text[] = [];
   private telegraph?: Phaser.GameObjects.Graphics;
   private shotsG?: Phaser.GameObjects.Graphics;
+  private combatFxG?:Phaser.GameObjects.Graphics;
+  private readonly combatFx=new FxTimeline();
   private focusG?: Phaser.GameObjects.Graphics;
   private stairsG?: Phaser.GameObjects.Graphics;
   /** a cena foi desligada/destruída: nada mais deve tocar nos objetos dela */
@@ -73,7 +77,7 @@ export class Game extends Scene {
   private pendingFx: GameFx[] = [];
   private lastFxId=0;
   private phaseCounts:Record<string,number>={};
-  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
+  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; reducedFx?:()=>boolean; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
 
   /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
   setDebug(enabled: boolean) {
@@ -105,6 +109,7 @@ export class Game extends Scene {
     this.input.keyboard?.on('keydown-F3', (e: KeyboardEvent) => { e.preventDefault(); this.setDebug(!this.debug); });
     this.telegraph = this.add.graphics().setDepth(3);
     this.shotsG = this.add.graphics().setDepth(40);
+    this.combatFxG=this.add.graphics().setDepth(13);
     this.stairsG = this.add.graphics().setDepth(1);   // escada do fim do andar, no chão
     this.focusG = this.add.graphics().setDepth(4);   // abaixo dos bonecos: anéis no chão
     this.layoutHud();
@@ -115,7 +120,7 @@ export class Game extends Scene {
     if (import.meta.env.DEV) { (window as unknown as { __scene?: unknown }).__scene = this; (window as unknown as { __fx?: unknown }).__fx = (kind: FxKind, a: ArenaPoint, b: ArenaPoint) => playAttackFx(this, kind, a, b); }
     // Fechar o jogo (ex.: "apagar tudo" volta à criação e desmonta a arena) destrói a cena sem passar por 'shutdown': solta as
     // inscrições nos dois eventos, senão o estado novo mandaria escrever em textos já destruídos.
-    const cleanup = () => { this.dead = true; this.unsubscribe?.(); this.unsubscribeFx?.(); this.heroes.clear(); this.enemies.clear(); this.tiles.clear(); this.props.clear(); this.floatLanes.clear(); this.pendingFx.length = 0; this.debug = undefined; this.debugLabels = []; };
+    const cleanup = () => { this.dead = true; this.unsubscribe?.(); this.unsubscribeFx?.(); this.heroes.clear(); this.enemies.clear(); this.tiles.clear(); this.props.clear(); this.floatLanes.clear(); this.pendingFx.length = 0; this.combatFx.clear(); this.debug = undefined; this.debugLabels = []; };
     this.events.once('shutdown', cleanup); this.events.once('destroy', cleanup);
     this.renderState();
     EventBus.emit('current-scene-ready', this);
@@ -151,6 +156,8 @@ export class Game extends Scene {
     if (this.lab?.sample) this.lab.sample(this.labView(), playing ? delta : 0);
     this.drawTelegraphs(this.engine.getSnapshot());
     this.drawShots(this.engine.getSnapshot());
+    if(this.combatFxG)drawCombatFx(this.combatFxG,this.combatFx.active,!!this.lab?.reducedFx?.());
+    if(!paused)this.combatFx.tick(simMs);
     this.drawFocus(this.engine.getSnapshot());
     if (this.debug) this.drawDebug(this.engine.getSnapshot());
     if (this.bannerUntil && this.time.now > this.bannerUntil && this.engine.getSnapshot().status !== 'recovering') { this.bannerUntil = 0; this.banner.setVisible(false); }
@@ -162,7 +169,7 @@ export class Game extends Scene {
     if (key !== this.planKey || !this.plan) { const first = !!this.plan; this.plan = new RunPlan({ seed, huntId: state.huntId, capped: true, floor }); this.planKey = key; this.clearWorld(); if (first && state.run) this.cameras.main.fadeIn(900, 0, 0, 0); }
     return this.plan;
   }
-  private clearWorld() { for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam = newAdaptiveCamera(); for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); if('direction'in v)v.fallMs=undefined; v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
+  private clearWorld() { this.combatFx.clear(); for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam = newAdaptiveCamera(); for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); if('direction'in v)v.fallMs=undefined; v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
   /** Posição (x, y) de um herói: da run, ou a formação de parada na entrada. */
   private heroPos(state: GameState, c: Character, index: number) {
     const p = state.run?.pos[c.id]; if (p) return p;
@@ -278,7 +285,13 @@ export class Game extends Scene {
   /** Projéteis em voo (flechas, tiros): um traço claro com a ponta na posição atual. */
   private drawShots(state: GameState) {
     const g = this.shotsG; if (!g) return; g.clear();
-    for (const sh of state.run?.shots ?? []) { g.lineStyle(3, 0xfff1c0, .95).lineBetween(px(sh.x - sh.vx * .55), px(sh.y - sh.vy * .55), px(sh.x), px(sh.y)); g.fillStyle(0xffffff, 1).fillCircle(px(sh.x), px(sh.y), 3); }
+    for(const sh of state.run?.shots??[]){
+ const x=px(sh.x),y=px(sh.y),vx=sh.vx,vy=sh.vy,nx=-vy,ny=vx;
+ g.lineStyle(2,0x6b4b30,.95).lineBetween(x-vx*19,y-vy*19,x,y);
+ g.lineStyle(1,0xd9b77a,.9).lineBetween(x-vx*18,y-vy*18,x,y);
+ g.fillStyle(0xe8e4d5,1).fillTriangle(x+vx*3,y+vy*3,x-vx*5+nx*3,y-vy*5+ny*3,x-vx*5-nx*3,y-vy*5-ny*3);
+ g.lineStyle(1,0xc9b495,.9).lineBetween(x-vx*14,y-vy*14,x-vx*20+nx*3,y-vy*20+ny*3);
+}
   }
 
   /** F3: corpos (círculos de colisão), anel de 8 vagas, vaga de cada monstro e uma linha de cada um até o herói que ele está atacando. */
@@ -486,14 +499,15 @@ export class Game extends Scene {
   }
   animationState(id:string){const v=this.actor(id);return (v?.visualPose?.phase??'idle')+(v?.body instanceof GameObjects.Sprite?' / '+v.body.frame.name:'');}
   animationCounts(){return {...this.phaseCounts};}
+  fxStats(){return {active:this.combatFx.active.length,peak:this.combatFx.peak,dropped:this.combatFx.dropped};}
   private react(id:string|undefined,kind:Action['kind'],family:Family,source:ArenaPoint,target?:ArenaPoint){
     const v=this.actor(id);
     if(!v||('dead'in v&&v.dead)||!v.container.visible)return;
     v.action=startAction(v.action,kind,family,directionTo(source,target));
   }
-  private floatText(lane: string, x: number, y: number, text: string, color: string) {
+  private floatText(lane: string, x: number, y: number, text: string, color: string, critical=false) {
     const offset = (this.floatLanes.get(lane) ?? 0) % 3; this.floatLanes.set(lane, offset + 1);
-    const label = this.add.text(x + (offset - 1) * 16, y - offset * 13, text, { fontFamily: 'Arial Black', fontSize: '17px', color, stroke: '#08090b', strokeThickness: 5 }).setOrigin(.5).setDepth(30);
+    const label = this.add.text(x + (offset - 1) * 16, y - offset * 13, text, { fontFamily: 'Arial Black', fontSize: critical?'17px':'14px', color, stroke: '#08090b', strokeThickness: 5 }).setOrigin(.5).setDepth(30);
     this.tweens.add({ targets: label, y: label.y - 38, alpha: 0, duration: 850, ease: 'Cubic.easeOut', onComplete: () => label.destroy() });
   }
   private animateFx(fx: GameFx) {
@@ -503,18 +517,18 @@ export class Game extends Scene {
       const family=familyFor({...fx,monster:fx.animation==='monster'||!!fx.source&&this.enemies.has(fx.source)});
       this.react(fx.source,'release',family,source,target);
       // Projétil lógico é desenhado por drawShots. Demais ataques usam efeito de execução sem voo fictício.
-      if(!fx.shot)playReleaseFx(this,fx.fx??'slash',source,target,fx.type==='release');
+      if(!fx.shot)this.combatFx.push({type:'release',kind:fx.fx??'slash',at:target??source,from:source});
     }
     if(fx.type==='damage'&&target){
       const amount=fx.value??0;
       const victim=this.actor(fx.target),family=victim&&'direction'in victim?victim.weaponFamily??'sword':'creature';
-      if(amount>0){this.react(fx.target,'hit',family,target,source);playImpactFx(this,target);}
-      else if(fx.barrier)this.react(fx.target,'guard',family,target,source);
-      this.floatText(fx.target??'',target.x,target.y-42,amount>0?`-${amount}`:'0',amount>0?'#ff7d7d':'#a9b9c9');
+      if(amount>0){this.react(fx.target,'hit',family,target,source);this.combatFx.push({type:'impact',kind:fx.fx??'physical',at:target,from:source,critical:fx.critical});}
+      else if(fx.barrier){this.react(fx.target,'guard',family,target,source);this.combatFx.push({type:'guard',kind:'ice',at:target});}
+      if(amount>0||fx.barrier)this.floatText(fx.target??'',target.x,target.y-42,fx.barrier&&!amount?'ABSORVIDO':fx.critical?`CRÍT. -${amount}`:`-${amount}`,fx.critical?'#ffd078':amount>0?'#ff9b8b':'#a5e7f0',!!fx.critical);
     }
-    if (fx.type === 'heal' && target) { const pulse = this.add.circle(target.x, target.y, 22, 0x62dd94, .18).setStrokeStyle(3, 0x8ff0b1).setDepth(9); this.tweens.add({ targets: pulse, scale: 1.8, alpha: 0, duration: 520, onComplete: () => pulse.destroy() }); this.floatText(fx.target ?? '', target.x, target.y - 42, `+${fx.value ?? 0}`, '#82f0aa'); }
-    if (fx.type === 'revive' && target) { const v = this.actor(fx.target); if (v) { this.resetMotion(v); this.react(fx.target,'revive','direction'in v?v.weaponFamily??'sword':'creature',target); } const glow = this.add.circle(target.x, target.y, 18, 0xf5e6a8, .5).setStrokeStyle(3, 0xfff3c4).setDepth(12); this.tweens.add({ targets: glow, scale: 3, alpha: 0, duration: 800, ease: 'Cubic.easeOut', onComplete: () => glow.destroy() }); this.floatText(fx.target ?? 'revive', target.x, target.y - 30, fx.text ?? 'Revive!', '#ffe9a0'); }
-    if (fx.type === 'death' && target) { const v = this.actor(fx.target); if (v&&!('direction'in v)) this.resetMotion(v); for (let i = 0; i < 7; i++) { const shard = this.add.circle(target.x, target.y, 3, 0xdcc89c).setDepth(10), angle = Math.PI * 2 / 7 * i; this.tweens.add({ targets: shard, x: target.x + Math.cos(angle) * 45, y: target.y + Math.sin(angle) * 45, alpha: 0, duration: 480, onComplete: () => shard.destroy() }); } }
+    if(fx.type==='heal'&&target){this.combatFx.push({type:'heal',kind:'holy',at:target});this.floatText(fx.target??'',target.x,target.y-42,`+${fx.value??0}`,'#82f0aa');}
+    if(fx.type==='revive'&&target){const v=this.actor(fx.target);if(v){this.resetMotion(v);this.react(fx.target,'revive','direction'in v?v.weaponFamily??'sword':'creature',target);}this.combatFx.push({type:'revive',kind:'holy',at:target});this.floatText(fx.target??'revive',target.x,target.y-30,fx.text??'Revive!','#ffe9a0');}
+    if(fx.type==='death'&&target){const v=this.actor(fx.target);if(v&&!('direction'in v))this.resetMotion(v);this.combatFx.push({type:'death',kind:'physical',at:target});}
     if (fx.type === 'drop' && fx.text) { const l = this.add.text(this.scale.width / 2, this.scale.height - 60, fx.text, { fontFamily: 'Arial Black', fontSize: '15px', color: '#ffd36e', stroke: '#08090b', strokeThickness: 5 }) .setOrigin(.5); this.dropHud.add(l); this.tweens.add({ targets: l, y: l.y - 30, alpha: 0, duration: 1400, onComplete: () => l.destroy() }); }
     if ((fx.type === 'stairs' || fx.type === 'wave') && fx.text) { this.bannerText.setText(fx.text); this.banner.setVisible(true).setAlpha(1); this.bannerUntil = this.time.now + (fx.type === 'wave' ? 1600 : 2200); }
     if (fx.type === 'recovery') { this.bannerUntil = 0; }

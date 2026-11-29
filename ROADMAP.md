@@ -188,3 +188,6 @@ Manifesto Squire com 196 quadros novos (7 poses × 7 famílias × 4 direções),
 
 ### Registro 10.2D
 Proprietário aprovou visualmente os primeiros quadros por arma. Acrescentados 156 quadros derivados em pixels (140 por família/direção e 16 de queda), total 360 no atlas do Squire. Reação ao dano preserva a família; barreira visual somente quando absorção real leva dano de monstro a zero; esquiva usa estado evade durante deslocamento. Queda heroica de 420ms até lápide e levantar via evento revive; morte de monstros continua legado. Não muda invulnerabilidade, defesa, dano ou IA. Poses discretas derivadas da arte anterior, ainda não arte final; CI e playtest pendentes. Aumentado limite do atlas a 512 frames/clips e até 16 colunas. CI 10.2C em andamento ao iniciar.
+
+### Registro 10.2E
+Timeline de 96 efeitos, camada gráfica única, partículas determinísticas, corte/elementos/barreira/cura/morte/revive, crítico real e flecha lógica. Opção de intensidade reduzida e métricas no laboratório. CI e visual pendentes; dano e IA não alterados.

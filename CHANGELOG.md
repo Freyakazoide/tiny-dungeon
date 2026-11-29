@@ -71,6 +71,9 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - 156 quadros adicionais derivados da arte do Squire, total 360 com os legados; hit por família, esquiva durante estado evade real, defesa de barreira quando absorção zera dano de monstro, queda de 420ms e levantar por revive. Pés e hitboxes preservados; não inventa bloqueio físico. Monstros continuam com morte legada.
 - Estúdio com estados em português para reações; fixture concluída permite finalizar queda/FX sem reiniciar simulação. Quatro testes adicionais, CI e validação visual pendentes. 10.2C aprovada visualmente pelo proprietário.
 
+### Fase 10.2E — efeitos
+- Fila limitada de efeitos e camada única, partículas determinísticas, crítico real, flechas baseadas em run.shots, efeito reduzido no laboratório. Sem alterações de dano/IA. Dois testes novos; CI/visual pendentes.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.
