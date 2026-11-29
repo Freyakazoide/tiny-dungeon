@@ -28,3 +28,18 @@ describe('Combat Lab isolado', () => {
     expect(a.engine.getSnapshot().team).toHaveLength(1); a.step(); expect(b.steps).toBe(0); expect(b.engine.getSnapshot().team).toHaveLength(3);
   });
 });
+
+describe('Métricas e término de fixture', () => {
+  it('termina quando o inimigo inicial é derrotado e não avança mais', () => {
+    const lab = new LabSession({...DEFAULT_CONFIG,count:1,stopAfter:true});
+    const m = lab.engine.getSnapshot().monsters[0]; expect(m).toBeDefined(); m.alive=false; m.hp=0;
+    lab.step(); expect(lab.finished).toBe('victory'); expect(lab.paused).toBe(true);
+    const steps=lab.steps; lab.step(); expect(lab.steps).toBe(steps);
+  });
+  it('registra picos e tempo visual separadamente de tempo simulado', () => {
+    const lab = new LabSession(DEFAULT_CONFIG);
+    lab.sampleVisual({outsideSafe:0,outsideViewport:2,spritePairs:3,maxOffset:5},50);
+    lab.sampleVisual({outsideSafe:0,outsideViewport:0,spritePairs:1,maxOffset:2},50);
+    expect(lab.outsideHeroMs).toBe(100); expect(lab.peakSpritePairs).toBe(3); expect(lab.peakOffset).toBe(5);
+  });
+});

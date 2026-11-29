@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.0.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.1A/B em desenvolvimento, 10.0 ainda com pendências de CI/laboratório.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -57,7 +57,7 @@ As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar
 - [x] Corrigir nome, descrição, URLs e versão do package.json/package-lock de forma consistente; preservar dependências e atribuições. Identidade interna inicial: 0.10.0-alpha.0 (não é release).
 - [ ] Concluir baseline executável. CI inicial do PR #2: npm ci passou; 656/657 testes passaram, falha preexistente de ouro/h da Floresta Sombria e timeout RPC do Vitest. Typecheck/build ainda pendentes; detalhes em docs/fase10-baseline.md.
 - [ ] Validar CI em PR/push com Node 22, testes, typecheck e build; configuração incluída nesta etapa, execução verde ainda pendente. Deploy condicionado às validações.
-- [ ] Validar Laboratório de Combate DEV-only: primeira implementação em /lab.html, GameEngine isolado e arena Phaser real, sem inicializar GameStore/persistência; CI e teste visual pendentes. Integrar devTools/balanceHarness posteriormente.
+- [x] Laboratório V1: cinco testes novos passaram, typecheck/build passaram, proprietário abriu cinco cenários a 60 FPS nas capturas de 29/11. CI global ainda falha no balanceamento anterior. Integrar devTools/balanceHarness posteriormente.
 - [ ] Presets determinísticos por seed: 1×1, grupo contra 5/10/20 monstros, corredor estreito, esquina, emboscada, arqueiro/mago, chefe, morte/revive, troca de andar; disponibilizar velocidades 0.25/0.5/1/2/3×, pause, step, reset e replay.
 - [ ] Configuração de classe/arma, inimigo, quantidade, formação, hunt e andar; toggles de hitbox, alcance, área segura, bounds visuais, destinos, estados IA, alvos, vagas e trajetórias.
 - [ ] Mostrar FPS/frame time, sobreposições lógicas, tempo fora da tela, trocas de alvo, deslocamento visual, número de tweens/efeitos e eventos de impacto; exportar configuração/replay.
@@ -66,9 +66,9 @@ As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar
 
 ## 10.1 — Movimentação, colisões, IA e câmera (P0)
 
-- [ ] Extrair atores visuais de Corridor.ts: root lógico/visual interpolado, sombra, sprite filho com offset local, overlays independentes. Nenhum tween pode escrever root/world position; limitar/cancelar offsets concorrentes e zerar ao morrer, mudar de andar ou desmontar.
+- [ ] Validar primeira separação implementada (roots fixos no mundo, filhos locais, impulsos limitados, sem tweens de posição nos sprites; teste visual/CI pendentes) e extrair atores visuais de Corridor.ts: root lógico/visual interpolado, sombra, sprite filho com offset local, overlays independentes. Nenhum tween pode escrever root/world position; limitar/cancelar offsets concorrentes e zerar ao morrer, mudar de andar ou desmontar.
 - [ ] Interpolar snapshots no render loop; tratar saltos intencionais (spawn, teleport, revive, floor reset) sem arrastar; manter simulação determinística e offline independente do FPS.
-- [ ] Unificar origem nos pés, profundidade/Y-sort de heróis, monstros e obstáculos; manter overlays e efeitos em camadas próprias.
+- [ ] Validar Y-sort implementado por pés na faixa comum de profundidade, nomes/barras em camada própria; teste visual/CI pendentes.
 - [ ] Auditar raios/footprints de comuns, chefes, obstáculos, distância de contato e alcance; diferenciar sobreposição de silhuetas aceitável de interpenetração lógica proibida.
 - [ ] Revisar movimento contínuo com substeps/swept collision quando necessário, resolução de congestionamento, caminho alternativo, reserva de vagas e recuperação de stuck. Não permitir atravessar aliados/inimigos ou paredes por velocidade.
 - [ ] Refinar Utility AI sem apagar sistemas existentes: tanque segura frente/intercepta, melee ocupa vaga e flanqueia, assassino busca vulneráveis, ranged mantém faixa/linha de tiro, mago busca área, healer protege alcance dos aliados; monstros cercam e elites/chefes mantêm identidade. Histerese, leash e cooldown de decisões evitam dança/tremor.

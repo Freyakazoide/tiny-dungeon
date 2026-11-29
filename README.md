@@ -25,7 +25,7 @@ npm ci
 npm run dev-nolog
 ```
 
-Abra o endereço apresentado pelo Vite (normalmente http://localhost:8080). O estúdio de arte está em /arte.html. F3 alterna a depuração na arena; ferramentas DEV em src/game/core/devTools.ts. Primeira implementação do Laboratório de Combate em http://localhost:8080/lab.html (somente DEV); instância isolada do motor, sem autosave, seed, fixtures e F3. Validar pela CI e teste manual antes de incorporar à versão principal. Pausa/step são da simulação, não de todos os efeitos gráficos.
+Abra o endereço apresentado pelo Vite (normalmente http://localhost:8080). O estúdio de arte está em /arte.html. F3 alterna a depuração na arena; ferramentas DEV em src/game/core/devTools.ts. Primeira implementação do Laboratório de Combate em http://localhost:8080/lab.html (somente DEV); instância isolada do motor, sem autosave, seed, fixtures e F3. Validar pela CI e teste manual antes de incorporar à versão principal. Pausa/step são da simulação, não de todos os efeitos gráficos; a fixture pode encerrar após a primeira luta e exibe métricas acumuladas, picos e offsets. A Fase 10.1A/B separa raízes lógicas e sprites, com Y-sort compartilhado; validação da alteração pendente.
 
 | Comando | Finalidade |
 |---|---|

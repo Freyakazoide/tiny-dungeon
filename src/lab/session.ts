@@ -8,11 +8,12 @@ import { createRun, placeParty } from '../game/run/world';
 import { dist, fits, RADIUS } from '../game/run/geom';
 import { mulberry32 } from '../game/run/rng';
 import { characterStats } from '../game/systems/progression';
+import type { VisualSample } from '../game/presentation/actors/visualMotion';
 import type { GameState } from '../game/core/types';
 
 export const STEP_MS = 50;
-export type LabConfig = { seed: number; hunt: string; floor: number; level: number; mode: 'natural' | 'fixture'; party: 'solo' | 'group'; weapon: string; enemy: string; count: number; rear: boolean };
-export const DEFAULT_CONFIG: LabConfig = { seed: 42, hunt: 'catacumbas', floor: 0, level: 7, mode: 'fixture', party: 'group', weapon: 'rusty_sword', enemy: 'skeleton', count: 5, rear: false };
+export type LabConfig = { seed: number; hunt: string; floor: number; level: number; mode: 'natural' | 'fixture'; party: 'solo' | 'group'; weapon: string; enemy: string; count: number; rear: boolean; stopAfter: boolean };
+export const DEFAULT_CONFIG: LabConfig = { seed: 42, hunt: 'catacumbas', floor: 0, level: 7, mode: 'fixture', party: 'group', weapon: 'rusty_sword', enemy: 'skeleton', count: 5, rear: false, stopAfter: true };
 const int = (value: string | null, fallback: number, min: number, max: number) => value === null || value.trim() === '' || !Number.isFinite(Number(value)) ? fallback : Math.max(min, Math.min(max, Math.trunc(Number(value))));
 export function parseConfig(p: URLSearchParams): LabConfig {
   const hunt = p.get('hunt') ?? '', enemy = p.get('enemy') ?? '', weapon = p.get('weapon') ?? '';
@@ -20,7 +21,7 @@ export function parseConfig(p: URLSearchParams): LabConfig {
     floor: int(p.get('floor'), 0, 0, 6), level: int(p.get('level'), 7, 1, 100),
     mode: p.get('mode') === 'natural' ? 'natural' : 'fixture', party: p.get('party') === 'solo' ? 'solo' : 'group',
     weapon: STARTER_WEAPONS.some(w => w.id === weapon) ? weapon : DEFAULT_CONFIG.weapon,
-    enemy: Object.prototype.hasOwnProperty.call(MONSTERS, enemy) ? enemy : DEFAULT_CONFIG.enemy, count: int(p.get('count'), 5, 1, 20), rear: p.get('rear') === 'true' };
+    enemy: Object.prototype.hasOwnProperty.call(MONSTERS, enemy) ? enemy : DEFAULT_CONFIG.enemy, count: int(p.get('count'), 5, 1, 20), rear: p.get('rear') === 'true', stopAfter: p.get('stopAfter') !== 'false' };
 }
 export function configParams(c: LabConfig) { return new URLSearchParams(Object.entries(c).map(([k,v]) => [k, String(v)])); }
 
@@ -36,6 +37,14 @@ export class LabSession {
   spawned = 0;
   fxCount = 0;
   damageEvents = 0;
+  finished: 'victory' | 'defeat' | undefined;
+  private fixtureIds = new Set<string>();
+  overlapSteps = 0; peakOverlap = 0; overlapPairMs = 0;
+  outsideHeroMs = 0; peakSpritePairs = 0; peakOffset = 0;
+  sampleVisual(s: VisualSample, delta: number) {
+    this.outsideHeroMs += s.outsideViewport * Math.min(100, Math.max(0, delta));
+    this.peakSpritePairs = Math.max(this.peakSpritePairs, s.spritePairs); this.peakOffset = Math.max(this.peakOffset, s.maxOffset);
+  }
   constructor(config: LabConfig) {
     this.config = config;
     this.rng = mulberry32(config.seed);
@@ -71,14 +80,24 @@ export class LabSession {
         s.monsters.push({ uid: 'lab-foe-' + s.monsters.length, defId: def.id, hp: def.hp, maxHp: def.hp, cooldown: 1 / Math.max(.1, def.speed), alive: true, x: pt.x, y: pt.y, ambush: c.rear });
       }
     }
-    this.spawned = s.monsters.length; run.open = this.spawned > 0;
+    this.spawned = s.monsters.length; this.fixtureIds = new Set(s.monsters.map(m=>m.uid)); run.open = this.spawned > 0;
     s.message = 'Fixture: ' + this.spawned + ' × ' + def.name;
   }
-  step() { this.seeded(() => this.engine.tick(STEP_MS)); this.steps++; }
+  step() {
+    if (this.finished) return;
+    this.seeded(() => this.engine.tick(STEP_MS)); this.steps++;
+    const s = this.engine.getSnapshot(), n = overlapCount(s);
+    if (n) this.overlapSteps++; this.peakOverlap = Math.max(this.peakOverlap,n); this.overlapPairMs += n * STEP_MS;
+    if (this.config.mode === 'fixture' && this.config.stopAfter && this.fixtureIds.size) {
+      if (s.status === 'recovering' || !s.characters.some(c => s.team.includes(c.id) && c.hp > 0)) this.finished = 'defeat';
+      else if (!s.monsters.some(m=>m.alive && this.fixtureIds.has(m.uid))) this.finished = 'victory';
+      if (this.finished) { this.paused = true; this.accumulator = 0; }
+    }
+  }
   advance(delta: number) {
     if (this.paused) return;
     this.accumulator += Math.min(100, Math.max(0, delta)) * this.speed;
-    while (this.accumulator >= STEP_MS) { this.step(); this.accumulator -= STEP_MS; }
+    while (this.accumulator >= STEP_MS && !this.finished) { this.accumulator -= STEP_MS; this.step(); }
   }
   get seconds() { return this.steps * STEP_MS / 1000; }
 }

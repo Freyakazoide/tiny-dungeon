@@ -18,6 +18,12 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - /lab.html DEV-only com instância independente do motor, renderer Phaser real, seed, passos fixos de 50ms, modo procedural/controlado, solo/grupo de três, seleção de arma, hunt, andar, inimigo e quantidade, métricas e overlay F3.
 - Adicionados testes de parâmetros, isolamento, passos e reprodução por seed. Execução e inspeção visual ainda pendentes; controles de animação quadro a quadro, camadas separadas e métricas avançadas permanecem no roadmap.
 
+### Fase 10.1A/B — primeira separação visual
+- Root do herói/monstro fixo na posição dos pés, sprite filho com offset absoluto limitado (ataque até 6 px, reação até 3 px). Impulsos direcionais sem acúmulo, reset em morte/revive/troca de mapa. Arco e magias sem avanço corporal genérico; física/dano não alterados.
+- Profundidade comum por Y dos pés para heróis, monstros e pilares; nomes/barras independentes.
+- Laboratório: término opcional do encontro inicial, picos/tempo de colisão lógica, caixas de sprite, tempo de herói cortado pela tela e pico de offset. Medições visuais aproximadas por quadro, não determinísticas.
+- CI anterior: 661/662 testes, cinco novos aprovados, typecheck e build passaram; falha antiga de ouro/h e timeout. Capturas do proprietário: cinco cenários abertos a 60 FPS, zero colisões e centros fora da área segura no instante das imagens. Esta alteração ainda precisa de CI e teste visual.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.

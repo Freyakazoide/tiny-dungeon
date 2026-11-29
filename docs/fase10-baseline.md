@@ -62,3 +62,9 @@ Não iniciar migração maciça de sprites ou regiões até validar movimentaç�
 ## CI inicial — 29/11/2026
 
 [Execução 46258704731](https://github.com/Freyakazoide/tiny-dungeon/actions/runs/46258704731), commit e1b33db (PR #2, infraestrutura sem mudanças de gameplay): npm ci passou; 656 de 657 testes passaram. Falha em src/game/core/behavior.test.ts:166: razão ouro/h da Floresta Sombria 2.1754, limite inferior a 2. Vitest também registrou timeout de RPC onTaskUpdate. Typecheck e build foram pulados após a falha. Não alterar tolerâncias, balanceamento nem excluir testes para forçar resultado verde. Reproduzir separadamente e investigar variação por seed/IDs e carga do runner. A CI de PR passa a executar typecheck e build mesmo se testes falharem, mantendo o resultado final de falha; deploy continua condicionado aos três.
+
+## Validação visual inicial do proprietário — 29/11
+Cinco cenários de laboratório abertos: solo/esqueleto, grupo/5 esqueletos, arco/ghoul, emboscada/10 e Rei dos Ossos. Capturas em 60 FPS, zero sobreposições lógicas e zero centros fora da área segura no momento fotografado; após a fixture já havia encontros naturais. Não são séries temporais nem prova de ausência de colisão. CI [46259301998](https://github.com/Freyakazoide/tiny-dungeon/actions/runs/46259301998): 661/662 testes (5 novos aprovados), typecheck/build verdes, falha anterior de ouro/h Floresta Sombria (2.029 > limite 2) e timeout RPC.
+
+## Medições 10.1A/B
+Colisão lógica acumulada por passos fixos de 50 ms; pares de caixas dos sprites e deslocamento local por quadro. Tempo fora da tela = soma de heróis com caixa parcialmente cortada × delta real durante simulação ativa (aproximação, delta limitado a 100ms). Não confundir interseção de caixas transparentes com colisão lógica. Fixture para por padrão após morte dos inimigos iniciais ou derrota; desmarcar opção para continuar. Teste visual dos novos offsets, sobreposição em Y e pausa ainda pendente.
