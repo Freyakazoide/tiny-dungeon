@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3D — iluminação atmosférica das Catacumbas em validação.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.4A — tema medieval, HUD, cartões do grupo e kit de menus em validação.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -111,6 +111,21 @@ As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar
 - [ ] Padronizar modais, tooltips, toasts, notificações de loot/evolução, números de dano e cura; evitar excesso de nomes/barras/FX.
 - [ ] Revisar responsividade desktop/mobile e escala de UI, teclado, foco, contraste e reduzir movimento; verificar que canvas permanece montado e o jogo não pausa inadvertidamente.
 **Aceite:** telas principais consistentes, sem perda de funcionalidade; informações críticas visíveis sem sobrecarga; testes de UI e inspeção em 1280×720, 1920×1080 e viewport estreito.
+
+### 10.4A — base visual e shell (entregue na fonte; aceite pendente)
+Tema escuro pedra/bronze/violeta, HUD com andar, cards do grupo com avatar, HP/MP/XP em barras numéricas, função, nível, estado e quantidade de magias em recarga, painel de sessão compacto e recolhível. Pele compartilhada de menus, slots e modais; atalhos, filtros, dados e canvas preservados. Retratos ainda usam arte legada para refletir a personalização real do jogo principal. A revisão individual de layouts e novos retratos/ícones fica em 10.4B; validar em 1280×720, 1920×1080 e viewport estreito.
+
+### 10.4B — Refinamento das telas e ícones (P1)
+- [ ] Revisar layouts de ficha, inventário/equipamentos, comércio, classes/talentos, formação, hunts e configurações individualmente; substituir ícones e retratos legados conforme arte aprovada e personalização modular.
+- [ ] Revisar navegação, leitura de raridade, comparação de equipamento, tooltips, indicadores de recarga e telas estreitas. Aceite funcional e visual.
+
+### 10.4C — Magias e habilidades: FX 2.0 (P1, antes de expandir regiões)
+Pedido do proprietário: substituir os símbolos provisórios por efeitos com acabamento compatível com sprites PNG e ambiente.
+- [ ] Inventariar habilidades, elementos, tipo de alvo e eventos reais (cast, release, projectile, impact, heal, shield, buff, área persistente) e mapear clipes autorais PNG por família/elemento; fallback explícito para habilidades ainda sem arte.
+- [ ] Criar atlas de fogo (chama/explosão), gelo (estilhaços/congelamento), energia (raio), terra (fragmentos), veneno (nuvem), sagrado (luz/cura), morte (energia violeta), psíquico e físico; variantes de alcance, alvo único, área, cura e proteção, sem inventar alcance/dano.
+- [ ] Integrar com FxTimeline, projéteis lógicos, alvos e timing real; manter telegraphs de perigo distintos, ordenar camadas, usar limites/pooling e modos reduzidos, sem mover a lógica ou mudar dano.
+- [ ] Estúdio/laboratório de magia com seleção por habilidade/elemento, repetição em 1×/3×, pausa, modo reduzido, alvo e área; aprovação visual antes de expandir a produção. Ícones de magia da interface também revisados.
+**Aceite:** efeitos reconhecíveis por forma e cor, animações próprias, escala e impacto coerentes com a ação, nenhuma mudança de regras e desempenho medido.
 
 ## 10.5 — Identidade das sete hunts (P1)
 
@@ -221,3 +236,6 @@ Proprietário aprovou esqueleto e ghoul; pediu revisão do Rei dos Ossos (golpe 
 
 ### Registro 10.3D — luz e atmosfera
 Aceite do proprietário para Catacumbas e Rei dos Ossos V2. Halos locais âmbar/violeta ancorados nos tiles de tocha/santuário; tonalidade ambiente suave nos tiles, sombras suaves dos atores/cadáveres no chão, partículas determinísticas em luzes próximas. Camadas abaixo dos avisos de perigo e dos atores; cores dos sprites e HUD preservadas. Pool limitado a 20 luzes, 96 sombras e 60 partículas, modo reduzido até 10 luzes sem oscilação/partículas, desligado retorna ao terreno aprovado. Pausa congela relógio da atmosfera; iluminação exclusiva Catacumbas, automática no jogo principal e selecionável no laboratório. Sem oclusão física por parede, shader de sombras projetadas ou alteração da simulação; revisão visual/performance pendentes. Último CI 46318897373: 749/752, Catacumbas/TypeScript/build verdes; timeout texturas/RPC, viradas Floresta Sombria e ouro Catacumbas acima do limite pendentes. Próxima etapa 10.4 UI; resolver regressões antes de merge.
+
+### Registro 10.4A — UI 2.0 e roadmap de magias
+Proprietário aprovou atmosfera das Catacumbas e pediu evolução de efeitos de magia. Shell e kit compartilhado receberam tema medieval carvão/bronze/violeta, HUD de andar, grupo com avatar e vitais numéricos, status e contagem real de recargas (não representa prontidão completa), sessão recolhível. Mesmos menus, atalhos e ações. A arte dos retratos ainda usa Look legado do jogo normal, sem novos PNGs ou alterações de save. Revisão detalhada de cada tela/ícones em 10.4B; FX autorais 10.4C antes das demais regiões. Testes e inspeção visual pendentes; não declarar 10.4 concluída.

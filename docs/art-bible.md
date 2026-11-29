@@ -113,3 +113,6 @@ Esqueleto e Ghoul aprovados pelo proprietário. Rei dos Ossos recebeu nova pranc
 
 ## Aceite e iluminação 10.3D
 Proprietário aprovou cenário das Catacumbas e revisão do Rei dos Ossos. Luz dinâmica suave por halos de tocha (âmbar) e santuário (violeta), sombra de contato nos pés, partículas discretas. Preservar contraste das ameaças, sprites e interface. Modo reduzido sem partículas/oscilação, desligado para comparação. Não são sombras projetadas/oclusão por geometria; avaliar densidade e performance no navegador antes de ampliar às seis regiões.
+
+## Interface 2.0 — 10.4A
+Carvão/violeta escuro, bronze envelhecido e texto marfim; tipografia serifada em títulos e números-chave, sans-serif nos controles. Cards da equipe com avatar real do Look atual, função/nível, HP/MP/XP e recargas; sessão compacta e arena protagonista. Tema compartilhado com modais e inventário, sem alterar ações ou saves. Próxima revisão de layouts e arte própria de retratos/ícones. O proprietário solicitou FX 2.0 de magia (10.4C), usando spritesheets, efeitos por elemento/alvo e eventos reais, antes de expandir hunts.

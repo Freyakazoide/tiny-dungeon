@@ -19,6 +19,7 @@ import './ui/styles/goal.css';
 import './ui/styles/helper.css';
 import './ui/styles/controls.css';
 import './ui/styles/skin.css';
+import './ui/styles/dungeon-ui.css';
 
 async function bootstrap(){
     await initializeGameStore();

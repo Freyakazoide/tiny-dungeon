@@ -119,3 +119,6 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 
 ### Fase 10.3D — atmosfera nas Catacumbas
 - Iluminação localizada âmbar/violeta, sombra de contato, partículas determinísticas e tonalidade ambiente suave. Pools limitados, pausa, culling, modo reduzido e comparação desligada no lab. Jogo principal carrega automaticamente em Catacumbas; demais hunts intactas. Sem mudanças no motor lógico. Três testes puros novos; CI e inspeção visual pendentes.
+
+### Fase 10.4A — interface medieval e plano de FX 2.0
+- Novo tema compartilhado de pedra/bronze/violeta, HUD com andar, cartões da equipe com avatar, vitais e recargas, sessão compacta e recolhível; layout adaptável, foco visível e preferência de movimento preservados. Menus e lógica inalterados. Revisão individual de telas/arte de retratos em 10.4B; efeitos autorais de magias em 10.4C.
