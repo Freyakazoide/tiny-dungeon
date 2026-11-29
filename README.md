@@ -31,11 +31,11 @@ Abra o endereço apresentado pelo Vite (normalmente http://localhost:8080). O es
 |---|---|
 | npm test | Vitest, execução única |
 | npm run test:watch | Vitest em watch |
-| npx tsc --noEmit | Verificar TypeScript |
+| npm run typecheck | Verificar TypeScript |
 | npm run build-nolog | Build de produção em dist/ |
 | npm run dev-nolog | Desenvolvimento sem log do template |
 
-Os comandos dev/build sem sufixo nolog ainda chamam log.js, herdado do template Phaser, que envia telemetria de uso do template. Utilize as variantes nolog para evitar isso. O workflow existente publica o build no GitHub Pages a partir de master; consulte Actions para o status real.
+Os comandos dev/build sem sufixo nolog ainda chamam log.js, herdado do template Phaser, que envia telemetria de uso do template. Utilize as variantes nolog para evitar isso. O workflow de validação executa testes, typecheck e build em PRs para master; o deploy no GitHub Pages a partir de master também exige essas validações. Consulte Actions para o status real. A versão interna 0.10.0-alpha.0 identifica a retomada, não uma release certificada.
 
 ## Estrutura
 
