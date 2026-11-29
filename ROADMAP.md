@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.2C — primeiros quadros por arma; validação visual e CI global pendentes.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.2D — reações e queda/levantar; 10.2C com feedback visual positivo, CI global pendente.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -185,3 +185,6 @@ Pendência de regressão 10.1F: CI 46287970531 (704/706) falhou no limite de vir
 
 ### Registro 10.2C
 Manifesto Squire com 196 quadros novos (7 poses × 7 famílias × 4 direções), 204 com os legados. Armas: espada, pesada, arco, cajado, adaga, manoplas, magia. Cada família tem postura, caminhada, preparação, release/follow e recuperação, com arma desenhada e âncora dos pés. Armas reconhecidas também fora do ataque, pivots e sockets autorais, sem rotação/escala/deslocamento integral dos quadros novos. A prévia mostra ciclo completo; no combate a preparação só aparece quando há windup real. Cor/penteado/capa preservados, left espelhado para composição. Equipamento ainda representativo da família, não o visual de cada item; monstros, idle respiratório, caminhada 6–8 quadros, defesa, esquiva, morte e arte final pendentes. CI/visual pendentes; não altera regras de combate.
+
+### Registro 10.2D
+Proprietário aprovou visualmente os primeiros quadros por arma. Acrescentados 156 quadros derivados em pixels (140 por família/direção e 16 de queda), total 360 no atlas do Squire. Reação ao dano preserva a família; barreira visual somente quando absorção real leva dano de monstro a zero; esquiva usa estado evade durante deslocamento. Queda heroica de 420ms até lápide e levantar via evento revive; morte de monstros continua legado. Não muda invulnerabilidade, defesa, dano ou IA. Poses discretas derivadas da arte anterior, ainda não arte final; CI e playtest pendentes. Aumentado limite do atlas a 512 frames/clips e até 16 colunas. CI 10.2C em andamento ao iniciar.

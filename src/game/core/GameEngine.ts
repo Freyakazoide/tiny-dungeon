@@ -44,7 +44,7 @@ import { FORMATION_PRESETS } from '../systems/group';
 import type { FormationPlan } from '../systems/group';
 import { createAnalyzer, hasAnalyzerActivity } from '../systems/analyzer';
 
-export type GameFx = { type:'attack'|'damage'|'heal'|'death'|'drop'|'stairs'|'wave'|'recovery'|'revive'|'release'; animation?:'basic'|'spell'|'monster'; weaponId?:string; skill?:string; eventId?:number; simMs?:number; mapKey?:string; sourcePoint?:{x:number;y:number}; targetPoint?:{x:number;y:number}; /** o golpe é um projétil real (desenhado a partir de run.shots) */ shot?:boolean; source?:string; target?:string; value?:number; text?:string; fx?:FxKind; targets?:string[] };
+export type GameFx = { type:'attack'|'damage'|'heal'|'death'|'drop'|'stairs'|'wave'|'recovery'|'revive'|'release'; animation?:'basic'|'spell'|'monster'; weaponId?:string; skill?:string; eventId?:number; simMs?:number; mapKey?:string; sourcePoint?:{x:number;y:number}; targetPoint?:{x:number;y:number}; /** o golpe é um projétil real (desenhado a partir de run.shots) */ shot?:boolean; barrier?:boolean; source?:string; target?:string; value?:number; text?:string; fx?:FxKind; targets?:string[] };
 export const defaultAutoBuy=():AutoBuyConfig=>({enabled:false,reserve:0,refillAt:50,targets:{},spent:0,bought:0});
 const helper=():HelperConfig=>({hpPotionAt:35,manaPotionAt:25,healAllies:true,autoSupplies:true,defensiveAmuletAt:25,emergencyAt:15,outOfSupplies:'continue'});
 const defaultCondition=(s:NonNullable<ReturnType<typeof spellById>>):SpellCondition=>s.kind==='heal'||s.kind==='regen'?{allyInjured:true,manaAbove:10}:s.target==='allEnemies'?{minEnemies:2,manaAbove:15}:s.kind==='shield'?{hpBelow:65,manaAbove:10}:{manaAbove:10};
@@ -203,8 +203,10 @@ export class GameEngine {
   /** Um golpe de `m` em `target` (com os efeitos de esquiva, escudo, espinhos…); `mult` escala o dano (golpes de área). */
   private monsterStrike(m:MonsterRuntime,target:Character,mult:number,announced=false){
     const absorbed=this.mech.monsterMisses(m)||this.mech.decoyAbsorbs();const inMult=absorbed?0:this.mech.incoming(target);
+    const shieldBefore=target.effects.find(e=>e.type==='shield')?.value??0;
     const dealt=inMult<=0?0:monsterHit(m,target,this.state,inMult*mult);
-    if(!announced)this.emit({type:'attack',animation:'monster',source:m.uid,target:target.id,fx:monsterFx(m.defId)});this.emit({type:'damage',source:m.uid,target:target.id,value:dealt});
+    const barrier=shieldBefore>(target.effects.find(e=>e.type==='shield')?.value??0);
+    if(!announced)this.emit({type:'attack',animation:'monster',source:m.uid,target:target.id,fx:monsterFx(m.defId)});this.emit({type:'damage',source:m.uid,target:target.id,value:dealt,barrier});
     const thorns=talentValue(target,'thorns');if(thorns>0&&m.alive&&dealt>0)this.hit(target,m,Math.max(1,Math.round(dealt*thorns)));
     this.mech.afterDamaged(target,m,dealt);if(dealt>0)this.mech.afterMonsterAttack(m);
   }

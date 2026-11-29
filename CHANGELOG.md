@@ -67,6 +67,10 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - Estúdio com ciclo completo para prévia. Preparação só aparece no jogo quando há windup real. Sem alteração de regras, arte definitiva/monstros/defesa/morte e equipamento específico por item ainda pendentes.
 - Três novos testes do manifesto e preservação dos oito quadros CSV. CI/visual pendentes. CI anterior ainda em andamento ao iniciar esta etapa.
 
+### Fase 10.2D — reações e queda/levantar
+- 156 quadros adicionais derivados da arte do Squire, total 360 com os legados; hit por família, esquiva durante estado evade real, defesa de barreira quando absorção zera dano de monstro, queda de 420ms e levantar por revive. Pés e hitboxes preservados; não inventa bloqueio físico. Monstros continuam com morte legada.
+- Estúdio com estados em português para reações; fixture concluída permite finalizar queda/FX sem reiniciar simulação. Quatro testes adicionais, CI e validação visual pendentes. 10.2C aprovada visualmente pelo proprietário.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.

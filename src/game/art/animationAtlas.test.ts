@@ -40,10 +40,10 @@ describe('Atlas de animação',()=>{
 import {familyFor} from '../presentation/animation/AnimationRegistry';
 describe('Quadros autorais Squire por arma',()=>{
  const look=defaultLookFor(0),spec={kind:'personagens' as const,id:look.body,look};
- it('204 quadros incluindo oito legados, quatro direções e sete famílias',()=>{
+ it('360 quadros incluindo oito legados, quatro direções e sete famílias',()=>{
   const a=buildSpriteAtlas(spec);
-  expect(a.frames).toHaveLength(204);expect(a.frames.filter(f=>f.authored)).toHaveLength(196);
-  for(const f of a.frames.filter(f=>f.authored)){expect(f.anchor).toEqual({x:12,y:32});expect(f.sockets?.weapon).toBeDefined();}
+  expect(a.frames).toHaveLength(360);expect(a.frames.filter(f=>f.authored)).toHaveLength(352);
+  for(const f of a.frames.filter(f=>f.authored)){expect(f.anchor).toEqual({x:12,y:32});if(/_(ready|stride|prep1|prep2|release|follow|recover)$/.test(f.id))expect(f.sockets?.weapon).toBeDefined();}
   for(const d of ['down','up','left','right'] as const)for(const family of ['sword','heavy','bow','staff','dagger','fist','spell'] as const){
    for(const phase of ['windup',family==='spell'?'cast':'attack','recovery','idle','walk'] as const){
     const c=resolveClip(a,d,phase,family);expect(c?.family).toBe(family);expect(c?.frames.every(f=>a.frames.find(x=>x.id===f.frame)?.authored)).toBe(true);
@@ -58,4 +58,10 @@ describe('Quadros autorais Squire por arma',()=>{
   expect(pixels('right_bow_prep2')).not.toEqual(pixels('right_bow_release'));
  });
  it('arco é reconhecido também fora de um ataque',()=>expect(familyFor({weaponId:'oak_bow'})).toBe('bow'));
+});
+
+it('reação por família, queda e levantar têm quadros distintos e pivots estáveis',()=>{
+ const look=defaultLookFor(0),a=buildSpriteAtlas({kind:'personagens',id:look.body,look});
+ for(const phase of ['guard','hit','evade','death','revive'] as const){const c=resolveClip(a,'right',phase,'bow')!;expect(c.frames.length).toBeGreaterThan(1);expect(new Set(c.frames.map(f=>f.frame)).size).toBe(c.frames.length);expect(c.frames.every(f=>a.frames.find(x=>x.id===f.frame)?.anchor.y===32)).toBe(true);}
+ expect(resolveClip(a,'right','death')!.frames.map(f=>f.frame)).toEqual(resolveClip(a,'right','revive','bow')!.frames.map(f=>f.frame).reverse());
 });

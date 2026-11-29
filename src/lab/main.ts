@@ -12,7 +12,7 @@ const root = document.getElementById('lab-root')!;
 if (!import.meta.env.DEV) { root.textContent = 'Laboratório disponível apenas em desenvolvimento.'; }
 else {
   const config = parseConfig(new URLSearchParams(location.search)), lab = new LabSession(config);
-  root.innerHTML = `<header><div><small>TINY DUNGEON / FASE 10.2C</small><h1>Laboratório de combate</h1><p>Instância isolada · sem persistência · simulação em passos de 50 ms</p></div><div><a href="./animations.html">Estúdio de animação</a> · <a href="./">Voltar ao jogo</a></div></header>
+  root.innerHTML = `<header><div><small>TINY DUNGEON / FASE 10.2D</small><h1>Laboratório de combate</h1><p>Instância isolada · sem persistência · simulação em passos de 50 ms</p></div><div><a href="./animations.html">Estúdio de animação</a> · <a href="./">Voltar ao jogo</a></div></header>
   <main><aside><form id="config"><h2>Cenário</h2><label>Modo<select name="mode"><option value="fixture">Encontro controlado</option><option value="natural">Hunt procedural</option></select></label>
   <label>Semente<input name="seed" type="number" min="0" max="2147483647" required></label><label>Hunt<select name="hunt"></select></label>
   <div class="two"><label>Andar (0–6)<input name="floor" type="number" min="0" max="6" required></label><label>Nível<input name="level" type="number" min="1" max="100" required></label></div>
@@ -32,7 +32,7 @@ else {
   fill('weapon', STARTER_WEAPONS.map(w => [w.id, ({ rusty_sword:'Espada', oak_bow:'Arco', knuckle_wraps:'Manoplas', apprentice_staff:'Cajado' } as Record<string,string>)[w.id] ?? w.id]));
   for (const [k,v] of Object.entries(config)) { const el = field(k); if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = Boolean(v); else el.value = String(v); }
   form.addEventListener('submit', e => { e.preventDefault(); const q = new URLSearchParams(); new FormData(form).forEach((v,k) => q.set(k,String(v))); q.set('rear',String((field('rear') as HTMLInputElement).checked)); q.set('stopAfter',String((field('stopAfter') as HTMLInputElement).checked)); location.search = configParams(parseConfig(q)).toString(); });
-  const scene = new Corridor(lab.engine, { advance: d => lab.advance(d), speed: () => lab.speed, paused: () => lab.paused, smooth:()=>get<HTMLInputElement>('smooth').checked, adaptive:()=>get<HTMLInputElement>('adaptive').checked, sample: (s,d) => lab.sampleVisual(s,d) });
+  const scene = new Corridor(lab.engine, { advance: d => lab.advance(d), speed: () => lab.speed, paused: () => lab.paused, finished:()=>!!lab.finished, smooth:()=>get<HTMLInputElement>('smooth').checked, adaptive:()=>get<HTMLInputElement>('adaptive').checked, sample: (s,d) => lab.sampleVisual(s,d) });
   const game = new Game({ type: AUTO, parent: 'lab-arena', width: 1024, height: 640, backgroundColor: '#14110c', render: { pixelArt: true, antialias: false }, scale: { mode: Scale.RESIZE, autoCenter: Scale.NO_CENTER }, scene: [Preloader, scene] });
   const observer = new ResizeObserver(() => game.scale.refresh()); observer.observe(get('lab-arena'));
   const play = get<HTMLButtonElement>('play'), step = get<HTMLButtonElement>('step');

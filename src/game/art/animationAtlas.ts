@@ -1,3 +1,4 @@
+import { addReactionFrames } from './reactionFrames';
 import { ART, type Grid } from './data';
 import { frameRaster, outline, rasterize, toPixels, applyLook, mirror, type Raster, type Direction, type SpriteSpec } from './render';
 import { styleGrid, type FrameDir } from './styles';
@@ -15,7 +16,7 @@ export interface Clip { id:string;direction:Direction;phase:ActionPhase;family?:
 export interface AtlasDefinition { version:1;frames:FrameSource[];clips:Clip[] }
 export interface AtlasFrame { authored:boolean;id:string;direction:Direction;x:number;y:number;w:number;h:number;anchor:PixelPoint;sockets?:Partial<Record<SocketName,PixelPoint>> }
 export interface Atlas { version:1;width:number;height:number;frames:AtlasFrame[];clips:Clip[];raster:Raster }
-const phases:readonly ActionPhase[]=['idle','walk','windup','attack','cast','recovery','hit','revive','death'];
+const phases:readonly ActionPhase[]=['idle','walk','windup','attack','cast','recovery','hit','guard','evade','revive','death'];
 const families:readonly Family[]=['sword','heavy','bow','staff','dagger','fist','spell','creature'];
 const validPoint=(p:PixelPoint|undefined,w:number,h:number)=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h;
 const clipKey=(d:Direction,p:ActionPhase,f?:Family)=>d+':'+p+':'+(f??'*');
@@ -42,7 +43,7 @@ export function mergeDefinition(base:AtlasDefinition,extra:AtlasDefinition):Atla
  return {version:1,frames:[...frames.values()],clips:[...clips.values()]};
 }
 export function validateDefinition(d:AtlasDefinition,w:number,h:number){
- if(d.version!==1||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>128||h>128||d.frames.length>256||d.clips.length>256)throw Error('Dimensões/versão do atlas inválidas');
+ if(d.version!==1||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>128||h>128||d.frames.length>512||d.clips.length>512)throw Error('Dimensões/versão do atlas inválidas');
  const frames=new Map<string,FrameSource>();
  for(const f of d.frames){
   if(!f.id||frames.has(f.id)||!ATLAS_DIRECTIONS.includes(f.direction)||!validPoint(f.anchor,w,h))throw Error('Quadro inválido: '+f.id);
@@ -63,7 +64,8 @@ const authored=import.meta.glob('/arte/animacoes/**/*.json',{eager:true,import:'
 export function definitionFor(spec:SpriteSpec,w:number,h:number):AtlasDefinition {
  const legacy=legacyDefinition(w,h),custom=authored['/arte/animacoes/'+spec.kind+'/'+spec.id+'.json'];
  if(!custom)return legacy;
- return mergeDefinition(legacy,custom as AtlasDefinition);
+ const merged=mergeDefinition(legacy,custom as AtlasDefinition);
+ return spec.kind==='personagens'&&spec.id==='squire'?addReactionFrames(merged):merged;
 }
 export function rasterFor(spec:SpriteSpec,f:FrameSource):Raster {
  if('legacy'in f.source)return frameRaster(spec.kind,spec.id,f.direction,f.source.legacy,spec.look);
@@ -75,7 +77,7 @@ export function rasterFor(spec:SpriteSpec,f:FrameSource):Raster {
 }
 export function packAtlas(d:AtlasDefinition,w:number,h:number,read:(f:FrameSource)=>Raster):Atlas {
  validateDefinition(d,w,h);
- const columns=Math.min(8,Math.max(1,d.frames.length)),width=columns*(w+2),height=Math.max(1,Math.ceil(d.frames.length/columns))*(h+2),data=new Uint8ClampedArray(width*height*4);
+ const columns=Math.min(16,Math.max(1,d.frames.length)),width=columns*(w+2),height=Math.max(1,Math.ceil(d.frames.length/columns))*(h+2),data=new Uint8ClampedArray(width*height*4);
  const frames=d.frames.map((f,i):AtlasFrame=>{
   const x=i%columns*(w+2)+1,y=Math.floor(i/columns)*(h+2)+1,r=read(f);
   if(r.width!==w||r.height!==h||r.data.length!==w*h*4)throw Error('Raster fora das dimensões: '+f.id);

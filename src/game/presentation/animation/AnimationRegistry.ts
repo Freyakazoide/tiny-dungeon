@@ -1,6 +1,6 @@
 /** Perfis provisórios de apresentação. Os clips definitivos virão de atlas/spritesheets. */
 export type Family='sword'|'heavy'|'bow'|'staff'|'dagger'|'fist'|'spell'|'creature';
-export type ActionPhase='idle'|'walk'|'windup'|'attack'|'cast'|'recovery'|'hit'|'revive'|'death';
+export type ActionPhase='idle'|'walk'|'windup'|'attack'|'cast'|'recovery'|'hit'|'guard'|'evade'|'revive'|'death';
 export interface Profile { releaseMs:number; recoverMs:number; reachPx:number; lean:number; lift:number }
 export const PROFILES:Record<Family,Profile>={
  sword:{releaseMs:75,recoverMs:145,reachPx:5,lean:.10,lift:0},

@@ -93,3 +93,6 @@ CI [46288540540](https://github.com/Freyakazoide/tiny-dungeon/actions/runs/46288
 
 ## 10.2C
 Validar no estúdio o Squire em cada família e direção, ciclo completo e quadros individuais; testar no laboratório espada/arco/cajado/manoplas, troca de arma no jogo normal, penteado/capa/cor, offsets zero em quadros autorais, flecha lógica sem duplicação e manutenção dos pés. 196 quadros novos são uma primeira versão de pixel art baseada no corpo anterior; não são a revisão de proporções da 10.3. CI da 10.2B ainda em execução ao iniciar a etapa; pendências globais continuam abertas.
+
+## 10.2D
+Feedback positivo do proprietário sobre 10.2C, sem métricas anexadas. CI 10.2C em andamento ao iniciar. Verificar no estúdio hit/guard/evade/death/revive em quatro direções; no laboratório, esquiva real e derrota solo, fim automático sem travar a queda, pausa, recuperar e reviver no jogo normal. Barreira visual dispara apenas quando absorção observada zera dano de monstro; absorção parcial continua hit. Não confundir esquiva visual com imunidade. Monstros e outros tipos de dano ainda não têm todos os eventos de defesa. CI/visual pendentes.

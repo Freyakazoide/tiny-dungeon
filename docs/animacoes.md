@@ -37,3 +37,6 @@ npm test; npm run typecheck; npm run build-nolog. Testar atlas/CSV, personaliza�
 
 ## Primeira arte por arma (10.2C)
 `arte/animacoes/personagens/squire.json` inclui 196 quadros novos, com 7 poses por família/direção. São desenhos em pixels por partes baseados no Squire antigo, com arma representativa, não a arte final. O clip `sequence` do estúdio concatena windup, ataque/cast e recuperação apenas para prévia. O runtime escolhe família da arma equipada quando não há ação específica. Quadros autorais mantêm pivot e não usam rotação/escala/offset de corpo inteiro; queda e revive ainda seguem controlador. A composição left usa mirror/styleGrid/mirror para conservar penteado e capa. Defesa, morte, equipamentos por item e ciclos de caminhada completos permanecem pendentes.
+
+## Reações (10.2D)
+`reactionFrames.ts` deriva 156 quadros discretos das poses por família. Atlas do Squire tem 360 quadros, incluindo 8 legados. `guard` é barreira real absorvendo todo o dano de ataque de monstro, não qualquer erro de ataque; `evade` é deslocamento com estado de IA evade. Queda de herói dura 420ms visuais e termina em lápide; `revive` usa sequência reversa no evento de levantamento. Monstros ainda usam morte legada. Os quadros de reação são provisórios; sockets dos quadros derivados não são inferidos automaticamente. Nenhuma alteração de dano, alcance ou IA.

@@ -13,6 +13,7 @@ import { HUNT_BY_ID } from '../data/hunts';
 import { ART } from '../art/data';
 import { ART_SCALE, CELL_PX } from '../art/geometry';
 import { obstacleArt } from '../data/obstacles';
+import { FALL_MS } from '../art/reactionFrames';
 import { atlasFrame } from '../art/atlasTextures';
 import { lookKey, type Look } from '../art/look';
 import { TOMBSTONE_TEXTURE, TRAP_TEXTURE, cellTexture, characterTexture, ensureLookTextures, monsterTexture, obstacleTexture, type CellKind } from '../art/textures';
@@ -32,7 +33,7 @@ import { dominantDirection, stableDirection, type ArenaPoint } from './movement'
  */
 const SPRITE_PX = 32 * ART_SCALE, BAR_W = 56;
 type ActorMotion = { action?:Action; visualPose?:Pose; baseTint?:number; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
-type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; weaponFamily?:Family; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; last?: { x: number; y: number } };
+type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; weaponFamily?:Family; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; fallMs?:number; last?: { x: number; y: number } };
 type MonsterView = ActorMotion & { container: Phaser.GameObjects.Container; body: Phaser.GameObjects.Arc | Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; hpBg: Phaser.GameObjects.Rectangle; hp: Phaser.GameObjects.Rectangle; art?: string; height: number; facing: CharacterDirection; barW: number; barDy: number; nameDy: number; big: boolean; last?: { x: number; y: number } };
 const px = (v: number) => v * CELL_PX;
 
@@ -72,7 +73,7 @@ export class Game extends Scene {
   private pendingFx: GameFx[] = [];
   private lastFxId=0;
   private phaseCounts:Record<string,number>={};
-  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
+  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
 
   /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
   setDebug(enabled: boolean) {
@@ -141,8 +142,9 @@ export class Game extends Scene {
     const playing = this.engine.getSnapshot().status === 'running' && !this.lab?.paused?.();
     const simMs=Math.min(100,Math.max(0,delta))*(this.lab?.speed() ?? runtime.huntSpeed);
     this.advanceFeet(simMs,!playing||this.lab?.smooth?.()===false);
-    this.advanceActorMotion(playing?simMs:0);
-    const paused=this.engine.getSnapshot().status==='paused'||!!this.lab?.paused?.();
+    const finalVisual=!!this.lab?.finished?.();
+    this.advanceActorMotion(playing?simMs:0,playing||finalVisual||this.engine.getSnapshot().status==='recovering'&&!this.lab?.paused?.()?simMs:0);
+    const paused=this.engine.getSnapshot().status==='paused'||!!this.lab?.paused?.()&&!finalVisual;
     if(paused&&!this.visualPaused){this.tweens.pauseAll();this.anims.pauseAll();this.visualPaused=true;}
     else if(!paused&&this.visualPaused){this.tweens.resumeAll();this.anims.resumeAll();this.visualPaused=false;}
     this.drawWorld(this.engine.getSnapshot(), delta);
@@ -160,7 +162,7 @@ export class Game extends Scene {
     if (key !== this.planKey || !this.plan) { const first = !!this.plan; this.plan = new RunPlan({ seed, huntId: state.huntId, capped: true, floor }); this.planKey = key; this.clearWorld(); if (first && state.run) this.cameras.main.fadeIn(900, 0, 0, 0); }
     return this.plan;
   }
-  private clearWorld() { for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam = newAdaptiveCamera(); for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
+  private clearWorld() { for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam = newAdaptiveCamera(); for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); if('direction'in v)v.fallMs=undefined; v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
   /** Posição (x, y) de um herói: da run, ou a formação de parada na entrada. */
   private heroPos(state: GameState, c: Character, index: number) {
     const p = state.run?.pos[c.id]; if (p) return p;
@@ -334,8 +336,8 @@ export class Game extends Scene {
       if (v.key !== lookKey(c.look)) { v.look = ensureLookTextures(this, c.look, new Set([...this.heroes.values()].map(h => h.key))); v.key = lookKey(v.look); }
       v.weaponFamily=familyFor({weaponId:c.gear.weapon?.baseId??c.equipment.weapon});
       v.name.setText(`${c.name}${c.hp <= 0 ? '  ☠' : ''}`);
-      if (c.hp <= 0 && !v.dead) { v.dead = true; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.body.stop(); v.body.setTexture(TOMBSTONE_TEXTURE).setOrigin(.5,1).setAlpha(1); }   // lápide no lugar onde caiu
-      else if (c.hp > 0 && v.dead) { v.dead = false; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.direction=v.idleFacing='down'; v.last = undefined; }
+      if (c.hp <= 0 && !v.dead) { v.fallMs=v.feet?0:undefined;v.dead = true; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.body.stop(); if(v.fallMs===undefined)v.body.setTexture(TOMBSTONE_TEXTURE).setOrigin(.5,1).setAlpha(1); }   // lápide no lugar onde caiu
+      else if (c.hp > 0 && v.dead) { v.dead = false; v.fallMs=undefined; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.direction=v.idleFacing='down'; v.last = undefined; }
       const first=!v.feet;
       v.feet=retargetFeet(v.feet,{x:px(pos.x),y:px(pos.y)+CELL_PX*.36},state.status!=='running'||!!v.dead);
       if(first||v.dead||state.status!=='running') this.setHeroPos(v,v.feet.position.x,v.feet.position.y);
@@ -442,30 +444,31 @@ export class Game extends Scene {
     v.action=undefined;v.visualPose=undefined;v.body.setPosition(0,v.baseY).setRotation(0);
     if(v.body instanceof GameObjects.Sprite)v.body.setScale(ART_SCALE).setTint(v.baseTint??0xffffff);
   }
-  private advanceActorMotion(delta:number){
+  private advanceActorMotion(delta:number,deathDelta:number){
     const state=this.engine.getSnapshot();
     const apply=(id:string,v:HeroView|MonsterView,dead:boolean)=>{
       const w=state.run?.windups?.find(w=>w.src===id),a=v.action;
       const center=this.focus(id)??{x:v.container.x,y:v.container.y};
       const windup=w?{progress:1-w.t/Math.max(.001,w.total),family:(w.role==='archer'?'bow':w.role==='caster'?'spell':'heavy') as Family,direction:directionTo(center,{x:px(w.x),y:px(w.y)})}:undefined;
       // Amostra antes de avançar para nunca perder o primeiro quadro do golpe em 3×.
-      const pose=samplePose({action:a,windup,walking:v.gait.walking,walkPose:v.gait.pose,dead});
+      const falling=dead&&'direction'in v&&v.fallMs!==undefined;
+      const pose=samplePose({action:a,windup,walking:v.gait.walking,walkPose:v.gait.pose,dead,evading:state.run?.ai?.[id]?.state==='evade',fallProgress:falling?(v.fallMs??0)/FALL_MS:undefined});
       if('direction'in v&&!pose.family)pose.family=v.weaponFamily;
-      if(pose.phase==='walk')pose.progress=v.gait.phase/2;
+      if(pose.phase==='walk'||pose.phase==='evade')pose.progress=v.gait.phase/2;
       if(v.visualPose?.phase!==pose.phase)this.phaseCounts[pose.phase]=(this.phaseCounts[pose.phase]??0)+1;
       v.visualPose=pose;
       let authored=false;
       v.body.setPosition(pose.offset.x,v.baseY+pose.offset.y).setRotation(pose.rotation);
       if(v.body instanceof GameObjects.Sprite){
         const facing=a&&a.kind==='release'&&(Math.abs(a.direction.x)+Math.abs(a.direction.y)>.001)?dominantDirection({x:0,y:0},a.direction,'direction'in v?v.direction:v.facing):windup?dominantDirection({x:0,y:0},windup.direction,'direction'in v?v.direction:v.facing):'direction'in v?v.direction:v.facing;
-        if(!dead){
+        if(!dead||falling){
           const spec='direction'in v?{kind:'personagens' as const,id:v.look.body,look:v.look}:v.art?{kind:'monstros' as const,id:v.art}:undefined;
           const frame=spec?atlasFrame(this,spec,facing,pose):undefined;
           if(frame){
             authored=frame.frame.authored;
             if(v.body.texture.key!==frame.key||v.body.frame.name!==frame.frame.id)v.body.setTexture(frame.key,frame.frame.id);
             v.body.setOrigin(frame.frame.anchor.x/frame.frame.w,frame.frame.anchor.y/frame.frame.h);
-          }else{
+          }else if(!dead){
             const tex='direction'in v?characterTexture(v.look,facing,pose.pose):v.art?monsterTexture(v.art,facing,pose.pose):undefined;
             if(tex&&v.body.texture.key!==tex)v.body.setTexture(tex);
             v.body.setOrigin(.5,1);
@@ -474,6 +477,8 @@ export class Game extends Scene {
         if(authored)v.body.setPosition(0,v.baseY).setRotation(0);
         v.body.setScale(ART_SCALE*(authored?1:pose.scaleX),ART_SCALE*(authored?1:pose.scaleY)).setTint(pose.flash?0xffc4ad:v.baseTint??0xffffff);
       }
+      if(falling&&'direction'in v){v.fallMs=(v.fallMs??0)+deathDelta;if(v.fallMs>=FALL_MS){v.fallMs=undefined;v.body.setTexture(TOMBSTONE_TEXTURE).setOrigin(.5,1).setPosition(0,v.baseY).setRotation(0).setScale(ART_SCALE);}}
+      else if(dead&&'direction'in v&&v.body.texture.key!==TOMBSTONE_TEXTURE)v.body.setTexture(TOMBSTONE_TEXTURE).setOrigin(.5,1).setScale(ART_SCALE);
       v.action=dead?undefined:advanceAction(a,delta);
     };
     for(const [id,v] of this.heroes)apply(id,v,!!v.dead);
@@ -502,12 +507,14 @@ export class Game extends Scene {
     }
     if(fx.type==='damage'&&target){
       const amount=fx.value??0;
-      if(amount>0){this.react(fx.target,'hit','creature',target,source);playImpactFx(this,target);}
+      const victim=this.actor(fx.target),family=victim&&'direction'in victim?victim.weaponFamily??'sword':'creature';
+      if(amount>0){this.react(fx.target,'hit',family,target,source);playImpactFx(this,target);}
+      else if(fx.barrier)this.react(fx.target,'guard',family,target,source);
       this.floatText(fx.target??'',target.x,target.y-42,amount>0?`-${amount}`:'0',amount>0?'#ff7d7d':'#a9b9c9');
     }
     if (fx.type === 'heal' && target) { const pulse = this.add.circle(target.x, target.y, 22, 0x62dd94, .18).setStrokeStyle(3, 0x8ff0b1).setDepth(9); this.tweens.add({ targets: pulse, scale: 1.8, alpha: 0, duration: 520, onComplete: () => pulse.destroy() }); this.floatText(fx.target ?? '', target.x, target.y - 42, `+${fx.value ?? 0}`, '#82f0aa'); }
-    if (fx.type === 'revive' && target) { const v = this.actor(fx.target); if (v) { this.resetMotion(v); this.react(fx.target,'revive','spell',target); } const glow = this.add.circle(target.x, target.y, 18, 0xf5e6a8, .5).setStrokeStyle(3, 0xfff3c4).setDepth(12); this.tweens.add({ targets: glow, scale: 3, alpha: 0, duration: 800, ease: 'Cubic.easeOut', onComplete: () => glow.destroy() }); this.floatText(fx.target ?? 'revive', target.x, target.y - 30, fx.text ?? 'Revive!', '#ffe9a0'); }
-    if (fx.type === 'death' && target) { const v = this.actor(fx.target); if (v) this.resetMotion(v); for (let i = 0; i < 7; i++) { const shard = this.add.circle(target.x, target.y, 3, 0xdcc89c).setDepth(10), angle = Math.PI * 2 / 7 * i; this.tweens.add({ targets: shard, x: target.x + Math.cos(angle) * 45, y: target.y + Math.sin(angle) * 45, alpha: 0, duration: 480, onComplete: () => shard.destroy() }); } }
+    if (fx.type === 'revive' && target) { const v = this.actor(fx.target); if (v) { this.resetMotion(v); this.react(fx.target,'revive','direction'in v?v.weaponFamily??'sword':'creature',target); } const glow = this.add.circle(target.x, target.y, 18, 0xf5e6a8, .5).setStrokeStyle(3, 0xfff3c4).setDepth(12); this.tweens.add({ targets: glow, scale: 3, alpha: 0, duration: 800, ease: 'Cubic.easeOut', onComplete: () => glow.destroy() }); this.floatText(fx.target ?? 'revive', target.x, target.y - 30, fx.text ?? 'Revive!', '#ffe9a0'); }
+    if (fx.type === 'death' && target) { const v = this.actor(fx.target); if (v&&!('direction'in v)) this.resetMotion(v); for (let i = 0; i < 7; i++) { const shard = this.add.circle(target.x, target.y, 3, 0xdcc89c).setDepth(10), angle = Math.PI * 2 / 7 * i; this.tweens.add({ targets: shard, x: target.x + Math.cos(angle) * 45, y: target.y + Math.sin(angle) * 45, alpha: 0, duration: 480, onComplete: () => shard.destroy() }); } }
     if (fx.type === 'drop' && fx.text) { const l = this.add.text(this.scale.width / 2, this.scale.height - 60, fx.text, { fontFamily: 'Arial Black', fontSize: '15px', color: '#ffd36e', stroke: '#08090b', strokeThickness: 5 }) .setOrigin(.5); this.dropHud.add(l); this.tweens.add({ targets: l, y: l.y - 30, alpha: 0, duration: 1400, onComplete: () => l.destroy() }); }
     if ((fx.type === 'stairs' || fx.type === 'wave') && fx.text) { this.bannerText.setText(fx.text); this.banner.setVisible(true).setAlpha(1); this.bannerUntil = this.time.now + (fx.type === 'wave' ? 1600 : 2200); }
     if (fx.type === 'recovery') { this.bannerUntil = 0; }
