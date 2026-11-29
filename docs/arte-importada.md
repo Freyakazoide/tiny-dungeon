@@ -20,3 +20,6 @@ A condição anterior exigia que o estado fosse suportado pelo atlas 32×48. Ao 
 
 ## Personalização opcional
 Consulte [máscara e contrato de cores](personalizacao-arte.md). PNG sem máscara continua intacto. PNG com máscara utiliza apenas regiões marcadas; o estúdio exporta a prévia recolorida como imagem simples, não exporta a máscara automaticamente. A aparência do jogo principal não muda nesta fase.
+
+## Três arquétipos (10.3A.3)
+Os diretórios guerreiro, arqueiro e mago contêm atlas.png, atlas_mask.png e atlas.json. O seletor do estúdio carrega o arquétipo escolhido e suas cores; `?art=arqueiro` ou `?art=mago` selecionam diretamente. O laboratório carrega os três e usa a arma equipada (sword, bow, staff) para manter o mesmo atlas durante todos os estados. `?imported=false` desativa a carga automática para importação manual. O arqueiro e mago têm 20 poses cada, com dois passos alternados, preparação, execução e recuperação reutilizando poses; mago tem conjuração spell. Faltam reações próprias (hit, guard, evade, death, revive), e a direção de algumas poses de disparo frontal é aproximada. São assets experimentais de arte gerada, sem camadas individuais de cabelo/equipamento. Outros armamentos usam arte anterior; jogo principal inalterado.

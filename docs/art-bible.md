@@ -98,3 +98,6 @@ O proprietário rejeitou a qualidade visual e o perfil lateral do protótipo pro
 
 ## Personalização aprovada
 O proprietário aprovou o conceito visual de guerreiro com armadura metálica, capa vermelha e cabelo detalhado, e solicitou preservar a personalização atual. O contrato em [personalizacao-arte.md](personalizacao-arte.md) usa máscara indexada e rampas de tom, com futuras camadas para formas e acessórios. A prancha conceitual não é um atlas utilizável; arte final e máscara precisam ser produzidas e validadas antes de promover ao jogo principal.
+
+## Expansão 10.3A.3
+Após aprovação do estilo do guerreiro no laboratório, foram produzidos arqueiro e mago em PNG com o mesmo padrão de escala e máscaras. O corpo tem cerca de 37–42 pixels de altura artística; envelope 56×48 para armas/cajado, 2× no jogo. O perfil esquerdo espelhado troca a mão visual da arma. As reações ainda não têm desenho específico. A qualidade e a leitura em combate devem ser validadas antes da promoção; não representar as 20 poses como um conjunto completo.

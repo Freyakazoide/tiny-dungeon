@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3A.2 — primeira arte importada de guerreiro com máscara de cores, em validação visual.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3A.3 — expansão de heróis PNG (espada, arco, cajado) em validação.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -206,3 +206,6 @@ Proprietário aprovou a estética da imagem conceitual e exigiu preservar person
 
 ### Registro 10.3A.2b — guerreiro da prancha aprovada
 148 quadros extraídos da imagem conceitual aprovada pelo proprietário, quatro direções e dez grupos de animação; atlas 384×912, células 48×48, pivot (24,46), máscara RGBA de pele/cabelo/tecido/capa. A célula de 48px é margem artística para lâminas e poses, não hitbox. Recorte, transparência, alinhamento em escala comum e segmentação cromática preliminar por código; não equivale a revisão manual quadro a quadro. PNGs e JSON armazenados em public/arte-importada/guerreiro; laboratório e estúdio carregam automaticamente, ?imported=false desativa carga inicial. PNG original visível por padrão no estúdio; laboratório usa Look. Cast ausente usa repouso do mesmo atlas. Guard da prancha inclui escudo desenhado, não equipamento modular. Não promover ao jogo principal antes do aceite. CI e visual no navegador pendentes.
+
+### Registro 10.3A.3 — arqueiro e mago
+40 poses novas (20 por arquétipo, quatro direções, repouso, duas passadas, preparação e execução), células 56×48, pivot (28,46), escala 2× igual à do guerreiro. Prancha gerada no estilo aprovado, recortada e quantizada sem redimensionamento por pose; perfil esquerdo espelhado, máscara cromática preliminar de quatro regiões. Arco e cajado selecionam atlas pela arma equipada no laboratório; mago tem cast e recuperação spell. Reações sem desenho usam repouso do mesmo atlas; projéteis, simulação, equipamentos e jogo principal inalterados. Estúdio permite trocar arquétipo, prévia original ou recolorida, escala fixa de 3×. Próximo: revisar reações, perspectiva dos disparos, queda, personalização de forma e completar combatente ágil/suporte antes de promover ao jogo principal. CI anterior 739/741, importação/máscaras, typecheck e build passaram; timeout de texturas/RPC e viradas Floresta Sombria pendentes.

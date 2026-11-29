@@ -106,3 +106,6 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - [256a5ce](https://github.com/Freyakazoide/tiny-dungeon/commit/256a5ce33c4e34784ab91a14f3d94dda9dc8189b): golpes de assinatura, foco e flanqueamento.
 - [c41ad97](https://github.com/Freyakazoide/tiny-dungeon/commit/c41ad979a454fdb0d7d574976e244edc92f01d90): câmera, Utility AI, ondas e ritmo.
 - Histórico anterior: documentação das fases 5–7 em docs/ e histórico Git. Os números históricos não representam necessariamente o estado atual.
+
+### 10.3A.3 — Arqueiro e mago em PNG
+- Novos atlas com 20 poses cada, máscaras e manifesto, quatro direções, arco e cajado; seleção automática por equipamento no DEV e prévia no estúdio. Escala 2× constante e pivot próprio; reações ainda sem desenho usam repouso. Sem migração de saves, nem alterações no jogo principal. Testes de manifestos/seleção adicionados; CI pendente.

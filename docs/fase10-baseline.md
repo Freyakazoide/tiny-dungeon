@@ -105,3 +105,6 @@ CI anterior [46300010276](https://github.com/Freyakazoide/tiny-dungeon/actions/r
 
 ## 10.3A.2 — personalização de PNG
 Validação anterior 46300876233: 734/737 testes, seis de importação passaram, build passou; TypeScript falhou por BAR_W ausente em Corridor.ts, restaurado nesta etapa. Texturas, movimentação e XP/h ainda pendentes, assim como timeout RPC. Quatro testes novos de máscaras e rampas; CI e prévia no navegador pendentes. Sem atlas artístico final ou máscara correspondente, sem mudança em saves. O conceito visual foi aprovado; não confundir a prancha conceitual com arquivo de jogo.
+
+## 10.3A.3 — dois novos arquétipos
+CI anterior 46310789615: 739/741 testes, importação e máscara aprovadas, TypeScript/build aprovados. Falha de tempo em texturas, viradas floresta_sombria (16 vs 8), timeout RPC. Novos atlas arqueiro/mago, 20 quadros cada, hashes de blobs conferidos; três novos testes de mapeamento e metadados. Validar grupo padrão, solo arco e cajado, cast e fallback sem mudança de resolução, sem tocar testes de IA. Visual no navegador/CI pendentes.
