@@ -16,7 +16,7 @@ const BAR_W = 56;
 import { obstacleArt } from '../data/obstacles';
 import { FALL_MS } from '../art/reactionFrames';
 import { atlasFrame, ensureSpriteAtlas, importedAtlasFrame } from '../art/atlasTextures';
-import type { Atlas } from '../art/animationAtlas';
+import type { PersonalizedAtlas } from '../art/importedAtlas';
 import { lookKey, type Look } from '../art/look';
 import { TOMBSTONE_TEXTURE, TRAP_TEXTURE, cellTexture, characterTexture, ensureLookTextures, monsterTexture, obstacleTexture, type CellKind } from '../art/textures';
 import type { FxKind } from '../systems/spellFx';
@@ -78,7 +78,7 @@ export class Game extends Scene {
   private pendingFx: GameFx[] = [];
   private lastFxId=0;
   private phaseCounts:Record<string,number>={};
-  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; reducedFx?:()=>boolean; warrior32?:()=>boolean; importedWarrior?:()=>Atlas|undefined; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
+  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; reducedFx?:()=>boolean; warrior32?:()=>boolean; importedArt?:(family:Family)=>PersonalizedAtlas|undefined; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
 
   /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
   setDebug(enabled: boolean) {
@@ -479,10 +479,11 @@ export class Game extends Scene {
         if(!dead||falling){
           const spec='direction'in v?{kind:'personagens' as const,id:v.look.body,look:v.look}:v.art?{kind:'monstros' as const,id:v.art}:undefined;
           const swordHero='direction'in v&&v.look.body==='squire'&&v.weaponFamily==='sword';
-          const imported=swordHero?this.lab?.importedWarrior?.():undefined;
+          const equipped='direction'in v&&v.look.body==='squire'?v.weaponFamily:undefined;
+          const imported=equipped?this.lab?.importedArt?.(equipped):undefined;
           const experimental=swordHero&&!!this.lab?.warrior32?.()&&!imported;
           if(experimental&&spec&&'direction'in v&&v.prototypeKey!==v.key){ensureSpriteAtlas(this,spec,true);v.prototypeKey=v.key;}
-          const frame=imported?importedAtlasFrame(this,imported,facing,pose,'direction'in v?v.look:undefined):spec?(experimental?atlasFrame(this,spec,facing,pose,true):undefined)??atlasFrame(this,spec,facing,pose):undefined;
+          const frame=imported?importedAtlasFrame(this,imported,facing,pose,'direction'in v?v.look:undefined,equipped):spec?(experimental?atlasFrame(this,spec,facing,pose,true):undefined)??atlasFrame(this,spec,facing,pose):undefined;
           if(frame){
             authored=frame.frame.authored;
             if(v.body.texture.key!==frame.key||v.body.frame.name!==frame.frame.id)v.body.setTexture(frame.key,frame.frame.id);

@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest';
-import {validateImportedManifest,pngDimensions,stableFrame,missingSwordClips} from './importedAtlas';
+import {readFileSync} from 'node:fs';
+import {validateImportedManifest,pngDimensions,stableFrame,missingSwordClips,projectArtForFamily,PROJECT_ART} from './importedAtlas';
 import {manifestTemplate} from '../../lab/importPanel';
 import {samplePose,startAction} from '../presentation/animation/AnimationController';
 import {buildSpriteAtlas,atlasMetadata} from './animationAtlas';
@@ -35,3 +36,21 @@ describe('Importação de atlas PNG',()=>{
 });
 
 it('aceita metadados exportados do atlas atual, incluindo clips genéricos',()=>{const look=defaultLookFor(0),a=buildSpriteAtlas({kind:'personagens',id:look.body,look});expect(validateImportedManifest(atlasMetadata(a)).frames).toHaveLength(a.frames.length);});
+
+describe('Atlas do projeto por equipamento',()=>{
+ it('seleção estável por arma equipada',()=>{
+  expect(projectArtForFamily('sword')).toBe('guerreiro');expect(projectArtForFamily('bow')).toBe('arqueiro');expect(projectArtForFamily('staff')).toBe('mago');expect(projectArtForFamily('spell')).toBeUndefined();expect(projectArtForFamily('heavy')).toBeUndefined();
+ });
+ for(const id of ['arqueiro','mago'] as const){
+  it(id+' — 20 poses, máscaras e manifesto correspondem; fallback no mesmo atlas',()=>{
+   const dir=new URL('../../../public/arte-importada/'+id+'/',import.meta.url);
+   const a=validateImportedManifest(JSON.parse(readFileSync(new URL('atlas.json',dir),'utf8')),PROJECT_ART[id].family);
+   expect(a.frames).toHaveLength(20);
+   expect(a.frames.every(f=>f.w===56&&f.h===48&&f.anchor.x===28&&f.anchor.y===46)).toBe(true);
+   for(const file of ['atlas.png','atlas_mask.png'])expect(pngDimensions(readFileSync(new URL(file,dir)))).toEqual({width:a.width,height:a.height});
+   const pose=samplePose({walking:false,walkPose:1,dead:false,action:startAction(undefined,'release','spell',{x:1,y:0})});
+   expect(stableFrame(a,'right',pose,PROJECT_ART[id].family)?.id).toBe(id==='mago'?'right_release':'right_idle');
+   expect(stableFrame(a,'left',{...pose,phase:'hit'},PROJECT_ART[id].family)?.id).toBe('left_idle');
+  });
+ }
+});

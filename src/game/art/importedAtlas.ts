@@ -17,7 +17,7 @@ function point(v:unknown,w:number,h:number):PixelPoint{
 }
 export interface ImportedManifest {version:1;width:number;height:number;frames:AtlasFrame[];clips:Clip[]}
 /** PNG retangular não rotacionado, com célula e pivot constantes; aceita metadados exportados pelo estúdio. */
-export function validateImportedManifest(raw:unknown):ImportedManifest{
+export function validateImportedManifest(raw:unknown,family:Family='sword'):ImportedManifest{
  requireThat(record(raw)&&raw.version===1&&integer(raw.width,1,MAX_DIM)&&integer(raw.height,1,MAX_DIM),'Manifesto v1: dimensões do PNG inválidas (máx. 2048)');
  const {width,height}=raw;
  requireThat(Array.isArray(raw.frames)&&raw.frames.length>0&&raw.frames.length<=768,'Manifesto: 1 a 768 quadros');
@@ -54,7 +54,7 @@ export function validateImportedManifest(raw:unknown):ImportedManifest{
   clips.push({id:c.id,direction:c.direction as Direction,phase:c.phase as ActionPhase,family:c.family as Family|undefined,loop:c.loop,frames:sequence});keys.add(key);names.add(c.id);
  }
  // Um conjunto completo de direções evita espelhamento acidental e troca de personagem.
- for(const d of ATLAS_DIRECTIONS)for(const p of ['idle','walk'] as const)requireThat(resolveClip({clips},d,p,'sword'),'Falta '+d+' / '+p+' (espada ou genérico)');
+ for(const d of ATLAS_DIRECTIONS)for(const p of ['idle','walk'] as const)requireThat(resolveClip({clips},d,p,family),'Falta '+d+' / '+p+' ('+family+' ou genérico)');
  return {version:1,width,height,frames,clips};
 }
 export function pngDimensions(bytes:Uint8Array){
@@ -84,11 +84,11 @@ async function decodeMask(png:Blob,width:number,height:number):Promise<Raster>{
   return {width,height,data:ctx.getImageData(0,0,width,height).data};
  }finally{img.close();}
 }
-export async function importAtlas(png:Blob,json:Blob,maskPng?:Blob):Promise<PersonalizedAtlas>{
+export async function importAtlas(png:Blob,json:Blob,maskPng?:Blob,family:Family='sword'):Promise<PersonalizedAtlas>{
  requireThat(png.size>0&&png.size<=MAX_PNG_BYTES,'PNG excede 8 MiB ou está vazio');
  requireThat(json.size>0&&json.size<=MAX_JSON_BYTES,'JSON excede 1 MiB ou está vazio');
  const raw:unknown=JSON.parse(await json.text());
- const m=validateImportedManifest(raw);
+ const m=validateImportedManifest(raw,family);
  requireThat(!declaresMask(raw)||maskPng,'Manifesto exige a máscara atlas_mask.png');
  const size=pngDimensions(new Uint8Array(await png.slice(0,33).arrayBuffer()));
  requireThat(size.width===m.width&&size.height===m.height,'Dimensões do PNG e manifesto não coincidem');
@@ -116,16 +116,30 @@ export function stableFrame(a:Pick<Atlas,'frames'|'clips'>,dir:Direction,pose:Po
  const f=frameAtProgress(clip,clip.phase===pose.phase?(pose.progress??(pose.pose===2?.5:0)):0);
  return a.frames.find(x=>x.id===f.frame);
 }
-export function missingSwordClips(a:Pick<Atlas,'clips'>):string[]{
- return ATLAS_DIRECTIONS.flatMap(d=>PHASES.filter(p=>!resolveClip(a,d,p,p==='cast'?'spell':'sword')).map(p=>d+'/'+p));
+export const PROJECT_ART={
+ guerreiro:{label:'Guerreiro · espada',family:'sword'},
+ arqueiro:{label:'Arqueiro · arco',family:'bow'},
+ mago:{label:'Mago · cajado',family:'staff'}
+} as const;
+export type ProjectArtId=keyof typeof PROJECT_ART;
+export const PROJECT_ART_IDS=Object.keys(PROJECT_ART) as ProjectArtId[];
+export function projectArtForFamily(family:Family|undefined):ProjectArtId|undefined{
+ return PROJECT_ART_IDS.find(id=>PROJECT_ART[id].family===family);
 }
-export async function loadProjectAtlas():Promise<PersonalizedAtlas>{
- const path=import.meta.env.BASE_URL+'arte-importada/guerreiro/';
+export function projectArtId(value:string|null):ProjectArtId{
+ return PROJECT_ART_IDS.find(id=>id===value)??'guerreiro';
+}
+export function missingProjectClips(a:Pick<Atlas,'clips'>,family:Family):string[]{
+ return ATLAS_DIRECTIONS.flatMap(d=>PHASES.filter(p=>!resolveClip(a,d,p,p==='cast'?'spell':family)).map(p=>d+'/'+p));
+}
+export const missingSwordClips=(a:Pick<Atlas,'clips'>)=>missingProjectClips(a,'sword');
+export async function loadProjectAtlas(id:ProjectArtId='guerreiro'):Promise<PersonalizedAtlas>{
+ const path=import.meta.env.BASE_URL+'arte-importada/'+id+'/';
  const [p,j]=await Promise.all([fetch(path+'atlas.png'),fetch(path+'atlas.json')]);
- requireThat(p.ok&&j.ok,'Atlas do projeto ausente. Coloque atlas.png e atlas.json em public/arte-importada/guerreiro.');
+ requireThat(p.ok&&j.ok,'Atlas do projeto ausente: '+id);
  const json=await j.blob();requireThat(json.size<=MAX_JSON_BYTES,'JSON excede 1 MiB');
  const raw:unknown=JSON.parse(await json.text());
  let mask:Blob|undefined;
  if(declaresMask(raw)){const response=await fetch(path+'atlas_mask.png');requireThat(response.ok,'atlas_mask.png não encontrado');mask=await response.blob();}
- return importAtlas(await p.blob(),json,mask);
+ return importAtlas(await p.blob(),json,mask,PROJECT_ART[id].family);
 }
