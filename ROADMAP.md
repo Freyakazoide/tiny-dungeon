@@ -180,3 +180,5 @@ Após .7s de bloqueio, herói em grupo durante travel/engage/peel/recoverPositio
 
 ### Registro 10.2A
 Perfis espada, pesado, arco, cajado, adaga, punho, magia e criatura; execução imediata no evento, preparação somente quando windup real existe, recuperação e reação a dano. Eventos carimbados com ID, relógio do analisador, mapa e posições; aceleração entrega até 128 FX por quadro, catchUp continua silencioso. Sprite filho recebe offset/rotação/escala temporários; posição lógica não muda. Projéteis reais continuam em run.shots; magia instantânea recebe efeito sem voo atrasado. Pausa congela poses/tweens, passo lógico atualiza evento sem garantir avanço exato de todos os FX. Morte mantém lápide/partículas existentes; defesa explícita, clips de morte, spritesheets e antecipação real dos heróis ficam pendentes. Seis testes puros novos, CI/visual pendentes.
+
+Pendência de regressão 10.1F: CI 46287970531 (704/706) falhou no limite de viradas bruscas na Floresta Sombria (16 > 8) e ouro/h (2.0576 > 2), além de timeout RPC. Cinco testes de desvio e typecheck/build passaram. Investigar antes de integrar master; não afrouxar os limites. 10.2A não altera IA.

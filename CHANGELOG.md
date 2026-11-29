@@ -54,6 +54,7 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 ### Fase 10.2A — fundação das animações de combate
 - Registro de perfis por família, controlador visual de execução, recuperação, dano, windup real e revive; usa duas poses atuais e transformações locais limitadas. Não são spritesheets definitivos.
 - Eventos de apresentação com ID, tempo, mapa e coordenadas de fallback; entrega limitada de FX em aceleração, catchUp silencioso. FX tratados fora do passo lógico também no jogo normal; projétil lógico sem duplicação e efeitos de execução/impacto imediatos. Novos eventos release para windups concluídos e suporte mágico, sem alteração de dano/cooldown.
+- CI 10.1F: 704/706, cinco detour aprovados, typecheck/build verdes; falha de viradas bruscas (16 vs 8) e ouro/h na Floresta Sombria, timeout RPC. Investigar possível regressão antes de merge.
 - Laboratório mostra estado visual e exporta contagens de fases; pausa congela poses/tweens. Seis testes novos. CI e teste visual pendentes. Defesa explícita, death clips e arte nova continuam no roadmap.
 
 ### Validação

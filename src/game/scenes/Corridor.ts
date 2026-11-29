@@ -480,7 +480,7 @@ export class Game extends Scene {
     const fromPoint=(p?:ArenaPoint)=>p?{x:px(p.x),y:px(p.y)-10}:undefined;
     const source=this.focus(fx.source)??fromPoint(fx.sourcePoint),target=this.focus(fx.target)??fromPoint(fx.targetPoint);
     if((fx.type==='attack'||fx.type==='release')&&source){
-      const family=familyFor({...fx,monster:!!fx.source&&this.enemies.has(fx.source)});
+      const family=familyFor({...fx,monster:fx.animation==='monster'||!!fx.source&&this.enemies.has(fx.source)});
       this.react(fx.source,'release',family,source,target);
       // Projétil lógico é desenhado por drawShots. Demais ataques usam efeito de execução sem voo fictício.
       if(!fx.shot)playReleaseFx(this,fx.fx??'slash',source,target,fx.type==='release');
