@@ -111,3 +111,6 @@ CI anterior 46310789615: 739/741 testes, importação e máscara aprovadas, Type
 
 ## 10.3B
 CI anterior 46314522970: 743/744, importação/máscara, TypeScript/build aprovados; viradas da Floresta Sombria 16 > 8 e timeout RPC. 72 quadros em 3 PNGs, SHA de blobs verificado, transparência/células conferidas na extração; novos testes e navegador pendentes. Cenários DEV sugeridos: grupo contra 10 skeleton, ghoul e bone_king, pausa, zoom 1×, 3×, queda, alternar arte. Nenhuma modificação da simulação.
+
+## 10.3C
+Esqueleto/Ghoul aprovados pelo proprietário; boss e tileset revisados. Testar 1× contra bone_king, cast e golpes sucessivos, câmera adaptativa, 10 esqueletos e exploração em modo natural; conferir sombras/FX/avisos, obstáculos e passagem, culling e fallback das outras hunts. Sem modificação em GameEngine/RunPlan. Novos testes estruturais PNG e variantes pendentes de CI.

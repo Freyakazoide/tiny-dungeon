@@ -14,6 +14,7 @@ import { ART } from '../art/data';
 import { ART_SCALE, CELL_PX } from '../art/geometry';
 const BAR_W = 56;
 import { obstacleArt } from '../data/obstacles';
+import {cryptReady,cryptTexture,cryptTile,cryptObstacle,cryptBones} from '../art/catacombArt';
 import { FALL_MS } from '../art/reactionFrames';
 import { atlasFrame, ensureSpriteAtlas, importedAtlasFrame } from '../art/atlasTextures';
 import {MONSTER_ART_REGISTRY,projectArtForMonster,importedFrameBounds,importedStandingHeight,type PersonalizedAtlas,type ProjectArtId} from '../art/importedAtlas';
@@ -209,13 +210,14 @@ export class Game extends Scene {
     this.cameraNotice.setVisible(missed.length>0&&this.cam.constrained).setText(missed.length?'Limite de enquadramento: '+missed.map(v=>v.name.text).join(', '):'');
     const huntId = state.huntId, x0=Math.floor(visible.left)-1,x1=Math.ceil(visible.right)+1,y0=Math.floor(visible.top)-1,y1=Math.ceil(visible.bottom)+1;
     const keep = new Set<string>(), propKeep = new Set<string>();
+    const crypt=huntId==='catacumbas'&&cryptReady(this);
     for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
       const kind = plan.cellKind(cx, cy); let tex: CellKind;
       if (kind) { const h = (cx * 7 + cy * 13) & 15; tex = h === 0 ? 'floor1' : h === 1 ? 'floor2' : h === 2 ? 'floor3' : 'floor0'; }
       else if (plan.cellKind(cx, cy + 1)) tex = ((cx * 5 + cy) % 9 + 9) % 9 === 0 ? 'torch' : 'wall';
       else tex = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]].some(([dx, dy]) => plan.cellKind(cx + dx, cy + dy)) ? 'top' : 'fill';
       const key = `${cx},${cy}`; keep.add(key);
-      const texture = cellTexture(huntId, tex), have = this.tiles.get(key);
+      const texture = crypt?cryptTexture(cryptTile(tex,cx,cy)):cellTexture(huntId, tex), have = this.tiles.get(key);
       if (!have) this.tiles.set(key, this.add.image(px(cx), px(cy), texture).setOrigin(0).setScale(ART_SCALE).setDepth(0));
       else if (have.texture.key !== texture) have.setTexture(texture);
       if (kind === 3) {
@@ -224,7 +226,11 @@ export class Game extends Scene {
       }
       if (kind === 2) {
         propKeep.add(key);
-        if (!this.props.has(key)) { const tex2 = obstacleTexture(obstacleArt(huntId, { c: cx, r: cy })); if (this.textures.exists(tex2)) this.props.set(key, this.add.image(px(cx + .5), px(cy + 1), tex2).setOrigin(.5, 1).setScale(ART_SCALE).setDepth(feetDepth(px(cy + 1)))); }
+        if (!this.props.has(key)) { const tex2 = crypt?cryptTexture(cryptObstacle(cx,cy)):obstacleTexture(obstacleArt(huntId, { c: cx, r: cy })); if (this.textures.exists(tex2)) this.props.set(key, this.add.image(px(cx + .5), px(cy + 1), tex2).setOrigin(.5, 1).setScale(ART_SCALE).setDepth(feetDepth(px(cy + 1)))); }
+      }
+      if(crypt&&kind===1&&cryptBones(cx,cy)){
+        propKeep.add(key);
+        if(!this.props.has(key))this.props.set(key,this.add.image(px(cx+.5),px(cy+.94),cryptTexture('bones')).setOrigin(.5,1).setScale(ART_SCALE).setDepth(1));
       }
     }
     for (const [key, img] of this.tiles) if (!keep.has(key)) { img.destroy(); this.tiles.delete(key); }
@@ -258,8 +264,9 @@ export class Game extends Scene {
     const g = this.stairsG; if (!g) return; g.clear(); if (!state.run) return;
     const st = plan.stairs(), lit = state.run.lastTrigger >= FLOOR_CHUNKS - 1 && !state.run.open && !state.monsters.some(m => m.alive), pulse = lit ? .75 + .25 * Math.sin(this.time.now / 300) : .5;
     const f = st.fwd, sd = { x: -f.y, y: f.x }, quad = (c: number, w: number, d: number, col: number, a: number) => { const o = (u: number, v: number) => ({ x: px(st.x + f.x * u + sd.x * v), y: px(st.y + f.y * u + sd.y * v) }); const a1 = o(c, -w), b1 = o(c + d, -w), c1 = o(c + d, w), d1 = o(c, w); g.fillStyle(col, a).fillTriangle(a1.x, a1.y, b1.x, b1.y, c1.x, c1.y).fillTriangle(a1.x, a1.y, c1.x, c1.y, d1.x, d1.y); };
-    quad(-.4, 2.3, 4.2, 0x0b0d12, 1);
-    for (let k = 0; k < 5; k++) quad(-.2 + k * .7, 2 - k * .12, .62, lit ? 0xd8c27a : 0x6b6a62, (lit ? .95 : .8) - k * .13);
+    const crypt=state.huntId==='catacumbas'&&cryptReady(this);
+    quad(-.4, 2.3, 4.2, crypt?0x17111e:0x0b0d12, 1);
+    for (let k = 0; k < 5; k++) quad(-.2 + k * .7, 2 - k * .12, .62, lit ? (crypt?0xc5a77b:0xd8c27a) : (crypt?0x655260:0x6b6a62), (lit ? .95 : .8) - k * .13);
     if (lit) { g.lineStyle(3, 0xffe9a0, pulse).strokeCircle(px(st.x + f.x * 1.2), px(st.y + f.y * 1.2), px(2.6)); }
   }
 
@@ -544,6 +551,11 @@ export class Game extends Scene {
   private react(id:string|undefined,kind:Action['kind'],family:Family,source:ArenaPoint,target?:ArenaPoint){
     const v=this.actor(id);
     if(!v||('dead'in v&&v.dead)||!v.container.visible)return;
+    // Preserve the boss's committed sword sweep against repeated hit/guard events. Damage and FX still occur.
+    if('defId'in v&&v.defId==='bone_king'){
+      if((kind==='hit'||kind==='guard')&&v.action?.kind==='release')return;
+      if(kind==='release'&&family==='creature')family='heavy';
+    }
     v.action=startAction(v.action,kind,family,directionTo(source,target));
   }
   private floatText(lane: string, x: number, y: number, text: string, color: string, critical=false) {

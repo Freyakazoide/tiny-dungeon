@@ -1,83 +1,83 @@
 {
   "version": 1,
-  "width": 576,
-  "height": 320,
+  "width": 672,
+  "height": 352,
   "frames": [
     {
       "id": "down_idle",
       "direction": "down",
       "x": 0,
       "y": 0,
-      "w": 96,
-      "h": 80,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "down_walk1",
       "direction": "down",
-      "x": 96,
+      "x": 112,
       "y": 0,
-      "w": 96,
-      "h": 80,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "down_walk2",
       "direction": "down",
-      "x": 192,
+      "x": 224,
       "y": 0,
-      "w": 96,
-      "h": 80,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "down_windup",
       "direction": "down",
-      "x": 288,
+      "x": 336,
       "y": 0,
-      "w": 96,
-      "h": 80,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "down_attack",
       "direction": "down",
-      "x": 384,
+      "x": 448,
       "y": 0,
-      "w": 96,
-      "h": 80,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "down_death",
       "direction": "down",
-      "x": 480,
+      "x": 560,
       "y": 0,
-      "w": 96,
-      "h": 80,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
@@ -85,77 +85,77 @@
       "id": "up_idle",
       "direction": "up",
       "x": 0,
-      "y": 80,
-      "w": 96,
-      "h": 80,
+      "y": 88,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "up_walk1",
       "direction": "up",
-      "x": 96,
-      "y": 80,
-      "w": 96,
-      "h": 80,
+      "x": 112,
+      "y": 88,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "up_walk2",
       "direction": "up",
-      "x": 192,
-      "y": 80,
-      "w": 96,
-      "h": 80,
+      "x": 224,
+      "y": 88,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "up_windup",
       "direction": "up",
-      "x": 288,
-      "y": 80,
-      "w": 96,
-      "h": 80,
+      "x": 336,
+      "y": 88,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "up_attack",
       "direction": "up",
-      "x": 384,
-      "y": 80,
-      "w": 96,
-      "h": 80,
+      "x": 448,
+      "y": 88,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "up_death",
       "direction": "up",
-      "x": 480,
-      "y": 80,
-      "w": 96,
-      "h": 80,
+      "x": 560,
+      "y": 88,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
@@ -163,77 +163,77 @@
       "id": "right_idle",
       "direction": "right",
       "x": 0,
-      "y": 160,
-      "w": 96,
-      "h": 80,
+      "y": 176,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "right_walk1",
       "direction": "right",
-      "x": 96,
-      "y": 160,
-      "w": 96,
-      "h": 80,
+      "x": 112,
+      "y": 176,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "right_walk2",
       "direction": "right",
-      "x": 192,
-      "y": 160,
-      "w": 96,
-      "h": 80,
+      "x": 224,
+      "y": 176,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "right_windup",
       "direction": "right",
-      "x": 288,
-      "y": 160,
-      "w": 96,
-      "h": 80,
+      "x": 336,
+      "y": 176,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "right_attack",
       "direction": "right",
-      "x": 384,
-      "y": 160,
-      "w": 96,
-      "h": 80,
+      "x": 448,
+      "y": 176,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "right_death",
       "direction": "right",
-      "x": 480,
-      "y": 160,
-      "w": 96,
-      "h": 80,
+      "x": 560,
+      "y": 176,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
@@ -241,77 +241,77 @@
       "id": "left_idle",
       "direction": "left",
       "x": 0,
-      "y": 240,
-      "w": 96,
-      "h": 80,
+      "y": 264,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "left_walk1",
       "direction": "left",
-      "x": 96,
-      "y": 240,
-      "w": 96,
-      "h": 80,
+      "x": 112,
+      "y": 264,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "left_walk2",
       "direction": "left",
-      "x": 192,
-      "y": 240,
-      "w": 96,
-      "h": 80,
+      "x": 224,
+      "y": 264,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "left_windup",
       "direction": "left",
-      "x": 288,
-      "y": 240,
-      "w": 96,
-      "h": 80,
+      "x": 336,
+      "y": 264,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "left_attack",
       "direction": "left",
-      "x": 384,
-      "y": 240,
-      "w": 96,
-      "h": 80,
+      "x": 448,
+      "y": 264,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     },
     {
       "id": "left_death",
       "direction": "left",
-      "x": 480,
-      "y": 240,
-      "w": 96,
-      "h": 80,
+      "x": 560,
+      "y": 264,
+      "w": 112,
+      "h": 88,
       "anchor": {
-        "x": 48,
-        "y": 78
+        "x": 56,
+        "y": 84
       },
       "authored": true
     }
@@ -360,6 +360,10 @@
       "loop": false,
       "frames": [
         {
+          "frame": "down_idle",
+          "ms": 60
+        },
+        {
           "frame": "down_windup",
           "ms": 180
         }
@@ -373,7 +377,20 @@
       "frames": [
         {
           "frame": "down_attack",
-          "ms": 100,
+          "ms": 180,
+          "event": "release"
+        }
+      ]
+    },
+    {
+      "id": "down:cast",
+      "direction": "down",
+      "phase": "cast",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_attack",
+          "ms": 180,
           "event": "release"
         }
       ]
@@ -386,11 +403,23 @@
       "frames": [
         {
           "frame": "down_attack",
-          "ms": 65
+          "ms": 110
         },
         {
           "frame": "down_idle",
-          "ms": 110
+          "ms": 150
+        }
+      ]
+    },
+    {
+      "id": "down:hit",
+      "direction": "down",
+      "phase": "hit",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_idle",
+          "ms": 135
         }
       ]
     },
@@ -449,6 +478,10 @@
       "loop": false,
       "frames": [
         {
+          "frame": "up_idle",
+          "ms": 60
+        },
+        {
           "frame": "up_windup",
           "ms": 180
         }
@@ -462,7 +495,20 @@
       "frames": [
         {
           "frame": "up_attack",
-          "ms": 100,
+          "ms": 180,
+          "event": "release"
+        }
+      ]
+    },
+    {
+      "id": "up:cast",
+      "direction": "up",
+      "phase": "cast",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_attack",
+          "ms": 180,
           "event": "release"
         }
       ]
@@ -475,11 +521,23 @@
       "frames": [
         {
           "frame": "up_attack",
-          "ms": 65
+          "ms": 110
         },
         {
           "frame": "up_idle",
-          "ms": 110
+          "ms": 150
+        }
+      ]
+    },
+    {
+      "id": "up:hit",
+      "direction": "up",
+      "phase": "hit",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_idle",
+          "ms": 135
         }
       ]
     },
@@ -538,6 +596,10 @@
       "loop": false,
       "frames": [
         {
+          "frame": "right_idle",
+          "ms": 60
+        },
+        {
           "frame": "right_windup",
           "ms": 180
         }
@@ -551,7 +613,20 @@
       "frames": [
         {
           "frame": "right_attack",
-          "ms": 100,
+          "ms": 180,
+          "event": "release"
+        }
+      ]
+    },
+    {
+      "id": "right:cast",
+      "direction": "right",
+      "phase": "cast",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_attack",
+          "ms": 180,
           "event": "release"
         }
       ]
@@ -564,11 +639,23 @@
       "frames": [
         {
           "frame": "right_attack",
-          "ms": 65
+          "ms": 110
         },
         {
           "frame": "right_idle",
-          "ms": 110
+          "ms": 150
+        }
+      ]
+    },
+    {
+      "id": "right:hit",
+      "direction": "right",
+      "phase": "hit",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_idle",
+          "ms": 135
         }
       ]
     },
@@ -627,6 +714,10 @@
       "loop": false,
       "frames": [
         {
+          "frame": "left_idle",
+          "ms": 60
+        },
+        {
           "frame": "left_windup",
           "ms": 180
         }
@@ -640,7 +731,20 @@
       "frames": [
         {
           "frame": "left_attack",
-          "ms": 100,
+          "ms": 180,
+          "event": "release"
+        }
+      ]
+    },
+    {
+      "id": "left:cast",
+      "direction": "left",
+      "phase": "cast",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_attack",
+          "ms": 180,
           "event": "release"
         }
       ]
@@ -653,11 +757,23 @@
       "frames": [
         {
           "frame": "left_attack",
-          "ms": 65
+          "ms": 110
         },
         {
           "frame": "left_idle",
-          "ms": 110
+          "ms": 150
+        }
+      ]
+    },
+    {
+      "id": "left:hit",
+      "direction": "left",
+      "phase": "hit",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_idle",
+          "ms": 135
         }
       ]
     },

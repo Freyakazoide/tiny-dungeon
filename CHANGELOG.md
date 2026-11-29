@@ -112,3 +112,7 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 
 ### 10.3B — arte importada dos monstros
 - 72 poses em três atlas PNG originais, quatro direções, escala constante e pivots. Carregamento no jogo e lab, preview no estúdio, queda visual e descarte de cadáveres, bounds opacos e barras acima da arte. Sem alterações de gameplay ou saves. Reações completas, cenário e luz pendentes; validação visual/CI pendentes.
+
+### Fase 10.3C — cenário importado e revisão do Rei dos Ossos
+- Novo atlas PNG do Rei dos Ossos em violeta e ouro, 24 poses, ataque de espada legível, cast explícito e recuperação; evento de dano não cancela a animação de release em andamento do chefe. Apenas apresentação.
+- Tileset PNG exclusivo de Catacumbas com piso, paredes decoradas, tochas, santuário violeta, pilares, sarcófagos e ossadas; culling e mapa procedural preservados, sem alterar colisão. Carregamento no jogo e laboratório, fallback para CSV e outras regiões intactas. Luz dinâmica e revisão no navegador pendentes.

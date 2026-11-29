@@ -14,7 +14,7 @@ const root = document.getElementById('lab-root')!;
 if (!import.meta.env.DEV) { root.textContent = 'Laboratório disponível apenas em desenvolvimento.'; }
 else {
   const config = parseConfig(new URLSearchParams(location.search)), lab = new LabSession(config);
-  root.innerHTML = `<header><div><small>TINY DUNGEON / FASE 10.3B</small><h1>Laboratório de combate</h1><p>Instância isolada · sem persistência · simulação em passos de 50 ms</p></div><div><a href="./animations.html">Estúdio de animação</a> · <a href="./">Voltar ao jogo</a></div></header>
+  root.innerHTML = `<header><div><small>TINY DUNGEON / FASE 10.3C</small><h1>Laboratório de combate</h1><p>Instância isolada · sem persistência · simulação em passos de 50 ms</p></div><div><a href="./animations.html">Estúdio de animação</a> · <a href="./">Voltar ao jogo</a></div></header>
   <main><aside><form id="config"><h2>Cenário</h2><label>Modo<select name="mode"><option value="fixture">Encontro controlado</option><option value="natural">Hunt procedural</option></select></label>
   <label>Semente<input name="seed" type="number" min="0" max="2147483647" required></label><label>Hunt<select name="hunt"></select></label>
   <div class="two"><label>Andar (0–6)<input name="floor" type="number" min="0" max="6" required></label><label>Nível<input name="level" type="number" min="1" max="100" required></label></div>

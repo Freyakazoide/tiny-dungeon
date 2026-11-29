@@ -26,3 +26,6 @@ Os diretórios guerreiro, arqueiro e mago contêm atlas.png, atlas_mask.png e at
 
 ## Monstros 10.3B
 Diretórios esqueleto, ghoul e rei_dos_ossos dentro de public/arte-importada. Manifestos com clips genéricos ou creature; não requerem máscara. 24 poses cada, seis por direção. O jogo principal carrega os três atlas no Preloader; erro de arquivo mantém o sprite legado. No laboratório, checkbox de arte nova ativa/desativa todos os atlas; no estúdio escolha o monstro (query art=esqueleto, ghoul, rei_dos_ossos). Queda separada de atores vivos, sem hitbox. Não confundir queda de um quadro com sequência completa; efeitos/telegraphs existentes mantidos.
+
+## Catacumbas — tiles importados
+`public/arte-importada/catacumbas/tiles.png` e `tiles.json` são atlas de células 32×32 e props 32×48; registro de texturas NEAREST no Preloader (jogo e laboratório). `catacombArt.ts` valida o manifesto e escolhe variantes determinísticas; `Corridor.drawWorld` usa somente se hunt=catacumbas. Não muda layout, obstáculos, armadilhas ou dano; ossadas em células livres são visuais. As outras regiões e miniaturas legadas não são migradas. Rei dos Ossos usa novo atlas PNG 672×352, 24 poses com pivot constante (56,84), e cast explícito.

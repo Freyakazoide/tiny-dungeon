@@ -107,3 +107,6 @@ Aprovados pelo proprietário, assim como o guerreiro. Usar os três como referê
 
 ## 10.3B — monstros em produção
 Esqueleto, Ghoul e Rei dos Ossos foram produzidos por prancha original gerada e recortada, com seis desenhos por direção. Células ampliadas para acomodar armas sem recorte, escala fixa por espécie, chefe maior. Não altera tamanho lógico. A queda é uma pose autoral final; reações completas ainda pendentes. Validar silhueta, poses, escala relativa, sobreposição e telegraph antes do aceite.
+
+## Aceite parcial dos monstros e revisão 10.3C
+Esqueleto e Ghoul aprovados pelo proprietário. Rei dos Ossos recebeu nova prancha com violeta/metal/dourado, coroa, golpe de espada em vez de mera elevação do braço. Catacumbas passa a usar tiles PNG recortados da proposta visual, não uma captura fixa do cenário. Pisos, faces de parede e props encaixam no corredor existente; iluminação dinâmica reservada para etapa D. Arte nova ainda requer aceite no jogo.
