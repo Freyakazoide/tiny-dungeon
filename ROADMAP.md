@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.4B.2 — consolidação dos sprites e editor; FX 2.0 é a próxima prioridade artística.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.4B.2 em validação + 10.4C.1–C.2 infraestrutura; próximo lote artístico C.3.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -265,3 +265,6 @@ Feedback do proprietário: retratos mistos e editor de aparência ainda legado. 
 
 ### 10.4B.2 — primeira implementação e decisão de escopo
 Proprietário aprovou o pacote e excluiu áudio integralmente: sem música, sons, mixer, ambientação sonora ou dependências de áudio. Resolvedor visual centralizado por IDs reais do catálogo (português/inglês), família explícita sem atlas; combate principal e retratos compartilham seleção. Editor de aparência utiliza PNG nas quatro direções e cores em edição, com fallback identificado, ficha reflete draft e troca de personagem fecha editor. Penteados/elmos/capa removível e famílias sem arte continuam pendentes em B.3; não remover legado. CI/aceite visual pendentes.
+
+### Registro 10.4C.1–C.2 — catálogo e contrato inicial
+[Contrato FX 2.0](docs/fx-2.md): catálogo derivado de SPELLS, tipos/elementos/alvos reais, auditoria de eventos, importador PNG + manifesto independente de direções, validação e amostragem de quadros. Sem alterações de runtime de combate. Primeiro lote artístico, eventos específicos, renderização, estúdio e integração permanecem pendentes C.3–C.6. Testes adicionados; CI pendente. Sem áudio, conforme decisão do proprietário.

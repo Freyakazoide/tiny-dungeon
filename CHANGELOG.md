@@ -131,3 +131,6 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 
 ### 10.4B.2 — seleção compartilhada e preview PNG
 - Classificação por IDs do catálogo, editor com quatro direções e cores em edição, ficha acompanha draft e reseta na troca de personagem. Fallback explícito, sem remoção de sprites antigos. Áudio retirado do roadmap.
+
+### 10.4C.1–C.2 — catálogo e contrato inicial de magia
+- Catálogo derivado de habilidades reais, auditoria de eventos, importador PNG de FX e testes de contrato. Nenhum novo PNG de magia ou mudança de renderização nesta entrega; integração artística permanece pendente.

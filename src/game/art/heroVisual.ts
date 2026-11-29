@@ -11,6 +11,7 @@ export function visualWeaponFamily(id:string|undefined):VisualFamily{
  if(!id)return 'unarmed';
  const item=itemById(id),gear=classItem(id);
  if(item?.slot!=='weapon'&&gear?.slot!=='weapon')return 'unsupported';
+ if(id==='gear_minas_esquecidas_melee')return 'heavy';
  const key=id.split('.').pop()??id;
  if(/(?:^|_)(arco|besta|bow|crossbow|ranged)(?:_|$)/.test(key))return 'bow';
  if(/(?:^|_)(cajado|varinha|bastao|staff|rod|wand)(?:_|$)/.test(key))return 'staff';

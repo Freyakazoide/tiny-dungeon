@@ -17,7 +17,7 @@ export function useHeroImages(character:VisualCharacter,all=false){
   void Promise.all(jobs).then(images=>{if(active)setResult({key,images});}).catch(()=>{if(active)setFailed(key);});
   return()=>{active=false;};
  },[key]);
- const images=key&&result?.key===key?result.images:undefined;
+ const images=key&&result&&result.key===key?result.images:undefined;
  const status=images?'new':!id?visual.reason:failed===key||typeof createImageBitmap!=='function'?'unavailable':'loading';
  return {look,visual,images,status};
 }
