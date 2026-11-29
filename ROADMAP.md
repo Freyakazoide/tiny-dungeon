@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.2E + 10.3A — efeitos e primeiro redesenho de heróis, aguardando validação; CI global pendente.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.3A.0 — Art Bible V1.0 proposta; efeitos/arte anteriores e CI global ainda em validação.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -93,9 +93,9 @@ As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar
 
 ## 10.3 — Direção artística e vertical slice Catacumbas (P1)
 
-- [ ] Criar guia visual: proporções menos caricatas, silhuetas legíveis, perspectiva top-down consistente, densidade e escala de pixels, paleta (#10151D, #30343D, #9A7546, #D4B77D, #863C39, #618D98), iluminação e contraste; art bible e critérios de licença.
-- [ ] Selecionar resolução de referência e escala/pixel snap coerentes; evitar blur, tearing e zoom pulsante.
-- [ ] Criar corpos-base de guerreiro/tanque, arqueiro/mago/healer; poses, arma/armadura visível e identidade de função. Atualizar estúdio/oficina para prévia animada, import/export de atlas e validação de anchors.
+- [x] Elaborar [Art Bible V1.0](docs/art-bible.md): direção dark medieval semi-realista, paleta, anatomia, equipamentos, ambiente, FX/UI, licença e critérios de aceite. Aprovação da direção e do protótipo ainda pendentes.
+- [ ] 10.3A.1 — prototipar guerreiro 32×48 (alvo proposto) com escala inicial 2×, pivots e bounds próprios; comparar com 24×32 antes de migrar. Chefes 64×80 propostos, tiles 16×16 e célula lógica 64px preservados. Medir legibilidade, memória, câmera e pixel snap.
+- [ ] 10.3A.2–A.3 — bases distintas por arquétipo (tanque, ágil, arqueiro, mago, suporte), equipamentos modulares correspondentes ao inventário, personalização, clips e retratos. Evoluir importação/atlas/estúdio para dimensões variadas e fontes de arte editáveis, com fallback legado; não multiplicar arte antes do aceite do protótipo.
 - [ ] Esqueleto, ghoul e Rei dos Ossos com silhuetas e animações próprias, boss com ataques sinalizados e fases legíveis.
 - [ ] Tileset exclusivo das Catacumbas: pisos, rachaduras, muros, pilares, ossadas, sarcófagos, escadas, velas, tochas, variações e decoração; compatível com corredor procedural.
 - [ ] Camadas de sombra, oclusão, luz de tochas, vinheta moderada, partículas ambientais; não ocultar perigos ou alvos.

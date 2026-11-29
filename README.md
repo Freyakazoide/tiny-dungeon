@@ -5,6 +5,7 @@ RPG idle tático de fantasia medieval sombria em pixel art. Monte um grupo, conf
 **Estado:** alpha avançada; retomada de desenvolvimento na Fase 10.0 (Combat & Visual Overhaul). A classificação é uma avaliação da arquitetura, não uma release certificada.
 
 - [Roadmap oficial e critérios de aceite](ROADMAP.md)
+- [Art Bible V1.0 — direção visual e pipeline propostos](docs/art-bible.md)
 - [Histórico de desenvolvimento](CHANGELOG.md)
 - [Diagnóstico e plano de validação](docs/fase10-baseline.md)
 - [Arte em CSV](arte/LEIA-ME.md) · [Arte de equipamentos por partes](docs/arte-por-partes.md)

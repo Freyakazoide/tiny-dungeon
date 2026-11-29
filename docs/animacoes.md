@@ -43,3 +43,6 @@ npm test; npm run typecheck; npm run build-nolog. Testar atlas/CSV, personaliza�
 
 ## 10.2E / 10.3A
 `heroArt.ts` redesenha cabeça, armadura e pernas em grids de 24×32 antes de gerar as reações; adiciona 196 quadros de respiração/passada. O atlas clássico permanece no estúdio para comparação. O runtime usa a versão nova; retratos da UI ainda usam CSV. `FxTimeline` mantém até 96 efeitos com prioridade de crítico/defesa/morte/revive, sem RNG ou tween por partícula; `drawCombatFx` desenha a camada. Flechas usam run.shots. A opção reduzida afeta somente a apresentação. Nenhum asset externo; arte original gerada por código e revisão visual pendente.
+
+## Direção artística planejada
+Consultar [Art Bible V1.0](art-bible.md). O formato 32×48 e os chefes 64×80 são alvos de protótipo, não dimensões atuais. Este pipeline ainda depende de dimensões legadas e requer evolução para compor e importar fontes editáveis com anchors próprios. Manter fallback 24×32 e separar escala visual de física.

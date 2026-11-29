@@ -77,6 +77,9 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 ### Fase 10.3A — primeiro redesenho dos heróis
 - Redesenho de silhueta e materiais do Squire, 4 poses idle e 6 de caminhada, 556 quadros no atlas. Mantém escala 24×32, pivot, cores e famílias. Estúdio alterna arte anterior/nova; retratos da UI e monstros permanecem antigos. Primeira iteração, não vertical slice final.
 
+### 10.3A.0 — Art Bible V1.0
+- Especificação proposta de pixel art medieval semi-realista, protótipo 32×48, paleta, arquétipos, equipamento modular, monstros, cenário, iluminação, UI, ferramentas e licenças. Roadmap reorganizado para aprovar um protótipo antes de multiplicar assets. Apenas documentação; nenhuma alteração de runtime, arte, dependência ou gameplay.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.
