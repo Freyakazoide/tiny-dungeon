@@ -10,8 +10,12 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - README específico do jogo e diagnóstico técnico inicial com protocolo de regressão.
 - Direção aprovada: preservar engine, construir vertical slice de Catacumbas e priorizar experiência visual antes de adicionar conteúdo.
 
+### Infraestrutura (Fase 10.0)
+- Identidade npm Tiny Dungeon, versão inicial 0.10.0-alpha.0 (sem release), URLs corrigidas e lockfile alinhado sem alteração de dependências.
+- Script typecheck e workflow de validação em PR; deploy condicionado a testes, typecheck e build. Resultado da execução ainda pendente.
+
 ### Validação
-- Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta entrega documental.
+- Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - Testes, typecheck, build, execução visual e baseline de desempenho ainda precisam ser registrados.
 
 ## 2026-10-03 — Baseline anterior (histórico de commits)
