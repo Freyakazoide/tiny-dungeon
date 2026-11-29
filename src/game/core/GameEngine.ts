@@ -11,6 +11,7 @@ import { KIND_HP, paceOf, floorScale, floorTier, FLOOR_RAMP, RUN_CONFIG, RUN_FLO
 import { reinforcementIds } from '../systems/waves';
 import { RunPlan, bossPowerFor, BOSS_HP_MUL, depthScale, CHUNK_LEN, STAIRS_AT, FLOOR_CHUNKS } from '../run/plan';
 import { BOSS_ENRAGE, BOSS_PHASES, FOE_ATTACK, bestAim, foeRole, hasWindup, signatureCircles, signatureKind, type FoeRole, type WindupRole } from '../run/foes';
+import { holdAfterEncounter, clearEncounterHold, encounterSettling } from '../run/encounterFlow';
 import { allCovered, attackOrder, createRun, dist, foesInReach, freeNear, heroesInReach, placeHero, placeParty, radiusOf, reachOf, stepRun } from '../run/world';
 import { monsterKind, lateWaveBonus, batchToSpawn, composeExtras, drawFromBag, extrasTableFor, limitExtra, newBag, rollExtra, splitBatches, tierOfExtra, TIER_NAMES, waveRewards } from '../systems/waves';
 import { SPELLS, spellById } from '../data/spells';
@@ -148,19 +149,19 @@ export class GameEngine {
     this.tickWindups(dt);this.tickShots(dt);this.tickTraps();this.tickBossPhases();
     const run=this.state.run!;tel.totalS+=dt;if(livingMonsters(this.state).length)tel.combatS+=dt;if(run.anchor>anchor0)tel.walkS+=dt;
     if(run.open&&!livingMonsters(this.state).length&&!run.queue.length)this.completeEncounter();
-    if(!run.open&&run.lastTrigger>=FLOOR_CHUNKS-1&&run.anchor>=STAIRS_AT-.05&&!livingMonsters(this.state).length)this.nextFloor();
+    if(!run.open&&!encounterSettling(run)&&run.lastTrigger>=FLOOR_CHUNKS-1&&run.anchor>=STAIRS_AT-.05&&!livingMonsters(this.state).length)this.nextFloor();
     if(this.state.monsters.length>24)this.state.monsters=this.state.monsters.filter(m=>m.alive);
   }
   /** Escada: o chefe do andar caiu e o grupo chegou ao fim. Novo mapa (semente nova), um andar mais fundo e a run fica mais forte (até o teto). */
   private nextFloor(){
     const run=this.state.run!,floor=(run.floor??0)+1,seed=Math.floor(Math.random()*2**31);
-    run.floor=floor;run.seed=seed;run.anchor=4;run.deepest=4;run.lastTrigger=0;run.open=false;run.queue=[];run.windups=[];run.shots=[];run.ai={};run.focus=undefined;this.trapped.clear();this.state.monsters=[];
+    clearEncounterHold(run);run.floor=floor;run.seed=seed;run.anchor=4;run.deepest=4;run.lastTrigger=0;run.open=false;run.queue=[];run.windups=[];run.shots=[];run.ai={};run.focus=undefined;this.trapped.clear();this.state.monsters=[];
     placeParty(this.state,this.plan());
     const t=floorTier(floor);this.state.message=`Andar ${floor+1}${t>=FLOOR_RAMP.maxTier?' — dificuldade máxima da run':''}: os monstros ficaram mais fortes.`;this.emit({type:'stairs',text:this.state.message});
   }
   /** Encontro do corredor varrido: bônus de wave grande, cura leve; o chefe fecha um "ciclo" (e aplica a hunt agendada). */
   private completeEncounter(){
-    const run=this.state.run!,boss=!!this.plan().chunk(run.lastTrigger).encounter?.boss;run.open=false;this.waveBonus();
+    const run=this.state.run!,boss=!!this.plan().chunk(run.lastTrigger).encounter?.boss;run.open=false;holdAfterEncounter(run);this.waveBonus();
     {const o=this.telemetry.open;if(o){this.telemetry.encounters.push({kind:o.kind,seconds:(run.clock??0)-o.t0});delete this.telemetry.open;}}
     for(const id of this.state.team){const c=this.state.characters.find(x=>x.id===id);if(c&&c.hp>0){const st=characterStats(c,this.state);c.hp=Math.min(st.maxHp,c.hp+st.maxHp*.12);c.mana=Math.min(st.maxMana,c.mana+st.maxMana*.18);}}
     this.reviveFallen();
@@ -310,6 +311,7 @@ export class GameEngine {
   }
   /** Depois de cair: recomeça no início do chunk atual, com o encontro de novo. */
   private resetRunAfterDefeat(){
+    if(this.state.run)clearEncounterHold(this.state.run);
     const run=this.state.run!,idx=this.plan().indexAt(run.anchor);run.anchor=Math.max(4,idx*CHUNK_LEN+(idx?1:4));run.lastTrigger=Math.min(run.lastTrigger,idx-1);run.open=false;run.queue=[];run.windups=[];run.shots=[];this.trapped.clear();this.state.monsters=[];placeParty(this.state,this.plan());
   }
   private spawnWave(){

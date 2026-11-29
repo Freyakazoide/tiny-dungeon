@@ -17,6 +17,8 @@ import { physicalDamage } from '../systems/combat';
 import { buildFoeInfos, chooseHeroTarget, choosePeelTarget, choosePrimaryTarget, commitDest, incomingByFoe, lockFor, newHeroAi, noticedZones, setState, shouldEvade, stopBeforeZones, type AiConfig, type HeroAi, type FoeView, type HeroView, type PartyCtx, type Role, type StrikeZone } from './ai';
 import { desiredHeroPosition } from './position';
 import { encounterPressure, onlyMopUp, shouldSpawnBatch } from './pressure';
+import { travelStep, separateBodies, slotHasRoom } from './collision';
+import { encounterSettling, marchFactor } from './encounterFlow';
 
 /**
  * Mundo do corredor: posições em células do mundo (x, y), movimento, colisão e IA de quem anda no mapa. Só lê CONFIGURAÇÃO (nunca ordens ao
@@ -65,12 +67,7 @@ export function moveToward(plan: RunPlan, u: Body, tx: number, ty: number, step:
   let mx = dx, my = dy;
   if (!clear(Math.min(dd, 4))) { const wp = waypoint(plan, u.pt, tx, ty); if (!wp) return; mx = wp.x - u.pt.x; my = wp.y - u.pt.y; }
   const md = Math.hypot(mx, my) || 1, k = Math.min(1, step / md);
-  const ok = (x: number, y: number) => {
-    if (!free(x, y)) return false;
-    for (const o of others) { if (o === u) continue; const now = Math.hypot(u.pt.x - o.pt.x, u.pt.y - o.pt.y), next = Math.hypot(x - o.pt.x, y - o.pt.y), min = u.r + o.r - .08; if (next < min && next < now - 1e-6) return false; }
-    return true;
-  };
-  for (const [ax, ay] of [[mx * k, my * k], [mx * k, 0], [0, my * k]]) if ((ax || ay) && ok(u.pt.x + ax, u.pt.y + ay)) { u.pt.x += ax; u.pt.y += ay; return; }
+  for (const [ax, ay] of [[mx * k, my * k], [mx * k, 0], [0, my * k]]) if (travelStep(plan,u,ax,ay,others)) return;
 }
 /** Folga (células) além do raio de um círculo avisado em que o herói já se considera dentro: um passo de ~.45 não o coloca de volta ao alcance do golpe. */
 const SAFE = .9;
@@ -122,17 +119,6 @@ function pullToFit(plan: RunPlan, p: Pt, from: Pt): Pt {
   for (let k = 1; k <= 10; k++) { const q = { x: p.x + (from.x - p.x) * k / 10, y: p.y + (from.y - p.y) * k / 10 }; if (fits(plan, q.x, q.y, RADIUS.unit)) return q; }
   return freeNear(plan, p);
 }
-/** Empurra para fora quem nasceu ou ficou sobreposto a outra unidade (devagar, só para onde há chão). */
-function separate(plan: RunPlan, bodies: Body[], dt: number) {
-  for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
-    const a = bodies[i], b = bodies[j], d = Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), min = a.r + b.r - .1;
-    if (d >= min) continue;
-    const nx = d > 1e-6 ? (a.pt.x - b.pt.x) / d : Math.cos(i), ny = d > 1e-6 ? (a.pt.y - b.pt.y) / d : Math.sin(i), push = Math.min(.12, (min - d) / 2 + .01) * Math.min(1, dt * 12);
-    if (fits(plan, a.pt.x + nx * push, a.pt.y + ny * push, a.r)) { a.pt.x += nx * push; a.pt.y += ny * push; }
-    if (fits(plan, b.pt.x - nx * push, b.pt.y - ny * push, b.r)) { b.pt.x -= nx * push; b.pt.y -= ny * push; }
-  }
-}
-
 export type { Role, AiConfig };
 export const DEFAULT_AI: Record<Role, AiConfig> = {
   tank: { hold: 0, leash: 99, retreatAt: 0, dodge: 0 },
@@ -248,15 +234,15 @@ function assignSlots(plan: RunPlan, foes: MonsterRuntime[], team: Character[], r
   const roleOf = (m: MonsterRuntime) => isRunnerNow(m) ? 'runner' : foeRole(m.defId);
   const usable = foes.filter(m => !MONSTERS[m.defId].boss && !isRanged(roleOf(m)));
   for (const m of foes) if (MONSTERS[m.defId].boss || isRanged(roleOf(m))) delete m.slot;
-  const claimed = new Set<string>(), key = (id: string, k: number) => `${id}#${k}`;
+  const claimed = new Set<string>(), claimedPoints: Pt[] = [], key = (id: string, k: number) => `${id}#${k}`;
   const open = (h: Character, k: number) => {
     if (claimed.has(key(h.id, k))) return false;
     const p = ringPoint(pos(h), k);
     if (!fits(plan, p.x, p.y, RADIUS.unit)) return false;
-    return !team.some(o => o !== h && dist(p, pos(o)) < RADIUS.unit * 1.6);
+    return slotHasRoom(p, team.filter(o=>o!==h).map(pos), claimedPoints, RADIUS.unit);
   };
   const left = new Set(usable);
-  const take = (m: MonsterRuntime, h: Character, k: number) => { claimed.add(key(h.id, k)); const p = ringPoint(pos(h), k); m.slot = { x: p.x, y: p.y, hero: h.id, k }; left.delete(m); };
+  const take = (m: MonsterRuntime, h: Character, k: number) => { claimed.add(key(h.id, k)); const p = ringPoint(pos(h), k); claimedPoints.push(p); m.slot = { x: p.x, y: p.y, hero: h.id, k }; left.delete(m); };
   /** Um passo: os `who` ocupam, grupo a grupo na ordem dada, as vagas livres (quem já tem vaga no grupo a mantém; depois, a vaga mais perto). */
   const pass = (who: (m: MonsterRuntime) => boolean, order: Character[][]) => {
     for (const group of order) {
@@ -374,13 +360,16 @@ export function stepRun(state: GameState, plan: RunPlan, dt: number, hooks: Worl
   const tankAi = run.ai?.[tank.id], pulled = !!tankAi && tankAi.state === 'engage' && !!tankAi.roamHit && !foes.some(f => f.ambush);
   const mopUp = foes.length > 0 && onlyMopUp(foes.map(f => ({ hp: f.hp, maxHp: f.maxHp, boss: !!MONSTERS[f.defId].boss, ambush: f.ambush })), run.windups?.length ?? 0);
   const together = foes.length ? R.rear + 4 : R.rear + 7;   // sem inimigos: já anda enquanto os últimos voltam à formação
-  if (team.every(c => dist(posOf(run, c), here) <= together) && (pulled || mopUp || !foes.some(f => f.ambush || dist({ x: f.x!, y: f.y! }, tankAt) < R.engage))) { run.anchor += R.walk * (pulled && !mopUp ? .3 : 1) * dt; run.deepest = Math.max(run.deepest, run.anchor); }
+  const settling = encounterSettling(run);
+  const nearThreat = foes.some(f => f.ambush || team.some(c => dist({x:f.x!,y:f.y!},posOf(run,c)) < R.engage));
+  const march = marchFactor({ together:team.every(c=>dist(posOf(run,c),here)<=together), settling, nearThreat, cleanupNear:mopUp&&nearThreat, pulled, windups:!!run.windups?.length });
+  if (march) { run.anchor += R.walk * march * dt; run.deepest = Math.max(run.deepest, run.anchor); }
   // o andar acaba na escada: antes de o chefe aparecer o grupo não passa do ponto de ativação dele
   if (plan.params.capped) { const last = FLOOR_CHUNKS - 1, bossAt = plan.chunk(last).start + (plan.chunk(last).encounter?.at ?? 0); run.anchor = Math.min(run.anchor, run.lastTrigger < last || run.open ? bossAt : STAIRS_AT); }
   // 2) encontros do chunk em que o grupo está
   const idx = plan.indexAt(run.anchor), chunk = plan.chunk(idx), enc = chunk.encounter;
-  // não começa encontro novo enquanto sobrar perigo do anterior (qualquer um que não seja só limpeza)
-  const danger = foes.some(f => !!MONSTERS[f.defId].boss || f.hp / f.maxHp > RUN_FLOW.mopUpHp) || !!run.windups?.length;
+  // Um encontro termina antes de outro começar; as levas do próprio encontro continuam funcionando.
+  const danger = run.open || foes.length > 0 || run.queue.length > 0 || !!run.windups?.length || settling;
   if (enc && run.lastTrigger < idx && run.anchor >= chunk.start + enc.at && !danger) { run.lastTrigger = idx; run.open = true; const behind = enc.ambush ? enc.monsters.slice(-enc.ambush) : undefined;
     run.queue.push({ chunk: idx, ids: enc.ambush ? enc.monsters.slice(0, -enc.ambush) : [...enc.monsters], waited: 0 }); hooks.trigger(idx, enc);
     if (behind) hooks.spawn(idx, behind, behind.map(() => plan.spawnPoint(Math.max(1, run.anchor - R.rear - 4 - Math.random() * 3), Math.random)), true);
@@ -417,7 +406,7 @@ export function stepRun(state: GameState, plan: RunPlan, dt: number, hooks: Worl
   }
   // 5) equipe: Utility AI (alvo por pontuação, alvo principal e de peel, memória curta, histerese)
   stepHeroes(state, plan, dt, hooks, { team, living, bodies, heroBody, tankAt, fwd, side, here });
-  separate(plan, bodies, dt);
+  separateBodies(plan, bodies, dt);
   for (const f of living) { const b = foeBody.get(f.uid)!; f.x = b.pt.x; f.y = b.pt.y; }
   void navT; void BAND;
 }
@@ -475,6 +464,7 @@ function stepHeroes(state: GameState, plan: RunPlan, dt: number, hooks: WorldHoo
   for (const id of Object.keys(ais)) if (!views.has(id)) delete ais[id];
   for (const c of team) {
     const view = views.get(c.id)!, body = heroBody.get(c.id)!, me = body.pt, ai = ais[c.id] ??= newHeroAi();
+    if (encounterSettling(run) && !ctx.infos.length && !run.windups?.length) { ai.dest = { ...me }; ai.destUntil = clock; ai.targetId = undefined; ai.targetLockUntil = 0; ai.thinkAt = -1; ai.state = 'recoverPosition'; continue; }
     const zones = noticedZones(c.id, strikeZones(state, view, foeById, dt)), pad = ai.state === 'evade' ? .65 : .2;
     const evade = shouldEvade(view, zones, pad);
     const targetGone = !!ai.targetId && !foeById.has(ai.targetId);

@@ -1,3 +1,5 @@
+import { RUN_CONFIG } from '../game/data/balance';
+import { CONTACT_TOLERANCE } from '../game/run/collision';
 import { GameEngine, initialState } from '../game/core/GameEngine';
 import { DEFAULT_SPECS } from '../game/core/testing';
 import { MONSTERS } from '../game/data/monsters';
@@ -50,7 +52,7 @@ export class LabSession {
     this.rng = mulberry32(config.seed);
     this.engine = new GameEngine(initialState(), 0);
     this.seeded(() => {
-      const specs = DEFAULT_SPECS.map((s, i) => i === 0 ? { ...s, weaponId: config.weapon, row: 'front' as const } : { ...s });
+      const specs = DEFAULT_SPECS.map((s, i) => i === 0 ? { ...s, weaponId: config.weapon, row: STARTER_WEAPONS.find(w=>w.id===config.weapon)?.row ?? s.row } : { ...s });
       if (!this.engine.createParty(specs)) throw new Error('Não foi possível criar o grupo de laboratório.');
       const state = this.engine.getSnapshot();
       state.characters.forEach((c, i) => { c.id = 'lab-hero-' + i; c.profile.level = config.level; const stats = characterStats(c, state); c.hp = stats.maxHp; c.mana = stats.maxMana; });
@@ -64,7 +66,7 @@ export class LabSession {
     });
     this.engine.onFx(fx => { this.fxCount++; if (fx.type === 'damage') this.damageEvents++; });
   }
-  private seeded<T>(fn: () => T): T { const original = Math.random; Math.random = this.rng; try { return fn(); } finally { Math.random = original; } }
+  private seeded<T>(fn: () => T): T { const original = Math.random, enabled=RUN_CONFIG.enabled; Math.random = this.rng; RUN_CONFIG.enabled=true; try { return fn(); } finally { Math.random = original; RUN_CONFIG.enabled=enabled; } }
   private fixture() {
     const s = this.engine.getSnapshot(), run = s.run!, c = this.config, def = MONSTERS[c.enemy], plan = new RunPlan({ seed: run.seed, huntId: s.huntId, capped: true, floor: run.floor });
     plan.ensure(plan.indexAt(run.anchor)); placeParty(s, plan);
@@ -106,6 +108,6 @@ export function overlapCount(s: GameState) {
   const bodies = [...s.characters.filter(c => s.team.includes(c.id) && c.hp > 0 && s.run!.pos[c.id]).map(c => ({ pt: s.run!.pos[c.id], r: RADIUS.unit })),
     ...s.monsters.filter(m => m.alive && m.x !== undefined && m.y !== undefined).map(m => ({ pt: { x: m.x!, y: m.y! }, r: MONSTERS[m.defId].boss ? RADIUS.boss : RADIUS.unit }))];
   let n = 0;
-  bodies.forEach((a, i) => bodies.slice(i + 1).forEach(b => { if (dist(a.pt, b.pt) < a.r + b.r - .08) n++; }));
+  bodies.forEach((a, i) => bodies.slice(i + 1).forEach(b => { if (dist(a.pt, b.pt) < a.r + b.r - CONTACT_TOLERANCE) n++; }));
   return n;
 }

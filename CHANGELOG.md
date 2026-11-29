@@ -24,6 +24,12 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - Laboratório: término opcional do encontro inicial, picos/tempo de colisão lógica, caixas de sprite, tempo de herói cortado pela tela e pico de offset. Medições visuais aproximadas por quadro, não determinísticas.
 - CI anterior: 661/662 testes, cinco novos aprovados, typecheck e build passaram; falha antiga de ouro/h e timeout. Capturas do proprietário: cinco cenários abertos a 60 FPS, zero colisões e centros fora da área segura no instante das imagens. Esta alteração ainda precisa de CI e teste visual.
 
+### Fase 10.1C — colisão contínua e encerramento
+- Retirada da marcha automática por HP baixo enquanto o combate está próximo; só iniciar novo encontro após limpar o anterior e pausa de 350ms simulados. Aproximação distante, levas e perseguição tática preservadas; pode afetar duração/XP/h.
+- Trajeto contra corpos por segmento, parede amostrada a cada .12 célula, passo parcial, correção de sobreposição sem empurrar para terceiro; reservas de vagas entre anéis e tolerância de contato .02. Raios, alcance e dano preservados.
+- Laboratório: corrigido modo corredor nos testes (setup antigo desabilitava RUN_CONFIG); configuração restaurada após cada chamada; arco solo usa ranged em vez de tank. Métrica de colisão alinhada à tolerância nova.
+- Feedback do proprietário: 10.1A/B visualmente melhor em 1×1 e grupo; marcha prematura no fim e arqueiro parado observados. CI anterior 666/668, quatro testes visuais passaram, typecheck/build verdes, falha do fixture e falha antiga de ouro/h + timeout. Nova CI ainda pendente.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.

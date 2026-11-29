@@ -11,17 +11,17 @@ const root = document.getElementById('lab-root')!;
 if (!import.meta.env.DEV) { root.textContent = 'Laboratório disponível apenas em desenvolvimento.'; }
 else {
   const config = parseConfig(new URLSearchParams(location.search)), lab = new LabSession(config);
-  root.innerHTML = `<header><div><small>TINY DUNGEON / FASE 10.1A/B</small><h1>Laboratório de combate</h1><p>Instância isolada · sem persistência · simulação em passos de 50 ms</p></div><a href="./">Voltar ao jogo</a></header>
+  root.innerHTML = `<header><div><small>TINY DUNGEON / FASE 10.1C</small><h1>Laboratório de combate</h1><p>Instância isolada · sem persistência · simulação em passos de 50 ms</p></div><a href="./">Voltar ao jogo</a></header>
   <main><aside><form id="config"><h2>Cenário</h2><label>Modo<select name="mode"><option value="fixture">Encontro controlado</option><option value="natural">Hunt procedural</option></select></label>
   <label>Semente<input name="seed" type="number" min="0" max="2147483647" required></label><label>Hunt<select name="hunt"></select></label>
   <div class="two"><label>Andar (0–6)<input name="floor" type="number" min="0" max="6" required></label><label>Nível<input name="level" type="number" min="1" max="100" required></label></div>
   <label>Formação<select name="party"><option value="group">Grupo (3)</option><option value="solo">Solo</option></select></label>
-  <label>Arma do primeiro herói<select name="weapon"></select></label><label>Inimigo<select name="enemy"></select></label>
+  <label>Arma / função inicial do primeiro herói<select name="weapon"></select></label><label>Inimigo<select name="enemy"></select></label>
   <label>Quantidade<input name="count" type="number" min="1" max="20" required></label><label class="check"><input name="rear" type="checkbox"> Emboscada por trás</label><label class="check"><input name="stopAfter" type="checkbox"> Encerrar após o encontro inicial</label>
   <button type="submit">Aplicar cenário / reiniciar</button></form><h2>Controles</h2><div class="two"><button id="play">Iniciar</button><button id="step">+50 ms</button></div>
   <label>Velocidade<select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>3</option></select></label>
   <label class="check"><input id="debug" type="checkbox"> Depuração F3 (área segura, hitboxes, IA e vagas)</label><button id="copy">Copiar configuração</button><p id="notice" role="status"></p></aside>
-  <section class="workspace"><div id="lab-arena"></div><div id="metrics" aria-live="off"></div><div id="party"></div><p class="hint">O modo controlado usa HP base dos monstros e tenta posicionar a quantidade solicitada sem colisão; por padrão encerra quando os inimigos iniciais morrem ou a equipe cai. Desmarque para continuar a hunt. Pausa/step não congelam ainda todos os FX nem avançam a animação do corpo quadro a quadro. Sobreposição de caixas de sprite é estimativa, não colisão física.</p></section></main>`;
+  <section class="workspace"><div id="lab-arena"></div><div id="metrics" aria-live="off"></div><div id="party"></div><p class="hint">O modo controlado usa HP base dos monstros e tenta posicionar a quantidade solicitada sem colisão; por padrão encerra quando os inimigos iniciais morrem ou a equipe cai. Desmarque para continuar a hunt. Pausa/step não congelam ainda todos os FX nem avançam a animação do corpo quadro a quadro. Arco usa a função à distância real; a colisão lógica usa tolerância de 0,02 célula (antes 0,08), portanto compare os valores com essa diferença. Sobreposição de caixas de sprite é estimativa, não colisão física.</p></section></main>`;
   const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const form = get<HTMLFormElement>('config');
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;

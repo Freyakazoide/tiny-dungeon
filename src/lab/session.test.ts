@@ -43,3 +43,30 @@ describe('Métricas e término de fixture', () => {
     expect(lab.outsideHeroMs).toBe(100); expect(lab.peakSpritePairs).toBe(3); expect(lab.peakOffset).toBe(5);
   });
 });
+
+import { RUN_CONFIG } from '../game/data/balance';
+import { heroRole } from '../game/run/world';
+describe('Fixture real de corredor e marcha', () => {
+  it('restaura configuração global e não mistura ondas antigas na fixture', () => {
+    const old=RUN_CONFIG.enabled; RUN_CONFIG.enabled=false;
+    try {
+      const lab=new LabSession({...DEFAULT_CONFIG,count:1});
+      expect(lab.engine.getSnapshot().monsters.map(m=>m.uid)).toEqual(['lab-foe-0']);
+      lab.step(); expect(RUN_CONFIG.enabled).toBe(false);
+    } finally { RUN_CONFIG.enabled=old; }
+  });
+  it('arqueiro solo é ranged, não tanque', () => {
+    const lab=new LabSession({...DEFAULT_CONFIG,party:'solo',weapon:'oak_bow'});
+    const c=lab.engine.getSnapshot().characters[0];
+    expect(c.isTank).toBe(false); expect(heroRole(c)).toBe('ranged');
+  });
+  it('não marcha para o próximo trecho com inimigo quase morto e próximo', () => {
+    const lab=new LabSession({...DEFAULT_CONFIG,party:'solo',count:1});
+    const s=lab.engine.getSnapshot(), hero=s.characters[0], m=s.monsters[0];
+    expect(m).toBeDefined(); m.hp=m.maxHp*.1; m.cooldown=99;
+    for(const id of hero.spellSlots) hero.cooldowns[id]=99; hero.cooldowns.basic=99;
+    const anchor=s.run!.anchor;
+    for(let i=0;i<10;i++) lab.step();
+    expect(lab.engine.getSnapshot().run!.anchor).toBeCloseTo(anchor,8);
+  });
+});
