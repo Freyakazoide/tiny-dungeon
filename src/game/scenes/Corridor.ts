@@ -299,6 +299,7 @@ export class Game extends Scene {
       const p = run.pos[c.id], ai = run.ai?.[c.id]; if (!p) return; const col = colorOf(c.id), home = homePoint(plan, run.anchor, team, c, side);
       g.lineStyle(1, col, .5).strokeCircle(px(home.x), px(home.y), px(.35)); g.lineStyle(1, col, .25).strokeCircle(px(home.x), px(home.y), px(c.isTank ? 5 : c.row === 'back' ? 5.5 : 6));
       if (ai?.dest) { g.lineStyle(1, col, .7).lineBetween(px(p.x), px(p.y), px(ai.dest.x), px(ai.dest.y)); g.fillStyle(col, .9).fillRect(px(ai.dest.x) - 3, px(ai.dest.y) - 3, 6, 6); }
+      if(ai?.detour){const q=ai.detour.pt;g.lineStyle(2,0x78efb0,.85).lineBetween(px(p.x),px(p.y),px(q.x),px(q.y));g.lineStyle(2,0x78efb0,.9).strokeCircle(px(q.x),px(q.y),7);}
       const t = foeOf(ai?.targetId); if (t) g.lineStyle(1, 0xff5a4a, .55).lineBetween(px(p.x), px(p.y), px(t.x!), px(t.y!));
       let label = this.debugLabels[i]; if (!label) { label = this.add.text(0, 0, '', { fontSize: '10px', color: '#ffffff', backgroundColor: '#000000aa' }).setDepth(61); this.debugLabels[i] = label; }
       const lock = ai && ai.targetLockUntil > (run.clock ?? 0) ? '🔒' : '';

@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {newAdaptiveCamera,stepAdaptiveCamera,usableRect,visibleRect,contains,fitZoom,hudPosition,phaserScroll,ZOOM,type AdaptiveInput,type FrameRect} from './adaptiveCamera';
+import {newAdaptiveCamera,stepAdaptiveCamera,usableRect,visibleRect,contains,hudPosition,phaserScroll,ZOOM,type AdaptiveInput,type FrameRect} from './adaptiveCamera';
 const box=(x:number,y:number,w=1,h=1.6):FrameRect=>({left:x-w/2,right:x+w/2,top:y-h,bottom:y});
 const base:AdaptiveInput={anchor:{x:0,y:0},fwd:{x:1,y:0},heroes:[{x:0,y:0}],foes:[{x:1,y:0}],heroBounds:[box(0,0)],foeBounds:[box(1,0)],inCombat:true,view:{w:20,h:10},insets:{left:.6,right:.6,top:.7,bottom:.8},dt:1/60,speed:1,enabled:true};
 describe('Câmera adaptativa',()=>{

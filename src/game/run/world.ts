@@ -18,6 +18,7 @@ import { buildFoeInfos, chooseHeroTarget, choosePeelTarget, choosePrimaryTarget,
 import { desiredHeroPosition } from './position';
 import { encounterPressure, onlyMopUp, shouldSpawnBatch } from './pressure';
 import { travelStep, separateBodies, slotHasRoom } from './collision';
+import { findDetour, detourValid, DETOUR_SECONDS } from './detour';
 import { encounterSettling, marchFactor } from './encounterFlow';
 
 /**
@@ -209,7 +210,7 @@ export interface WorldHooks {
   /** nascem monstros: o motor cria os `MonsterRuntime` */
   spawn(chunk: number, ids: string[], at: Pt[], ambush?: boolean): void;
   /** telemetria da IA (trocas de alvo, limites de roam, retiradas, esquivas, peel); o harness usa para medir a sensação da run */
-  note?(event: 'switch' | 'roam' | 'retreat' | 'dodge' | 'peel', heroId: string): void;
+  note?(event: 'switch' | 'roam' | 'retreat' | 'dodge' | 'peel' | 'detours' | 'blocked', heroId: string): void;
 }
 
 /** Posição da vaga `k` (0 a 7, de 45 em 45°) no anel de raio `R.ringRadius` em volta de um herói. */
@@ -464,7 +465,7 @@ function stepHeroes(state: GameState, plan: RunPlan, dt: number, hooks: WorldHoo
   for (const id of Object.keys(ais)) if (!views.has(id)) delete ais[id];
   for (const c of team) {
     const view = views.get(c.id)!, body = heroBody.get(c.id)!, me = body.pt, ai = ais[c.id] ??= newHeroAi();
-    if (encounterSettling(run) && !ctx.infos.length && !run.windups?.length) { ai.dest = { ...me }; ai.destUntil = clock; ai.targetId = undefined; ai.targetLockUntil = 0; ai.thinkAt = -1; ai.state = 'recoverPosition'; continue; }
+    if (encounterSettling(run) && !ctx.infos.length && !run.windups?.length) { ai.detour=undefined; ai.lastDetour=undefined; ai.detourRetryAt=undefined; ai.stuckRef=undefined; ai.stuckT=0; ai.dest = { ...me }; ai.destUntil = clock; ai.targetId = undefined; ai.targetLockUntil = 0; ai.thinkAt = -1; ai.state = 'recoverPosition'; continue; }
     const zones = noticedZones(c.id, strikeZones(state, view, foeById, dt)), pad = ai.state === 'evade' ? .65 : .2;
     const evade = shouldEvade(view, zones, pad);
     const targetGone = !!ai.targetId && !foeById.has(ai.targetId);
@@ -510,17 +511,38 @@ function stepHeroes(state: GameState, plan: RunPlan, dt: number, hooks: WorldHoo
       if (out) { ai.evadeId = key; dest = commitDest(ai, keep ? out : avoidTrap(plan, out), clock, true); if (setState(ai, 'evade', clock, AI_CONFIG.evadeHold)) hooks.note?.('dodge', c.id); }
     } else if (ai.state === 'evade' && clock >= ai.stateUntil) { ai.state = 'recoverPosition'; ai.thinkAt = -1; ai.badEscape = undefined; ai.evadeAt = undefined; }
     const speed = (ai.state === 'evade' ? R.heroSpeed * AI_CONFIG.evadeSpeed : engaged ? R.heroSpeed : R.travel) * dt;
-    if (dist(me, dest) > .08) moveToward(plan, body, dest.x, dest.y, speed, bodies);
-    trackStuck(ai, body.pt, dest, clock, dt);
+    // O recuo e a esquiva aprovados mantêm prioridade. Recuperação só para marcha/aproximação/peel em grupo.
+    const mayDetour=team.length>1&&!evade&&!zones.length&&(ai.state==='travel'||ai.state==='engage'||ai.state==='peel'||ai.state==='recoverPosition');
+    const allowed=(p:Pt)=>!plan.isTrap(p.x,p.y)&&dist(p,view.home)<=Math.max(view.roam,dist(me,view.home))+.001&&dist(p,here)<=Math.max(AI_CONFIG.maxFromAnchor,dist(me,here))+.001&&(view.role==='tank'||along(p,env.tankAt)<=Math.max(view.ai.leash,along(me,env.tankAt))+.001);
+    if(ai.detour&&(!mayDetour||!detourValid(ai.detour,me,dest,clock,allowed))){
+      ai.lastDetour={...ai.detour.pt};ai.detour=undefined;ai.stuckRef=undefined;ai.stuckT=0;
+    }
+    const actual=ai.detour?.pt??dest;
+    if(dist(me,actual)>.08)moveToward(plan,body,actual.x,actual.y,speed,bodies);
+    if(trackStuck(ai,body.pt,actual,clock,dt,mayDetour&&!ai.detour&&clock>=(ai.detourRetryAt??0))){
+      const goal=dest;
+      if(mayDetour&&!ai.detour&&clock>=(ai.detourRetryAt??0)){
+        const p=findDetour(plan,body,goal,bodies,allowed,ai.lastDetour);
+        ai.detourRetryAt=clock+1.2;
+        if(p){ai.detour={pt:p,goal:{...goal},until:clock+DETOUR_SECONDS};ai.stuckRef={...me};ai.stuckT=0;hooks.note?.('detours',c.id);continue;}
+        abandonBlocked(ai,me,goal,clock);
+      }
+      if(ai.detour){ai.lastDetour={...ai.detour.pt};ai.detour=undefined;}
+      hooks.note?.('blocked',c.id);
+    }
   }
 }
 /**
  * Travado: tenta chegar a um destino a mais de meia célula e, por ~0,7 s, não sai de um raio de 0,25 (corpo, parede ou colega no caminho; antes ele ficava
  * tremendo no lugar). Larga o destino, fica onde está e ignora destinos parecidos por um tempo.
  */
-export function trackStuck(ai: HeroAi, at: Pt, dest: Pt, clock: number, dt: number) {
-  if (dist(at, dest) <= .5 || !ai.stuckRef || dist(at, ai.stuckRef) > .25) { ai.stuckRef = { x: at.x, y: at.y }; ai.stuckT = 0; return; }
+export function trackStuck(ai: HeroAi, at: Pt, dest: Pt, clock: number, dt: number, tryDetour=false):boolean {
+  if (dist(at, dest) <= .5 || !ai.stuckRef || dist(at, ai.stuckRef) > .25) { ai.stuckRef = { x: at.x, y: at.y }; ai.stuckT = 0; return false; }
   ai.stuckT = (ai.stuckT ?? 0) + dt;
-  if (ai.stuckT < AI_CONFIG.stuckAfter) return;
+  if (ai.stuckT < AI_CONFIG.stuckAfter) return false;
+  if(!tryDetour)abandonBlocked(ai,at,dest,clock);
+  return true;
+}
+function abandonBlocked(ai:HeroAi,at:Pt,dest:Pt,clock:number){
   ai.blockedAt = { x: dest.x, y: dest.y }; ai.blockedUntil = clock + AI_CONFIG.stuckIgnore; ai.dest = { x: at.x, y: at.y }; ai.destUntil = clock + AI_CONFIG.stuckIgnore * .5; ai.stuckT = 0;
 }

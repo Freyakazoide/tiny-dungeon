@@ -46,6 +46,11 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - Laboratório: opção zoom automático ou fixo 1×, zoom mínimo/máximo e métricas de enquadramento. Onze testes puros novos; ainda não executados. Não modifica simulação, dano ou IA.
 - Proprietário aprovou visualmente a fluidez 10.1D; CI anterior 689/690, sete testes novos passaram, typecheck/build verdes; falha Catacumbas ouro 1.656 vs limite 1.6 e timeout RPC. Não mascarados.
 
+### Fase 10.1F — recuperação de bloqueios da IA
+- Heróis em grupo com destino de marcha/aproximação/peel/recuperação bloqueado tentam um desvio local validado antes de desistir. Sem atravessar corpos, sem aumento de velocidade, com cooldown e cancelamento por perigo. Mantidos recuo e esquiva, solo e regras de aggro/dano.
+- F3 mostra desvio temporário; laboratório conta desvios e bloqueios abandonados. Cinco testes puros adicionados.
+- CI anterior: 701/701 testes, 11 de câmera aprovados, build passou; typecheck falhou por import não utilizado em adaptiveCamera.test.ts (corrigido nesta etapa), timeout RPC permanece. Proprietário aprovou visualmente a câmera. Nova CI pendente.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.
