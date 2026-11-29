@@ -2,6 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {validateImportedManifest,pngDimensions,stableFrame,missingSwordClips} from './importedAtlas';
 import {manifestTemplate} from '../../lab/importPanel';
 import {samplePose,startAction} from '../presentation/animation/AnimationController';
+import {buildSpriteAtlas,atlasMetadata} from './animationAtlas';
 import {buildWarriorAtlas} from './warriorPrototype';
 import {defaultLookFor} from './look';
 
@@ -32,3 +33,5 @@ describe('Importação de atlas PNG',()=>{
   expect(stableFrame(proto,'right',cast)?.id).toContain('warrior_right_idle');
  });
 });
+
+it('aceita metadados exportados do atlas atual, incluindo clips genéricos',()=>{const look=defaultLookFor(0),a=buildSpriteAtlas({kind:'personagens',id:look.body,look});expect(validateImportedManifest(atlasMetadata(a)).frames).toHaveLength(a.frames.length);});

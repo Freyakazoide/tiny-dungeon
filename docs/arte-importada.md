@@ -4,7 +4,7 @@ O protótipo procedural foi rejeitado. Use Aseprite/LibreSprite, um artista ou u
 
 ## Formato v1
 - PNG RGBA transparente, no máximo 2048×2048 e 8 MiB. Quadro até 128×128, recomendado iniciar em 32×48 ou canvas maior para a arma sem reduzir o corpo. Todos os frames: dimensões e pivot comuns, sem cortar margem, sem rotação ou trimming.
-- JSON até 1 MiB, até 512 quadros e clips, retângulos disjuntos. Quatro direções down/up/left/right; idle e walk de espada (ou genérico) obrigatórios. As demais fases são opcionais para prévia e caem no idle da mesma direção, sem mudar resolução. Para arte final produzir todos os estados, inclusive cast e reações. Marcadores não alteram gameplay.
+- JSON até 1 MiB, até 768 quadros e 512 clips, retângulos disjuntos. Quatro direções down/up/left/right; idle e walk de espada (ou genérico) obrigatórios. As demais fases são opcionais para prévia e caem no idle da mesma direção, sem mudar resolução. Para arte final produzir todos os estados, inclusive cast e reações. Marcadores não alteram gameplay.
 - Use exportação do estúdio ou "Baixar modelo JSON (32×48)" como ponto de partida (3 colunas × 4 linhas, 96×192, uma pose idle e duas walk por direção). Adapte rects/durações ao PNG real. JSON não é automaticamente gerado por IA. O modelo é só coordenadas, não arte.
 - Cada frame: id, direction, x,y,w,h em pixels no PNG, anchor:{x,y} local ao quadro, sockets opcionais. Ex.: pivot (16,48) para 32×48. Clips: id, direction, phase, family (sword ou genérico), loop, frames:[{frame,ms,event?}].
 - A exportação padrão de Aseprite pode ter outro esquema; converter para o manifesto Tiny Dungeon. Não há conversor Aseprite automático nesta etapa.

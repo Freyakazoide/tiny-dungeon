@@ -19,11 +19,11 @@ export interface ImportedManifest {version:1;width:number;height:number;frames:A
 export function validateImportedManifest(raw:unknown):ImportedManifest{
  requireThat(record(raw)&&raw.version===1&&integer(raw.width,1,MAX_DIM)&&integer(raw.height,1,MAX_DIM),'Manifesto v1: dimensões do PNG inválidas (máx. 2048)');
  const {width,height}=raw;
- requireThat(Array.isArray(raw.frames)&&raw.frames.length>0&&raw.frames.length<=512,'Manifesto: 1 a 512 quadros');
+ requireThat(Array.isArray(raw.frames)&&raw.frames.length>0&&raw.frames.length<=768,'Manifesto: 1 a 768 quadros');
  requireThat(Array.isArray(raw.clips)&&raw.clips.length>0&&raw.clips.length<=512,'Manifesto: 1 a 512 clips');
  const frames:AtlasFrame[]=[],byId=new Map<string,AtlasFrame>();
  for(const f of raw.frames){
-  requireThat(record(f)&&id(f.id)&&!byId.has(f.id)&&ATLAS_DIRECTIONS.includes(f.direction as Direction),'Quadro duplicado, sem nome ou direção inválida');
+  requireThat(record(f)&&id(f.id)&&f.id!=='__BASE'&&!byId.has(f.id)&&ATLAS_DIRECTIONS.includes(f.direction as Direction),'Quadro duplicado, sem nome ou direção inválida');
   requireThat(integer(f.x,0,width-1)&&integer(f.y,0,height-1)&&integer(f.w,1,128)&&integer(f.h,1,128)&&f.x+f.w<=width&&f.y+f.h<=height,'Quadro fora do PNG: '+f.id);
   const anchor=point(f.anchor,f.w,f.h);
   const first=frames[0];
@@ -40,10 +40,10 @@ export function validateImportedManifest(raw:unknown):ImportedManifest{
  }
  const clips:Clip[]=[],keys=new Set<string>(),names=new Set<string>();
  for(const c of raw.clips){
-  requireThat(record(c)&&id(c.id)&&!names.has(c.id)&&ATLAS_DIRECTIONS.includes(c.direction as Direction)&&PHASES.includes(c.phase as ActionPhase)&&typeof c.loop==='boolean','Clip inválido');
+  requireThat(record(c)&&typeof c.id==='string'&&/^[a-zA-Z0-9_:*\-]{1,100}$/.test(c.id)&&!names.has(c.id)&&ATLAS_DIRECTIONS.includes(c.direction as Direction)&&PHASES.includes(c.phase as ActionPhase)&&typeof c.loop==='boolean','Clip inválido');
   requireThat(c.family===undefined||FAMILIES.includes(c.family as Family),'Família desconhecida: '+c.id);
   requireThat(Array.isArray(c.frames)&&c.frames.length>0&&c.frames.length<=64,'Clip sem quadros: '+c.id);
-  const key=c.direction+':'+c.phase+':'+(c.family??'*');requireThat(!keys.has(key),'Clip duplicado: '+key);
+  const key=String(c.direction)+':'+String(c.phase)+':'+(c.family??'*');requireThat(!keys.has(key),'Clip duplicado: '+key);
   const sequence:Clip['frames']=[];
   for(const f of c.frames){
    requireThat(record(f)&&id(f.frame)&&byId.get(f.frame)?.direction===c.direction&&integer(f.ms,1,10000),'Referência, direção ou duração inválida: '+c.id);
