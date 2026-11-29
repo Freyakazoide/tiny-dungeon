@@ -40,3 +40,6 @@ npm test; npm run typecheck; npm run build-nolog. Testar atlas/CSV, personaliza�
 
 ## Reações (10.2D)
 `reactionFrames.ts` deriva 156 quadros discretos das poses por família. Atlas do Squire tem 360 quadros, incluindo 8 legados. `guard` é barreira real absorvendo todo o dano de ataque de monstro, não qualquer erro de ataque; `evade` é deslocamento com estado de IA evade. Queda de herói dura 420ms visuais e termina em lápide; `revive` usa sequência reversa no evento de levantamento. Monstros ainda usam morte legada. Os quadros de reação são provisórios; sockets dos quadros derivados não são inferidos automaticamente. Nenhuma alteração de dano, alcance ou IA.
+
+## 10.2E / 10.3A
+`heroArt.ts` redesenha cabeça, armadura e pernas em grids de 24×32 antes de gerar as reações; adiciona 196 quadros de respiração/passada. O atlas clássico permanece no estúdio para comparação. O runtime usa a versão nova; retratos da UI ainda usam CSV. `FxTimeline` mantém até 96 efeitos com prioridade de crítico/defesa/morte/revive, sem RNG ou tween por partícula; `drawCombatFx` desenha a camada. Flechas usam run.shots. A opção reduzida afeta somente a apresentação. Nenhum asset externo; arte original gerada por código e revisão visual pendente.

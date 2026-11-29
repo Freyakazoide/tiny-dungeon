@@ -34,7 +34,7 @@ import { dominantDirection, stableDirection, type ArenaPoint } from './movement'
  * só o que a câmera enxerga existe como objeto (reaproveitado ao andar). O tamanho do jogo acompanha a janela (modo RESIZE).
  */
 const SPRITE_PX = 32 * ART_SCALE, BAR_W = 56;
-type ActorMotion = { action?:Action; visualPose?:Pose; baseTint?:number; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
+type ActorMotion = { action?:Action; visualPose?:Pose; idleMs?:number; baseTint?:number; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
 type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; weaponFamily?:Family; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; fallMs?:number; last?: { x: number; y: number } };
 type MonsterView = ActorMotion & { container: Phaser.GameObjects.Container; body: Phaser.GameObjects.Arc | Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; hpBg: Phaser.GameObjects.Rectangle; hp: Phaser.GameObjects.Rectangle; art?: string; height: number; facing: CharacterDirection; barW: number; barDy: number; nameDy: number; big: boolean; last?: { x: number; y: number } };
 const px = (v: number) => v * CELL_PX;
@@ -468,6 +468,7 @@ export class Game extends Scene {
       const pose=samplePose({action:a,windup,walking:v.gait.walking,walkPose:v.gait.pose,dead,evading:state.run?.ai?.[id]?.state==='evade',fallProgress:falling?(v.fallMs??0)/FALL_MS:undefined});
       if('direction'in v&&!pose.family)pose.family=v.weaponFamily;
       if(pose.phase==='walk'||pose.phase==='evade')pose.progress=v.gait.phase/2;
+      if(pose.phase==='idle'){v.idleMs=((v.idleMs??0)+delta)%1200;pose.progress=v.idleMs/1200;}else v.idleMs=0;
       if(v.visualPose?.phase!==pose.phase)this.phaseCounts[pose.phase]=(this.phaseCounts[pose.phase]??0)+1;
       v.visualPose=pose;
       let authored=false;

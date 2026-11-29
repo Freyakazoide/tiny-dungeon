@@ -1,3 +1,4 @@
+import { redesignHero } from './heroArt';
 import { addReactionFrames } from './reactionFrames';
 import { ART, type Grid } from './data';
 import { frameRaster, outline, rasterize, toPixels, applyLook, mirror, type Raster, type Direction, type SpriteSpec } from './render';
@@ -43,7 +44,7 @@ export function mergeDefinition(base:AtlasDefinition,extra:AtlasDefinition):Atla
  return {version:1,frames:[...frames.values()],clips:[...clips.values()]};
 }
 export function validateDefinition(d:AtlasDefinition,w:number,h:number){
- if(d.version!==1||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>128||h>128||d.frames.length>512||d.clips.length>512)throw Error('Dimensões/versão do atlas inválidas');
+ if(d.version!==1||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>128||h>128||d.frames.length>768||d.clips.length>512)throw Error('Dimensões/versão do atlas inválidas');
  const frames=new Map<string,FrameSource>();
  for(const f of d.frames){
   if(!f.id||frames.has(f.id)||!ATLAS_DIRECTIONS.includes(f.direction)||!validPoint(f.anchor,w,h))throw Error('Quadro inválido: '+f.id);
@@ -61,11 +62,11 @@ export function validateDefinition(d:AtlasDefinition,w:number,h:number){
  }
 }
 const authored=import.meta.glob('/arte/animacoes/**/*.json',{eager:true,import:'default'}) as Record<string,unknown>;
-export function definitionFor(spec:SpriteSpec,w:number,h:number):AtlasDefinition {
+export function definitionFor(spec:SpriteSpec,w:number,h:number,classic=false):AtlasDefinition {
  const legacy=legacyDefinition(w,h),custom=authored['/arte/animacoes/'+spec.kind+'/'+spec.id+'.json'];
  if(!custom)return legacy;
  const merged=mergeDefinition(legacy,custom as AtlasDefinition);
- return spec.kind==='personagens'&&spec.id==='squire'?addReactionFrames(merged):merged;
+ return spec.kind==='personagens'&&spec.id==='squire'?addReactionFrames(classic?merged:redesignHero(merged)):merged;
 }
 export function rasterFor(spec:SpriteSpec,f:FrameSource):Raster {
  if('legacy'in f.source)return frameRaster(spec.kind,spec.id,f.direction,f.source.legacy,spec.look);
@@ -86,10 +87,10 @@ export function packAtlas(d:AtlasDefinition,w:number,h:number,read:(f:FrameSourc
  });
  return {version:1,width,height,frames,clips:d.clips,raster:{width,height,data}};
 }
-export function buildSpriteAtlas(spec:SpriteSpec):Atlas {
+export function buildSpriteAtlas(spec:SpriteSpec,classic=false):Atlas {
  const meta=ART.meta.find(m=>m.id===spec.id&&m.tipo===(spec.kind==='personagens'?'personagem':'monstro'));
  if(!meta)throw Error('Sprite sem metadados: '+spec.id);
- return packAtlas(definitionFor(spec,meta.largura,meta.altura),meta.largura,meta.altura,f=>rasterFor(spec,f));
+ return packAtlas(definitionFor(spec,meta.largura,meta.altura,classic),meta.largura,meta.altura,f=>rasterFor(spec,f));
 }
 export const atlasMetadata=(a:Atlas)=>({version:a.version,width:a.width,height:a.height,frames:a.frames,clips:a.clips});
 export function resolveClip(a:Pick<Atlas,'clips'>,direction:Direction,phase:ActionPhase,family?:Family):Clip|undefined {

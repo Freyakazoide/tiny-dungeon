@@ -96,3 +96,6 @@ Validar no estúdio o Squire em cada família e direção, ciclo completo e quad
 
 ## 10.2D
 Feedback positivo do proprietário sobre 10.2C, sem métricas anexadas. CI 10.2C em andamento ao iniciar. Verificar no estúdio hit/guard/evade/death/revive em quatro direções; no laboratório, esquiva real e derrota solo, fim automático sem travar a queda, pausa, recuperar e reviver no jogo normal. Barreira visual dispara apenas quando absorção observada zera dano de monstro; absorção parcial continua hit. Não confundir esquiva visual com imunidade. Monstros e outros tipos de dano ainda não têm todos os eventos de defesa. CI/visual pendentes.
+
+## 10.2E / 10.3A
+Testar espada, arco e magia, 20 monstros, crítico, barreira e morte, pausa e x3; comparar estúdio clássico/novo, idle/walk e personalização. Timeline limitada não garante FPS; medir. Arte 24×32 mantém hitbox, ainda não retratos, corpos independentes ou monstros novos. Pendências globais de IA/balanceamento continuam abertas. CI/visual novos pendentes.

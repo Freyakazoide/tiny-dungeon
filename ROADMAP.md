@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.2D — reações e queda/levantar; 10.2C com feedback visual positivo, CI global pendente.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.2E + 10.3A — efeitos e primeiro redesenho de heróis, aguardando validação; CI global pendente.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -191,3 +191,6 @@ Proprietário aprovou visualmente os primeiros quadros por arma. Acrescentados 1
 
 ### Registro 10.2E
 Timeline de 96 efeitos, camada gráfica única, partículas determinísticas, corte/elementos/barreira/cura/morte/revive, crítico real e flecha lógica. Opção de intensidade reduzida e métricas no laboratório. CI e visual pendentes; dano e IA não alterados.
+
+### Registro 10.3A
+Redesenho Squire de 24×32: cabeça menor com face/perfil/nuca, armaduras segmentadas, couro/metal, pernas e botas, diferenças por família; 196 quadros adicionais para idle de 4 e caminhada de 6, total 556. Pivots, armas, look e hitbox preservados. Estúdio compara versão anterior. Primeira direção artística, ainda corpo compartilhado por famílias e sem retratos novos; monstros e cenário pendentes. CI/visual pendentes.
