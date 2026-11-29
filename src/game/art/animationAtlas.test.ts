@@ -1,0 +1,38 @@
+import {describe,it,expect} from 'vitest';
+import {legacyDefinition,mergeDefinition,packAtlas,validateDefinition,resolveClip,frameAt,frameAtProgress,buildSpriteAtlas,atlasMetadata,type AtlasDefinition} from './animationAtlas';
+import {defaultLookFor} from './look';
+import {frameRaster} from './render';
+describe('Atlas de animação',()=>{
+ it('empacota as oito poses CSV sem mudar pixels, com padding transparente',()=>{
+  const look=defaultLookFor(0),a=buildSpriteAtlas({kind:'personagens',id:look.body,look});
+  expect(a.frames).toHaveLength(8);
+  const f=a.frames.find(f=>f.id==='right_1')!,r=frameRaster('personagens',look.body,'right',1,look);
+  for(let y=0;y<f.h;y++)expect(a.raster.data.slice(((f.y+y)*a.width+f.x)*4,((f.y+y)*a.width+f.x+f.w)*4)).toEqual(r.data.slice(y*r.width*4,(y+1)*r.width*4));
+  expect(a.raster.data[((f.y-1)*a.width+f.x)*4+3]).toBe(0);
+  expect(f.anchor).toEqual({x:f.w/2,y:f.h});
+ });
+ it('preserva personalização e separa metadados do raster',()=>{
+  const l=defaultLookFor(0),a=buildSpriteAtlas({kind:'personagens',id:l.body,look:{...l,armadura:'#ff0000'}}),b=buildSpriteAtlas({kind:'personagens',id:l.body,look:{...l,armadura:'#0000ff'}});
+  expect(a.raster.data).not.toEqual(b.raster.data);expect(atlasMetadata(a)).not.toHaveProperty('raster');
+ });
+ it('seleciona por duração, loop e fim não repetido',()=>{
+  const c=resolveClip(legacyDefinition(24,32),'down','walk')!;
+  expect(frameAt(c,0).frame).toBe('down_1');expect(frameAt(c,125).frame).toBe('down_2');expect(frameAt(c,250).frame).toBe('down_1');
+  expect(frameAt({...c,loop:false},500).frame).toBe('down_2');expect(frameAtProgress(c,1).frame).toBe('down_2');
+ });
+ it('clip específico sobrepõe fallback sem apagar os demais',()=>{
+  const base=legacyDefinition(24,32),extra:AtlasDefinition={version:1,frames:[],clips:[{id:'sword',direction:'down',phase:'attack',family:'sword',loop:false,frames:[{frame:'down_1',ms:20,event:'release'},{frame:'down_2',ms:80}]}]};
+  const a=mergeDefinition(base,extra);
+  expect(resolveClip(a,'down','attack','sword')?.id).toBe('sword');expect(resolveClip(a,'down','attack','bow')?.id).toBe('down:attack:*');expect(resolveClip(a,'left','walk')).toBeDefined();
+ });
+ it('recusa âncora, duração, direção e raster incompatíveis',()=>{
+  const d=legacyDefinition(24,32);d.frames[0].anchor.y=33;expect(()=>validateDefinition(d,24,32)).toThrow();
+  d.frames[0].anchor.y=32;d.clips[0].frames[0].ms=0;expect(()=>validateDefinition(d,24,32)).toThrow();
+  d.clips[0].frames[0].ms=100;d.clips[0].frames[0].frame='up_1';expect(()=>validateDefinition(d,24,32)).toThrow();
+  expect(()=>packAtlas(legacyDefinition(24,32),24,32,()=>({width:1,height:1,data:new Uint8ClampedArray(4)}))).toThrow();
+ });
+ it('quadros autorais aceitam sockets e grades e rejeitam chaves inválidas',()=>{
+  const d=legacyDefinition(24,32);d.frames[0].source={grid:Array.from({length:32},()=>'.'.repeat(24))};d.frames[0].sockets={weapon:{x:12,y:18}};
+  expect(()=>validateDefinition(d,24,32)).not.toThrow();d.frames[0].source={grid:Array.from({length:32},()=>'?'.repeat(24))};expect(()=>validateDefinition(d,24,32)).toThrow();
+ });
+});

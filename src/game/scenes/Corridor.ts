@@ -13,6 +13,7 @@ import { HUNT_BY_ID } from '../data/hunts';
 import { ART } from '../art/data';
 import { ART_SCALE, CELL_PX } from '../art/geometry';
 import { obstacleArt } from '../data/obstacles';
+import { atlasFrame } from '../art/atlasTextures';
 import { lookKey, type Look } from '../art/look';
 import { TOMBSTONE_TEXTURE, TRAP_TEXTURE, cellTexture, characterTexture, ensureLookTextures, monsterTexture, obstacleTexture, type CellKind } from '../art/textures';
 import type { FxKind } from '../systems/spellFx';
@@ -220,8 +221,8 @@ export class Game extends Scene {
 
   private actorBounds(v:HeroView|MonsterView):Rect {
     const x=v.container.x+v.body.x,y=v.container.y+v.body.y,w=v.body.displayWidth,h=v.body.displayHeight;
-    const top=v.body instanceof GameObjects.Sprite?y-h:y-h/2;
-    return {left:x-w/2,right:x+w/2,top,bottom:top+h};
+    const ox=v.body instanceof GameObjects.Sprite?v.body.originX:.5,oy=v.body instanceof GameObjects.Sprite?v.body.originY:.5;
+    return {left:x-w*ox,right:x+w*(1-ox),top:y-h*oy,bottom:y+h*(1-oy)};
   }
   private framingBounds(v:HeroView|MonsterView):Rect {
     const r=this.actorBounds(v),t=v.feet?.target,dx=t?t.x-v.container.x:0,dy=t?t.y-v.container.y:0;
@@ -332,7 +333,7 @@ export class Game extends Scene {
       let v = this.heroes.get(c.id); if (!v) { v = this.createHero(c); this.heroes.set(c.id, v); }
       if (v.key !== lookKey(c.look)) { v.look = ensureLookTextures(this, c.look, new Set([...this.heroes.values()].map(h => h.key))); v.key = lookKey(v.look); }
       v.name.setText(`${c.name}${c.hp <= 0 ? '  ☠' : ''}`);
-      if (c.hp <= 0 && !v.dead) { v.dead = true; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.body.stop(); v.body.setTexture(TOMBSTONE_TEXTURE).setAlpha(1); }   // lápide no lugar onde caiu
+      if (c.hp <= 0 && !v.dead) { v.dead = true; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.body.stop(); v.body.setTexture(TOMBSTONE_TEXTURE).setOrigin(.5,1).setAlpha(1); }   // lápide no lugar onde caiu
       else if (c.hp > 0 && v.dead) { v.dead = false; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.direction=v.idleFacing='down'; v.last = undefined; }
       const first=!v.feet;
       v.feet=retargetFeet(v.feet,{x:px(pos.x),y:px(pos.y)+CELL_PX*.36},state.status!=='running'||!!v.dead);
@@ -386,8 +387,8 @@ export class Game extends Scene {
   }
   private setHeroPose(view:HeroView,direction:CharacterDirection,pose:1|2) {
     view.direction=direction; view.walking=view.gait.walking;
-    const texture=characterTexture(view.look,direction,pose);
-    if(view.body.texture.key!==texture) view.body.setTexture(texture);
+    // A pose final é escolhida uma vez por frame no AnimationController.
+    if(!view.visualPose){const texture=characterTexture(view.look,direction,pose);view.body.setTexture(texture).setOrigin(.5,1);}
   }
   private setHeroPos(v:HeroView,x:number,y:number) {
     v.container.setPosition(x,y).setDepth(feetDepth(y)); v.name.setPosition(x,y+13);
@@ -402,7 +403,7 @@ export class Game extends Scene {
       v.gait=stepGait(v.gait,travel,simMs,dead||this.engine.getSnapshot().status!=='running'||!!this.lab?.paused?.()||travel<.001);
       const direction=v.gait.walking&&travel>1e-6?stableDirection({x:0,y:0},{x:dx/travel*10,y:dy/travel*10},'direction' in v?v.direction:v.facing):v.idleFacing;
       if('direction' in v){this.setHeroPos(v,next.position.x,next.position.y);if(!dead)this.setHeroPose(v,direction,v.gait.pose);}
-      else {this.setMonsterPos(v,next.position.x,next.position.y);if(!dead&&v.art&&v.body instanceof GameObjects.Sprite){v.facing=direction;const tex=monsterTexture(v.art,direction,v.gait.pose);if(v.body.texture.key!==tex)v.body.setTexture(tex);}}
+      else {this.setMonsterPos(v,next.position.x,next.position.y);if(!dead&&v.art&&v.body instanceof GameObjects.Sprite){v.facing=direction;}}
     };
     for(const v of this.heroes.values())advance(v,!!v.dead);
     for(const v of this.enemies.values())advance(v,!v.container.visible);
@@ -454,8 +455,16 @@ export class Game extends Scene {
       if(v.body instanceof GameObjects.Sprite){
         const facing=a&&a.kind==='release'&&(Math.abs(a.direction.x)+Math.abs(a.direction.y)>.001)?dominantDirection({x:0,y:0},a.direction,'direction'in v?v.direction:v.facing):windup?dominantDirection({x:0,y:0},windup.direction,'direction'in v?v.direction:v.facing):'direction'in v?v.direction:v.facing;
         if(!dead){
-          const tex='direction'in v?characterTexture(v.look,facing,pose.pose):v.art?monsterTexture(v.art,facing,pose.pose):undefined;
-          if(tex&&v.body.texture.key!==tex)v.body.setTexture(tex);
+          const spec='direction'in v?{kind:'personagens' as const,id:v.look.body,look:v.look}:v.art?{kind:'monstros' as const,id:v.art}:undefined;
+          const frame=spec?atlasFrame(this,spec,facing,pose):undefined;
+          if(frame){
+            if(v.body.texture.key!==frame.key||v.body.frame.name!==frame.frame.id)v.body.setTexture(frame.key,frame.frame.id);
+            v.body.setOrigin(frame.frame.anchor.x/frame.frame.w,frame.frame.anchor.y/frame.frame.h);
+          }else{
+            const tex='direction'in v?characterTexture(v.look,facing,pose.pose):v.art?monsterTexture(v.art,facing,pose.pose):undefined;
+            if(tex&&v.body.texture.key!==tex)v.body.setTexture(tex);
+            v.body.setOrigin(.5,1);
+          }
         }
         v.body.setScale(ART_SCALE*pose.scaleX,ART_SCALE*pose.scaleY).setTint(pose.flash?0xffc4ad:v.baseTint??0xffffff);
       }
@@ -464,7 +473,7 @@ export class Game extends Scene {
     for(const [id,v] of this.heroes)apply(id,v,!!v.dead);
     for(const [id,v] of this.enemies)apply(id,v,!v.container.visible);
   }
-  animationState(id:string){return this.actor(id)?.visualPose?.phase??'idle';}
+  animationState(id:string){const v=this.actor(id);return (v?.visualPose?.phase??'idle')+(v?.body instanceof GameObjects.Sprite?' / '+v.body.frame.name:'');}
   animationCounts(){return {...this.phaseCounts};}
   private react(id:string|undefined,kind:Action['kind'],family:Family,source:ArenaPoint,target?:ArenaPoint){
     const v=this.actor(id);

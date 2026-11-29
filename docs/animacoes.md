@@ -1,0 +1,36 @@
+# Pipeline de animações — Fase 10.2B
+
+O runtime usa atlas gerado em memória a partir da arte CSV existente e dos manifestos opcionais, com filtro nearest. Cada textura tem quadros nomeados, 1 px transparente de separação, pivots e sockets em pixels de arte; o ator mantém sua posição de pés. Os clips são selecionados por direção, estado e família (fallback genérico). Os marcadores release/impact/footstep são somente dados de apresentação: não aplicam dano nem lançam projéteis.
+
+## Estúdio DEV
+Com `npm run dev-nolog`, abra http://localhost:8080/animations.html. Selecione o sprite, direção, estado, família, velocidade, pause/avance por quadros, veja os pivots e exporte PNG + JSON do atlas. A página não carrega GameStore nem salva dados do jogo.
+
+## Como adicionar arte autoral
+Criar `arte/animacoes/personagens/<id>.json` ou `arte/animacoes/monstros/<id>.json`. IDs e dimensões devem coincidir com arte/meta.csv (herói 24×32, monstros/boss conforme meta). Exemplo mínimo de substituição de clip, reutilizando as poses antigas:
+
+```json
+{
+  "version": 1,
+  "frames": [],
+  "clips": [
+    {
+      "id": "right:sword:attack",
+      "direction": "right",
+      "phase": "attack",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {"frame": "right_1", "ms": 40},
+        {"frame": "right_2", "ms": 60, "event": "release"}
+      ]
+    }
+  ]
+}
+```
+
+Para quadro novo, adicionar em frames um objeto com id exclusivo, direction, anchor (x,y), sockets opcionais weapon/shield/cast (x,y), source: {grid:[...]}. Cada string corresponde a uma linha de caracteres da palette.csv, incluindo ponto transparente. Quantidade de linhas e largura iguais às dimensões da meta. Para reutilizar CSV, source:{legacy:1} ou 2. Direção left autoral deve vir desenhada com estilo coerente; demais direções de herói usam composição de estilos existente. Cores personalizadas continuam aplicadas. Os quadros não são automaticamente arte nova: desenhar as grades/poses e validar o resultado na prévia.
+
+Os metadados exportados descrevem o atlas empacotado, não são um manifesto importável sem a fonte das grades. O importador é de manifestos fonte JSON no repositório, não upload arbitrário de PNG. Sockets ficam ausentes quando não definidos; equipamento separado e clips autorais definitivos são tarefas posteriores. A fase de execução usa progresso normalizado do controlador; duração relativa dos quadros é respeitada, duração total lógica não muda. O estado death permanece lápide atual e monstros ocultos nesta etapa.
+
+## Validação
+npm test; npm run typecheck; npm run build-nolog. Testar atlas/CSV, personalização, quatro direções, pausa, velocidades, troca de mapa e morte/revive. Caso manifesto inválido, runtime registra aviso e usa texturas CSV legadas. Não alterar hitbox ou escala base para acomodar animação.

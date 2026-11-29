@@ -58,3 +58,6 @@ Trabalhar em branches por etapa, validar testes/typecheck/build e registrar resu
 ## Créditos e licença
 
 Projeto baseado no [Phaser React TypeScript Template](https://github.com/phaserjs/template-react-ts) de Phaser Studio. Phaser 4, React 19, TypeScript, Vite, Dexie e Vitest. A licença MIT original permanece em [LICENSE](LICENSE); manter créditos e verificar licenças de novos assets.
+
+## Estúdio de animação (DEV)
+Abra http://localhost:8080/animations.html com o Vite em execução. Inspecione os atlas e clips existentes, exporte PNG/JSON e consulte [pipeline de animações](docs/animacoes.md) para autoria de novos quadros. A interface é de desenvolvimento; a arte definitiva ainda está pendente.

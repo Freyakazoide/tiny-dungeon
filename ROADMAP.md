@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.2A — primeira estrutura de animações; validação da 10.1F e CI global ainda pendentes.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.2B — pipeline de atlas e quadros; CI global e regressões de IA ainda pendentes.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -85,7 +85,7 @@ As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar
 - [ ] AnimationRegistry/AnimationController implementados como primeira base; concluir AttackTimeline e clips reais; eventos com identificador/tempo de simulação, fonte/alvo, família e impacto; deduplicar, cancelar em reset e respeitar pausa/velocidade.
 - [ ] Separar preparação, execução, impacto e recuperação. Sincronizar números/FX ao evento real de dano; projéteis reais usam run.shots; não duplicar projéteis nem calcular dano no render.
 - [ ] Ataques por família: espada, arma pesada, arco, cajado/magia, adaga, escudo, desarmado e criaturas; compartilhar clips por corpo/arma em vez de 90 especializações.
-- [ ] Criar metadados de atlas/spritesheets (direção, frame, duração, pivot/foot anchor, eventos, sockets para arma/escudo); coexistir com CSV e preservar personalização de cor, cabelo e equipamento.
+- [ ] Validar pipeline implementado de atlas/spritesheets (quadros nomeados, duração, pivot, eventos, sockets opcionais, família/direção, fallback CSV e personalização). Estúdio DEV /animations.html, export PNG/JSON e manifestos fonte em arte/animacoes; seis testes novos, CI/visual pendentes. Clips autorais, encaixe de equipamento e importação de atlas externo continuam pendentes.
 - [ ] Alvos iniciais de frames: idle 4, walk/run 6–8, espada 6–8, pesado 8–10, arco 6–8, conjuração 6–10, defesa/hit 3–4, esquiva 5–6, morte 6–8; ajustar pelo ritmo e orçamento artístico.
 - [ ] Efeitos contidos de corte, projétil, conjuração, impacto, hit flash, partículas, morte/revive; reduzir movimento e intensidade visual; sem tremor permanente ou deslocamento acumulado.
 - [ ] Testar ataque em quatro direções, golpes simultâneos, multialvo, DOT, crítico, escudo, cura, morte, ×3, pausa e reset.
