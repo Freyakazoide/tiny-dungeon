@@ -1,5 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import { feetDepth, impulse, requestMotion, sampleMotion, intersects, outside, type Motion, type Rect, type VisualSample } from '../presentation/actors/visualMotion';
+import { retargetFeet, followFeet, footLag, stillGait, stepGait, type FootTrack, type Gait } from '../presentation/actors/locomotion';
 import { EventBus } from '../EventBus';
 import type { CharacterDirection } from '../assets';
 import { runtime } from '../rpg/runtime';
@@ -11,7 +12,7 @@ import { ART } from '../art/data';
 import { ART_SCALE, CELL_PX } from '../art/geometry';
 import { obstacleArt } from '../data/obstacles';
 import { lookKey, type Look } from '../art/look';
-import { TOMBSTONE_TEXTURE, TRAP_TEXTURE, cellTexture, characterTexture, characterWalkAnim, ensureLookTextures, monsterTexture, obstacleTexture, type CellKind } from '../art/textures';
+import { TOMBSTONE_TEXTURE, TRAP_TEXTURE, cellTexture, characterTexture, ensureLookTextures, monsterTexture, obstacleTexture, type CellKind } from '../art/textures';
 import type { FxKind } from '../systems/spellFx';
 import { CHUNK_LEN, FLOOR_CHUNKS, RunPlan } from '../run/plan';
 import { newCamera, stepCamera, relevantFoes, safeArea } from '../run/camera';
@@ -26,7 +27,7 @@ import { dominantDirection, stableDirection, type ArenaPoint } from './movement'
  * só o que a câmera enxerga existe como objeto (reaproveitado ao andar). O tamanho do jogo acompanha a janela (modo RESIZE).
  */
 const SPRITE_PX = 32 * ART_SCALE, BAR_W = 56;
-type ActorMotion = { motion?: Motion; baseY: number };
+type ActorMotion = { motion?: Motion; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
 type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; last?: { x: number; y: number } };
 type MonsterView = ActorMotion & { container: Phaser.GameObjects.Container; body: Phaser.GameObjects.Arc | Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; hpBg: Phaser.GameObjects.Rectangle; hp: Phaser.GameObjects.Rectangle; art?: string; height: number; facing: CharacterDirection; barW: number; barDy: number; nameDy: number; big: boolean; last?: { x: number; y: number } };
 const px = (v: number) => v * CELL_PX;
@@ -59,7 +60,7 @@ export class Game extends Scene {
   private dead = false;
 
   private pendingFx: GameFx[] = [];
-  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
+  constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; smooth?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
 
   /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
   setDebug(enabled: boolean) {
@@ -79,8 +80,9 @@ export class Game extends Scene {
     const heroBounds = heroes.map(bounds), all = [...heroBounds, ...monsters.map(bounds)];
     let spritePairs = 0; all.forEach((a, i) => all.slice(i+1).forEach(b => { if (intersects(a,b)) spritePairs++; }));
     const maxOffset = Math.max(0, ...[...heroes,...monsters].map(v => Math.hypot(v.body.x, v.body.y - v.baseY)));
+    const maxFootLag=Math.max(0,...[...heroes,...monsters].map(v=>v.feet?footLag(v.feet):0));
     const outsideSafe = this.livingHeroPoints(state).filter(p => p.x < area.x0 || p.x > area.x1 || p.y < area.y0 || p.y > area.y1).length;
-    return { outsideSafe, outsideViewport: heroBounds.filter(b => outside(b,viewport)).length, spritePairs, maxOffset, safeSpriteCount: heroBounds.filter(b => outside(b,safe)).length, viewport: { ...this.camView } };
+    return { outsideSafe, outsideViewport: heroBounds.filter(b => outside(b,viewport)).length, spritePairs, maxOffset, maxFootLag, safeSpriteCount: heroBounds.filter(b => outside(b,safe)).length, viewport: { ...this.camView } };
   }
 
   create() {
@@ -120,8 +122,11 @@ export class Game extends Scene {
       this.lab.advance(delta);
       for (const fx of this.pendingFx.splice(0)) this.animateFx(fx);
     } else this.engine.advance(delta, runtime.huntSpeed);
-    const playing = this.engine.getSnapshot().status !== 'paused' && !this.lab?.paused?.();
-    if (playing) this.advanceActorMotion(delta * (this.lab?.speed() ?? runtime.huntSpeed));
+    const playing = this.engine.getSnapshot().status === 'running' && !this.lab?.paused?.();
+    const simMs=Math.min(100,Math.max(0,delta))*(this.lab?.speed() ?? runtime.huntSpeed);
+    this.advanceFeet(simMs,!playing||this.lab?.smooth?.()===false);
+    if (playing) this.advanceActorMotion(simMs);
+    else if (this.lab?.paused?.()) for (const v of [...this.heroes.values(),...this.enemies.values()]) this.resetMotion(v);
     this.drawWorld(this.engine.getSnapshot(), delta);
     if (this.lab?.sample) this.lab.sample(this.labView(), playing ? delta : 0);
     this.drawTelegraphs(this.engine.getSnapshot());
@@ -137,7 +142,7 @@ export class Game extends Scene {
     if (key !== this.planKey || !this.plan) { const first = !!this.plan; this.plan = new RunPlan({ seed, huntId: state.huntId, capped: true, floor }); this.planKey = key; this.clearWorld(); if (first && state.run) this.cameras.main.fadeIn(900, 0, 0, 0); }
     return this.plan;
   }
-  private clearWorld() { for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam.init = false; for (const v of [...this.heroes.values(), ...this.enemies.values()]) this.resetMotion(v); }
+  private clearWorld() { for (const t of this.tiles.values()) t.destroy(); for (const p of this.props.values()) p.destroy(); this.tiles.clear(); this.props.clear(); this.cam.init = false; for (const v of [...this.heroes.values(), ...this.enemies.values()]) { this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.last=undefined; } }
   /** Posição (x, y) de um herói: da run, ou a formação de parada na entrada. */
   private heroPos(state: GameState, c: Character, index: number) {
     const p = state.run?.pos[c.id]; if (p) return p;
@@ -212,7 +217,7 @@ export class Game extends Scene {
     const pulse = .55 + .25 * Math.sin(this.time.now / 260);
     const ring = (uid: string | undefined, color: number, rings: number) => {
       const m = uid ? state.monsters.find(x => x.alive && x.uid === uid && x.x !== undefined) : undefined; if (!m) return;
-      const r = px(radiusOf(m)) + 3, cx = px(m.x!), cy = px(m.y!) + CELL_PX * .3;
+      const v=this.enemies.get(m.uid), r = px(radiusOf(m)) + 3, cx = v?.container.x??px(m.x!), cy = (v?.container.y??(px(m.y!)+CELL_PX*.36))-CELL_PX*.06;
       for (let i = 0; i < rings; i++) g.lineStyle(i ? 1.5 : 2.5, color, pulse * (i ? .7 : 1)).strokeEllipse(cx, cy, (r + i * 5) * 2, (r + i * 5) * 1.1);
     };
     if (f.primaryId !== f.peelId) ring(f.primaryId, 0xff6a4a, 1);
@@ -277,17 +282,17 @@ export class Game extends Scene {
       let v = this.heroes.get(c.id); if (!v) { v = this.createHero(c); this.heroes.set(c.id, v); }
       if (v.key !== lookKey(c.look)) { v.look = ensureLookTextures(this, c.look, new Set([...this.heroes.values()].map(h => h.key))); v.key = lookKey(v.look); }
       v.name.setText(`${c.name}${c.hp <= 0 ? '  ☠' : ''}`);
-      if (c.hp <= 0 && !v.dead) { v.dead = true; this.resetMotion(v); v.body.stop(); v.body.setTexture(TOMBSTONE_TEXTURE).setAlpha(1); }   // lápide no lugar onde caiu
-      else if (c.hp > 0 && v.dead) { v.dead = false; this.resetMotion(v); v.walking = true; this.setDirection(v, 'down', false); v.last = undefined; }
-      const moved = v.last ? Math.hypot(pos.x - v.last.x, pos.y - v.last.y) > .004 : false;
-      v.container.setPosition(px(pos.x), px(pos.y) + CELL_PX * .36).setDepth(feetDepth(px(pos.y) + CELL_PX * .36));
-      v.name.setPosition(v.container.x, v.container.y + 13);
+      if (c.hp <= 0 && !v.dead) { v.dead = true; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.body.stop(); v.body.setTexture(TOMBSTONE_TEXTURE).setAlpha(1); }   // lápide no lugar onde caiu
+      else if (c.hp > 0 && v.dead) { v.dead = false; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.direction=v.idleFacing='down'; v.last = undefined; }
+      const first=!v.feet;
+      v.feet=retargetFeet(v.feet,{x:px(pos.x),y:px(pos.y)+CELL_PX*.36},state.status!=='running'||!!v.dead);
+      if(first||v.dead||state.status!=='running') this.setHeroPos(v,v.feet.position.x,v.feet.position.y);
       // parado, olha para o alvo da IA (travado por ~1 s) e só vira de lado depois de 0,6 s olhando para o outro lado (nada de virar esquerda/direita toda hora)
       const aiTarget = state.run?.ai?.[c.id]?.targetId, locked = aiTarget ? state.monsters.find(m => m.alive && m.uid === aiTarget && m.x !== undefined) : undefined;
       const foe = locked ?? state.monsters.filter(m => m.alive && m.x !== undefined).sort((a, b) => Math.hypot(a.x! - pos.x, a.y! - pos.y) - Math.hypot(b.x! - pos.x, b.y! - pos.y))[0];
       const fwd = this.plan?.forwardAt(state.run?.anchor ?? 4) ?? { x: -1, y: 0 };
-      const dir: CharacterDirection = moved && v.last ? dominantDirection({ x: px(v.last.x), y: px(v.last.y) }, { x: px(pos.x), y: px(pos.y) }, v.direction) : foe ? this.holdFacing(v, stableDirection({ x: px(pos.x), y: px(pos.y) }, { x: px(foe.x!), y: px(foe.y!) }, v.direction)) : dominantDirection({ x: 0, y: 0 }, fwd, 'left');
-      if (!v.dead) this.setDirection(v, dir, moved && c.hp > 0);
+      v.idleFacing=foe ? this.holdFacing(v, stableDirection({ x: px(pos.x), y: px(pos.y) }, { x: px(foe.x!), y: px(foe.y!) }, v.direction)) : dominantDirection({ x: 0, y: 0 }, fwd, 'left');
+      if(first&&!v.dead) this.setHeroPose(v,v.idleFacing,1);
       v.last = { x: pos.x, y: pos.y };
     });
 
@@ -296,8 +301,9 @@ export class Game extends Scene {
     for (const m of state.monsters) {
       if (m.x === undefined || m.y === undefined) continue;
       let v = this.enemies.get(m.uid); if (!v) { v = this.createMonster(m.defId); this.enemies.set(m.uid, v); }
-      const def = MONSTERS[m.defId], x = px(m.x), y = px(m.y) + CELL_PX * .36, moved = v.last ? Math.hypot(m.x - v.last.x, m.y - v.last.y) > .004 : false;
-      this.setMonsterPos(v, x, y);
+      const def = MONSTERS[m.defId], x = px(m.x), y = px(m.y) + CELL_PX * .36, first=!v.feet;
+      v.feet=retargetFeet(v.feet,{x,y},!m.alive||state.status!=='running');
+      if(first||!m.alive||state.status!=='running') this.setMonsterPos(v,v.feet.position.x,v.feet.position.y);
       v.hp.displayWidth = v.barW * Math.max(0, m.hp / m.maxHp);
       for (const o of [v.container, v.name, v.hpBg, v.hp]) o.setVisible(m.alive);
       if (!m.alive) this.resetMotion(v);
@@ -306,8 +312,8 @@ export class Game extends Scene {
       else if (v.art) {
         v.body.setTint(m.statuses?.frozen ? 0x9fdcff : m.statuses?.burn ? 0xffb070 : 0xffffff);
         const hero = state.team.map(id => state.run?.pos[id]).filter((p): p is { x: number; y: number } => !!p).sort((a, b) => Math.hypot(a.x - m.x!, a.y - m.y!) - Math.hypot(b.x - m.x!, b.y - m.y!))[0];
-        const dir: CharacterDirection = hero ? dominantDirection({ x: px(m.x), y: px(m.y) }, { x: px(hero.x), y: px(hero.y) }, v.facing) : v.facing;
-        v.facing = dir; v.body.setTexture(monsterTexture(v.art, dir, moved && Math.floor(this.time.now / 170) % 2 === 0 ? 2 : 1));
+        v.idleFacing=hero ? stableDirection({ x: px(m.x), y: px(m.y) }, { x: px(hero.x), y: px(hero.y) }, v.facing) : v.facing;
+        if(first) {v.facing=v.idleFacing;v.body.setTexture(monsterTexture(v.art,v.facing,1));}
       }
       v.last = { x: m.x, y: m.y };
     }
@@ -320,7 +326,7 @@ export class Game extends Scene {
     const body = this.add.sprite(0, 0, characterTexture(look, 'left', 1)).setOrigin(.5, 1).setScale(ART_SCALE);
     const name = this.add.text(0, 0, '', { fontSize: '11px', color: '#fff', stroke: '#090b0e', strokeThickness: 4, align: 'center' }).setOrigin(.5);
     name.setDepth(21);
-    return { container: this.add.container(0, 0, [body]), baseY: 0, look, key: lookKey(look), body, name, direction: 'left', walking: false };
+    return { container: this.add.container(0, 0, [body]), baseY: 0, gait:stillGait(), idleFacing:'left', look, key: lookKey(look), body, name, direction: 'left', walking: false };
   }
   /** Quem está parado só troca a direção para onde olha depois de 0,6 s pedindo a mesma troca. */
   private holdFacing(view: HeroView, want: CharacterDirection): CharacterDirection {
@@ -329,10 +335,28 @@ export class Game extends Scene {
     if (v.faceWant !== want) { v.faceWant = want; v.faceSince = now; }
     return now - (v.faceSince ?? now) >= 600 ? want : view.direction;
   }
-  private setDirection(view: HeroView, direction: CharacterDirection, walking: boolean) {
-    if (view.direction === direction && view.walking === walking) return;
-    view.direction = direction; view.walking = walking;
-    if (walking) view.body.play(characterWalkAnim(view.look, direction), true); else { view.body.stop(); view.body.setTexture(characterTexture(view.look, direction, 1)); }
+  private setHeroPose(view:HeroView,direction:CharacterDirection,pose:1|2) {
+    view.direction=direction; view.walking=view.gait.walking;
+    const texture=characterTexture(view.look,direction,pose);
+    if(view.body.texture.key!==texture) view.body.setTexture(texture);
+  }
+  private setHeroPos(v:HeroView,x:number,y:number) {
+    v.container.setPosition(x,y).setDepth(feetDepth(y)); v.name.setPosition(x,y+13);
+  }
+  private advanceFeet(simMs:number,snap:boolean) {
+    const advance=(v:HeroView|MonsterView,dead:boolean) => {
+      if(!v.feet)return;
+      const old=v.feet.position, next=followFeet(v.feet,simMs,snap||dead);
+      v.feet=next;
+      const dx=next.position.x-old.x,dy=next.position.y-old.y,travel=Math.hypot(dx,dy);
+      // No modo sem suavização, a marcha usa o deslocamento lógico do quadro; pausa não anima.
+      v.gait=stepGait(v.gait,travel,simMs,dead||this.engine.getSnapshot().status!=='running'||!!this.lab?.paused?.()||travel<.001);
+      const direction=v.gait.walking&&travel>1e-6?stableDirection({x:0,y:0},{x:dx/travel*10,y:dy/travel*10},'direction' in v?v.direction:v.facing):v.idleFacing;
+      if('direction' in v){this.setHeroPos(v,next.position.x,next.position.y);if(!dead)this.setHeroPose(v,direction,v.gait.pose);}
+      else {this.setMonsterPos(v,next.position.x,next.position.y);if(!dead&&v.art&&v.body instanceof GameObjects.Sprite){v.facing=direction;const tex=monsterTexture(v.art,direction,v.gait.pose);if(v.body.texture.key!==tex)v.body.setTexture(tex);}}
+    };
+    for(const v of this.heroes.values())advance(v,!!v.dead);
+    for(const v of this.enemies.values())advance(v,!v.container.visible);
   }
   private artTop(id: string) { const g = ART.sprites.monstros[id]?.down_1; if (!g) return 0; const row = g.findIndex(r => r.some(k => k !== '.')); return Math.max(0, row) * ART_SCALE; }
   private createMonster(defId: string): MonsterView {
@@ -342,13 +366,13 @@ export class Game extends Scene {
       const body = this.add.sprite(0, 0, monsterTexture(art.id, 'right', 1)).setOrigin(.5, 1).setScale(ART_SCALE);
       const hpBg = this.add.rectangle(0, 0, barW, 9, 0x35171b, .95).setOrigin(0, .5).setDepth(5), hp = this.add.rectangle(0, 0, barW, 7, 0xd45a5f).setOrigin(0, .5).setDepth(6);
       const name = this.add.text(0, 0, def.name, { fontSize: '11px', color: '#fff', stroke: '#090b0e', strokeThickness: 4 }).setOrigin(.5).setDepth(6);
-      return { container: this.add.container(0, 0, [body]), baseY: 0, body, name, hpBg, hp, art: art.id, height: h, facing: 'right', barW, barDy: -h - 8, nameDy: -h - 22, big };
+      return { container: this.add.container(0, 0, [body]), baseY: 0, gait:stillGait(), idleFacing:'right', body, name, hpBg, hp, art: art.id, height: h, facing: 'right', barW, barDy: -h - 8, nameDy: -h - 22, big };
     }
     const radius = big ? 38 : 24, barW = big ? 100 : BAR_W;
     const hpBg = this.add.rectangle(0, 0, barW, 9, 0x35171b, .95).setOrigin(0, .5).setDepth(5), body = this.add.circle(0, 0, radius, def.color).setStrokeStyle(2, 0xf0e3cd).setDepth(5);
     const name = this.add.text(0, 0, def.name, { fontSize: '11px', color: '#fff', stroke: '#090b0e', strokeThickness: 4 }).setOrigin(.5).setDepth(6), hp = this.add.rectangle(0, 0, barW, 7, 0xd45a5f).setOrigin(0, .5).setDepth(6);
     body.setPosition(0, -radius);
-    return { container: this.add.container(0, 0, [body]), baseY: -radius, body, name, hpBg, hp, height: radius * 2, facing: 'right', barW, barDy: -radius - 14, nameDy: radius + 10, big };
+    return { container: this.add.container(0, 0, [body]), baseY: -radius, gait:stillGait(), idleFacing:'right', body, name, hpBg, hp, height: radius * 2, facing: 'right', barW, barDy: -radius - 14, nameDy: radius + 10, big };
   }
   private setMonsterPos(v: MonsterView, x: number, y: number) {
     v.container.setPosition(x, y).setDepth(feetDepth(y));

@@ -35,6 +35,12 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - Arqueiro ameaçado com protetores saudáveis prefere recuos seguros perto deles e mantém destino anterior enquanto válido; sem alterações no solo, hitbox, aggro ou alcance. Testar visualmente.
 - CI anterior: todos os 679 testes passaram, typecheck/build verdes; timeout RPC permanece. Feedback: 1×1 e solo ranged aprovados, grupo melhor mas Kael ainda alterna recuos.
 
+### Fase 10.1D — fluidez da apresentação
+- Filtro visual de pés entre snapshots: convergência exponencial, limite de atraso de 18px, snap para saltos/reset/morte/revive/pausa. Nomes, barras, anéis de foco e Y-sort acompanham os pés renderizados; hitboxes continuam no estado lógico.
+- Duas poses existentes passam a seguir deslocamento renderizado e cadência limitada (4–10 trocas/s simulados); sem caminhada quando parado. Não são novos sprites/ataques.
+- Laboratório: comparação suavização on/off e métrica de atraso dos pés. Sete testes puros adicionados. Nenhum ajuste de GameEngine, world, dano, velocidade, saves ou IA nesta etapa.
+- CI anterior (6ca217b): 682/683, quatro testes de cobertura aprovados, typecheck/build verdes; Floresta Sombria XP/h 0.2833 da referência contra mínimo .4 e timeout RPC. Investigar variabilidade antes de merge; sem retocar limites. Feedback do proprietário positivo; não foram fornecidas métricas dos dois presets.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.

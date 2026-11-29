@@ -75,3 +75,6 @@ CI [46264971547](https://github.com/Freyakazoide/tiny-dungeon/actions/runs/46264
 
 ## Reteste 10.1C
 CI [46268709792](https://github.com/Freyakazoide/tiny-dungeon/actions/runs/46268709792): 679/679 testes (66 arquivos), typecheck/build passaram; erro RPC onTaskUpdate permanece, CI não verde. Proprietário aprovou 1×1 e arqueiro solo; grupo melhor, mas Kael recua em zigue-zague. A fixture padrão possui apenas uma frente cadastrada; novo preset dupla frente e seleção de recuo protegido aguardam validação. Não inferir colisão física dos prints. Comparar standard e double com seed 42 e 10 esqueletos, ambos stopAfter, medir vagas, sobreposições e tempo de luta.
+
+## Fase 10.1D
+CI [46269180675](https://github.com/Freyakazoide/tiny-dungeon/actions/runs/46269180675): 682/683, testes de recuo e preset passaram, typecheck/build passaram. Falha Floresta Sombria XP/h .2832857 < .4, timeout RPC. O resultado anterior 679/679 não garante estabilidade do balanceamento. Nova etapa apenas de apresentação: filtro limitado a 18px, tempo em ms simulados, sprite/overlay acompanha pés, F3 lógico. Comparar com suavização desligada, 0.5/1/3x, pausa/step, mudança de andar, morte/revive e jogo normal. Não inferir melhora de FPS sem medição. CI/visual novos pendentes.
