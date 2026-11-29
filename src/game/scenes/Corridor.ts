@@ -12,6 +12,7 @@ import { MONSTERS } from '../data/monsters';
 import { HUNT_BY_ID } from '../data/hunts';
 import { ART } from '../art/data';
 import { ART_SCALE, CELL_PX } from '../art/geometry';
+const BAR_W = 56;
 import { obstacleArt } from '../data/obstacles';
 import { FALL_MS } from '../art/reactionFrames';
 import { atlasFrame, ensureSpriteAtlas, importedAtlasFrame } from '../art/atlasTextures';

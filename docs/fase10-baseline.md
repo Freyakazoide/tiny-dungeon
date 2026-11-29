@@ -102,3 +102,6 @@ Testar espada, arco e magia, 20 monstros, crítico, barreira e morte, pausa e x3
 
 ## 10.3A.1b
 CI anterior [46300010276](https://github.com/Freyakazoide/tiny-dungeon/actions/runs/46300010276): 729/731, três testes de protótipo aprovados; TypeScript/build verdes. Falhas: viradas Floresta Sombria 16 vs 8, XP/h Vulcão .157 vs .4, timeout RPC. Feedback artístico negativo, protótipo congelado. Verificar importação inválida/valida, quatro direções, cast e hit sem troca de resolução, 1× com zoom fixo para isolar escala, pausa e morte. Importação nova ainda sem CI ou visual verificados.
+
+## 10.3A.2 — personalização de PNG
+Validação anterior 46300876233: 734/737 testes, seis de importação passaram, build passou; TypeScript falhou por BAR_W ausente em Corridor.ts, restaurado nesta etapa. Texturas, movimentação e XP/h ainda pendentes, assim como timeout RPC. Quatro testes novos de máscaras e rampas; CI e prévia no navegador pendentes. Sem atlas artístico final ou máscara correspondente, sem mudança em saves. O conceito visual foi aprovado; não confundir a prancha conceitual com arquivo de jogo.
