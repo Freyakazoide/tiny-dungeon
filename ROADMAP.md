@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.1F em validação; 10.1E aprovada visualmente pelo proprietário, CI global ainda pendente.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.2A — primeira estrutura de animações; validação da 10.1F e CI global ainda pendentes.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -81,8 +81,8 @@ As hipóteses de runtime devem ser reproduzidas no laboratório antes de alterar
 
 ## 10.2 — Animações e peso do combate (P0/P1)
 
-- [ ] Definir máquina de estados visual: idle, walk/run, engage, windup, attack, recovery, cast, block, hit, evade, death/revive; prioridade e interrupções (morte > demais), transições e fallback.
-- [ ] Criar AnimationRegistry/AnimationController e AttackTimeline; eventos com identificador/tempo de simulação, fonte/alvo, família e impacto; deduplicar, cancelar em reset e respeitar pausa/velocidade.
+- [ ] Validar primeira máquina de estados visual (AnimationController/Registry, poses provisórias, windup real, execução, recuperação, hit, revive e death como estado; sem clips novos): idle, walk/run, engage, windup, attack, recovery, cast, block, hit, evade, death/revive; prioridade e interrupções (morte > demais), transições e fallback.
+- [ ] AnimationRegistry/AnimationController implementados como primeira base; concluir AttackTimeline e clips reais; eventos com identificador/tempo de simulação, fonte/alvo, família e impacto; deduplicar, cancelar em reset e respeitar pausa/velocidade.
 - [ ] Separar preparação, execução, impacto e recuperação. Sincronizar números/FX ao evento real de dano; projéteis reais usam run.shots; não duplicar projéteis nem calcular dano no render.
 - [ ] Ataques por família: espada, arma pesada, arco, cajado/magia, adaga, escudo, desarmado e criaturas; compartilhar clips por corpo/arma em vez de 90 especializações.
 - [ ] Criar metadados de atlas/spritesheets (direção, frame, duração, pivot/foot anchor, eventos, sockets para arma/escudo); coexistir com CSV e preservar personalização de cor, cabelo e equipamento.
@@ -177,3 +177,6 @@ Concluir 10.0: baseline executável, CI e laboratório. A primeira mudança visu
 
 ### Registro 10.1F — recuperação de bloqueios
 Após .7s de bloqueio, herói em grupo durante travel/engage/peel/recoverPosition tenta desvio curto por ângulos determinísticos. Segmento validado pela colisão, respeita zona de roam/leash/âncora, armadilhas e ameaça avisada. Desvio temporário com duração .9s, cooldown 1.2s, cancelamento quando objetivo muda ou perigo aparece. Não altera arqueiro solo, recuo, esquiva, aggro, alcance ou velocidade. F3 mostra desvio verde; laboratório conta desvios escolhidos e bloqueios abandonados. Cinco testes puros novos; validação visual e CI pendentes. O refinamento amplo de classes/papéis continua sujeito a playtest e balanceamento, não declarado concluído por esta entrega.
+
+### Registro 10.2A
+Perfis espada, pesado, arco, cajado, adaga, punho, magia e criatura; execução imediata no evento, preparação somente quando windup real existe, recuperação e reação a dano. Eventos carimbados com ID, relógio do analisador, mapa e posições; aceleração entrega até 128 FX por quadro, catchUp continua silencioso. Sprite filho recebe offset/rotação/escala temporários; posição lógica não muda. Projéteis reais continuam em run.shots; magia instantânea recebe efeito sem voo atrasado. Pausa congela poses/tweens, passo lógico atualiza evento sem garantir avanço exato de todos os FX. Morte mantém lápide/partículas existentes; defesa explícita, clips de morte, spritesheets e antecipação real dos heróis ficam pendentes. Seis testes puros novos, CI/visual pendentes.

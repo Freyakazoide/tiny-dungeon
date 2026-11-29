@@ -1,6 +1,8 @@
 import { GameObjects, Scene } from 'phaser';
-import { feetDepth, impulse, requestMotion, sampleMotion, intersects, outside, type Motion, type Rect, type VisualSample } from '../presentation/actors/visualMotion';
+import { feetDepth, intersects, outside, type Rect, type VisualSample } from '../presentation/actors/visualMotion';
 import { retargetFeet, followFeet, footLag, stillGait, stepGait, type FootTrack, type Gait } from '../presentation/actors/locomotion';
+import { familyFor, type Family } from '../presentation/animation/AnimationRegistry';
+import { startAction, advanceAction, samplePose, directionTo, type Action, type Pose } from '../presentation/animation/AnimationController';
 import { EventBus } from '../EventBus';
 import type { CharacterDirection } from '../assets';
 import { runtime } from '../rpg/runtime';
@@ -19,7 +21,7 @@ import { relevantFoes } from '../run/camera';
 import { newAdaptiveCamera, stepAdaptiveCamera, visibleRect, usableRect, normalizeInsets, hudPosition, phaserScroll, type Insets, type FrameRect } from '../run/adaptiveCamera';
 import { aggroGroups, freeNear, homePoint, radiusOf, RADIUS, ringPoint } from '../run/world';
 import { perp } from '../run/geom';
-import { playAttackFx } from './effects';
+import { playAttackFx, playReleaseFx, playImpactFx } from './effects';
 import { dominantDirection, stableDirection, type ArenaPoint } from './movement';
 
 /**
@@ -28,7 +30,7 @@ import { dominantDirection, stableDirection, type ArenaPoint } from './movement'
  * só o que a câmera enxerga existe como objeto (reaproveitado ao andar). O tamanho do jogo acompanha a janela (modo RESIZE).
  */
 const SPRITE_PX = 32 * ART_SCALE, BAR_W = 56;
-type ActorMotion = { motion?: Motion; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
+type ActorMotion = { action?:Action; visualPose?:Pose; baseTint?:number; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
 type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; last?: { x: number; y: number } };
 type MonsterView = ActorMotion & { container: Phaser.GameObjects.Container; body: Phaser.GameObjects.Arc | Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; hpBg: Phaser.GameObjects.Rectangle; hp: Phaser.GameObjects.Rectangle; art?: string; height: number; facing: CharacterDirection; barW: number; barDy: number; nameDy: number; big: boolean; last?: { x: number; y: number } };
 const px = (v: number) => v * CELL_PX;
@@ -67,6 +69,8 @@ export class Game extends Scene {
   private dead = false;
 
   private pendingFx: GameFx[] = [];
+  private lastFxId=0;
+  private phaseCounts:Record<string,number>={};
   constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
 
   /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
@@ -105,7 +109,7 @@ export class Game extends Scene {
     this.scale.on('resize', () => this.layoutHud());
     this.dead = false;
     this.unsubscribe = this.engine.subscribe(() => { if (!this.dead) this.renderState(); });
-    this.unsubscribeFx = this.engine.onFx(fx => { if (!this.dead) { if (this.lab) this.pendingFx.push(fx); else this.animateFx(fx); } });
+    this.unsubscribeFx = this.engine.onFx(fx => { if (!this.dead) this.pendingFx.push(fx) });
     if (import.meta.env.DEV) { (window as unknown as { __scene?: unknown }).__scene = this; (window as unknown as { __fx?: unknown }).__fx = (kind: FxKind, a: ArenaPoint, b: ArenaPoint) => playAttackFx(this, kind, a, b); }
     // Fechar o jogo (ex.: "apagar tudo" volta à criação e desmonta a arena) destrói a cena sem passar por 'shutdown': solta as
     // inscrições nos dois eventos, senão o estado novo mandaria escrever em textos já destruídos.
@@ -126,15 +130,20 @@ export class Game extends Scene {
 
   update(_time: number, delta: number) {
     if (this.dead) return;
-    if (this.lab) {
-      this.lab.advance(delta);
-      for (const fx of this.pendingFx.splice(0)) this.animateFx(fx);
-    } else this.engine.advance(delta, runtime.huntSpeed);
+    if (this.lab) this.lab.advance(delta); else this.engine.advance(delta, runtime.huntSpeed);
+    for(const fx of this.pendingFx.splice(0)) {
+      if(fx.eventId!==undefined&&fx.eventId<=this.lastFxId)continue;
+      if(fx.eventId!==undefined)this.lastFxId=fx.eventId;
+      if(fx.mapKey&&fx.mapKey!==this.planKey)continue;
+      this.animateFx(fx);
+    }
     const playing = this.engine.getSnapshot().status === 'running' && !this.lab?.paused?.();
     const simMs=Math.min(100,Math.max(0,delta))*(this.lab?.speed() ?? runtime.huntSpeed);
     this.advanceFeet(simMs,!playing||this.lab?.smooth?.()===false);
-    if (playing) this.advanceActorMotion(simMs);
-    else if (this.lab?.paused?.()) for (const v of [...this.heroes.values(),...this.enemies.values()]) this.resetMotion(v);
+    this.advanceActorMotion(playing?simMs:0);
+    const paused=this.engine.getSnapshot().status==='paused'||!!this.lab?.paused?.();
+    if(paused&&!this.visualPaused){this.tweens.pauseAll();this.anims.pauseAll();this.visualPaused=true;}
+    else if(!paused&&this.visualPaused){this.tweens.resumeAll();this.anims.resumeAll();this.visualPaused=false;}
     this.drawWorld(this.engine.getSnapshot(), delta);
     if (this.lab?.sample) this.lab.sample(this.labView(), playing ? delta : 0);
     this.drawTelegraphs(this.engine.getSnapshot());
@@ -351,15 +360,14 @@ export class Game extends Scene {
       v.name.setText(`${def.name}${m.statuses?.burn ? ` 🔥×${m.statuses.burn.stacks}` : ''}${m.statuses?.frozen ? ' ❄' : ''}${m.statuses?.stunned ? ' ✦' : ''}`);
       if (v.body instanceof GameObjects.Arc) v.body.setStrokeStyle(2, m.statuses?.frozen ? 0x8fd8ff : m.statuses?.burn ? 0xff8c3a : 0xf0e3cd);
       else if (v.art) {
-        v.body.setTint(m.statuses?.frozen ? 0x9fdcff : m.statuses?.burn ? 0xffb070 : 0xffffff);
+        v.baseTint=m.statuses?.frozen ? 0x9fdcff : m.statuses?.burn ? 0xffb070 : 0xffffff;
         const hero = state.team.map(id => state.run?.pos[id]).filter((p): p is { x: number; y: number } => !!p).sort((a, b) => Math.hypot(a.x - m.x!, a.y - m.y!) - Math.hypot(b.x - m.x!, b.y - m.y!))[0];
         v.idleFacing=hero ? stableDirection({ x: px(m.x), y: px(m.y) }, { x: px(hero.x), y: px(hero.y) }, v.facing) : v.facing;
         if(first) {v.facing=v.idleFacing;v.body.setTexture(monsterTexture(v.art,v.facing,1));}
       }
       v.last = { x: m.x, y: m.y };
     }
-    if (state.status === 'paused' && !this.visualPaused) { this.tweens.pauseAll(); this.anims.pauseAll(); this.visualPaused = true; }
-    else if (state.status !== 'paused' && this.visualPaused) { this.tweens.resumeAll(); this.anims.resumeAll(); this.visualPaused = false; }
+
   }
 
   private createHero(c: Character): HeroView {
@@ -428,18 +436,40 @@ export class Game extends Scene {
     const m = this.enemies.get(id); return m ? { x: m.container.x, y: m.container.y - m.height / 2 } : undefined;
   }
   private actor(id?: string) { return id ? this.heroes.get(id) ?? this.enemies.get(id) : undefined; }
-  private resetMotion(v: HeroView | MonsterView) { v.motion = undefined; v.body.setPosition(0, v.baseY); }
-  private advanceActorMotion(delta: number) {
-    for (const v of [...this.heroes.values(), ...this.enemies.values()]) {
-      if (!v.motion) continue;
-      const next = sampleMotion(v.motion, delta); v.motion = next.motion;
-      v.body.setPosition(next.offset.x, v.baseY + next.offset.y);
-    }
+  private resetMotion(v:HeroView|MonsterView) {
+    v.action=undefined;v.visualPose=undefined;v.body.setPosition(0,v.baseY).setRotation(0);
+    if(v.body instanceof GameObjects.Sprite)v.body.setScale(ART_SCALE).setTint(v.baseTint??0xffffff);
   }
-  private react(id: string | undefined, kind: 'attack' | 'hit', source: ArenaPoint, target?: ArenaPoint) {
-    const v = this.actor(id);
-    if (!v || ('dead' in v && v.dead) || !v.container.visible) return;
-    v.motion = requestMotion(v.motion, impulse(kind, source, target));
+  private advanceActorMotion(delta:number){
+    const state=this.engine.getSnapshot();
+    const apply=(id:string,v:HeroView|MonsterView,dead:boolean)=>{
+      const w=state.run?.windups?.find(w=>w.src===id),a=v.action;
+      const center=this.focus(id)??{x:v.container.x,y:v.container.y};
+      const windup=w?{progress:1-w.t/Math.max(.001,w.total),family:(w.role==='archer'?'bow':w.role==='caster'?'spell':'heavy') as Family,direction:directionTo(center,{x:px(w.x),y:px(w.y)})}:undefined;
+      // Amostra antes de avançar para nunca perder o primeiro quadro do golpe em 3×.
+      const pose=samplePose({action:a,windup,walking:v.gait.walking,walkPose:v.gait.pose,dead});
+      if(v.visualPose?.phase!==pose.phase)this.phaseCounts[pose.phase]=(this.phaseCounts[pose.phase]??0)+1;
+      v.visualPose=pose;
+      v.body.setPosition(pose.offset.x,v.baseY+pose.offset.y).setRotation(pose.rotation);
+      if(v.body instanceof GameObjects.Sprite){
+        const facing=a&&a.kind==='release'&&(Math.abs(a.direction.x)+Math.abs(a.direction.y)>.001)?dominantDirection({x:0,y:0},a.direction,'direction'in v?v.direction:v.facing):windup?dominantDirection({x:0,y:0},windup.direction,'direction'in v?v.direction:v.facing):'direction'in v?v.direction:v.facing;
+        if(!dead){
+          const tex='direction'in v?characterTexture(v.look,facing,pose.pose):v.art?monsterTexture(v.art,facing,pose.pose):undefined;
+          if(tex&&v.body.texture.key!==tex)v.body.setTexture(tex);
+        }
+        v.body.setScale(ART_SCALE*pose.scaleX,ART_SCALE*pose.scaleY).setTint(pose.flash?0xffc4ad:v.baseTint??0xffffff);
+      }
+      v.action=dead?undefined:advanceAction(a,delta);
+    };
+    for(const [id,v] of this.heroes)apply(id,v,!!v.dead);
+    for(const [id,v] of this.enemies)apply(id,v,!v.container.visible);
+  }
+  animationState(id:string){return this.actor(id)?.visualPose?.phase??'idle';}
+  animationCounts(){return {...this.phaseCounts};}
+  private react(id:string|undefined,kind:Action['kind'],family:Family,source:ArenaPoint,target?:ArenaPoint){
+    const v=this.actor(id);
+    if(!v||('dead'in v&&v.dead)||!v.container.visible)return;
+    v.action=startAction(v.action,kind,family,directionTo(source,target));
   }
   private floatText(lane: string, x: number, y: number, text: string, color: string) {
     const offset = (this.floatLanes.get(lane) ?? 0) % 3; this.floatLanes.set(lane, offset + 1);
@@ -447,15 +477,21 @@ export class Game extends Scene {
     this.tweens.add({ targets: label, y: label.y - 38, alpha: 0, duration: 850, ease: 'Cubic.easeOut', onComplete: () => label.destroy() });
   }
   private animateFx(fx: GameFx) {
-    const source = this.focus(fx.source), target = this.focus(fx.target);
-    if (fx.type === 'attack' && source) {
-      if (fx.fx) { const aims = (fx.targets?.length ? fx.targets : fx.target ? [fx.target] : []).map(id => this.focus(id)).filter((p): p is ArenaPoint => !!p); aims.forEach((p, i) => this.time.delayedCall(i * 70, () => playAttackFx(this, fx.fx!, source, p))); }
-      else if (target && !fx.shot) { const projectile = this.add.circle(source.x, source.y, 5, 0xf2ce72).setDepth(10).setStrokeStyle(2, 0xffffff, .8); this.tweens.add({ targets: projectile, x: target.x, y: target.y, duration: 150, ease: 'Quad.easeIn', onComplete: () => projectile.destroy() }); }
-      if (target && !fx.shot && (fx.fx === 'slash' || fx.fx === 'physical' || !fx.fx) && Math.hypot(target.x-source.x,target.y-source.y) < CELL_PX * 2.6) this.react(fx.source, 'attack', source, target);
+    const fromPoint=(p?:ArenaPoint)=>p?{x:px(p.x),y:px(p.y)-10}:undefined;
+    const source=this.focus(fx.source)??fromPoint(fx.sourcePoint),target=this.focus(fx.target)??fromPoint(fx.targetPoint);
+    if((fx.type==='attack'||fx.type==='release')&&source){
+      const family=familyFor({...fx,monster:!!fx.source&&this.enemies.has(fx.source)});
+      this.react(fx.source,'release',family,source,target);
+      // Projétil lógico é desenhado por drawShots. Demais ataques usam efeito de execução sem voo fictício.
+      if(!fx.shot)playReleaseFx(this,fx.fx??'slash',source,target,fx.type==='release');
     }
-    if (fx.type === 'damage' && target) { this.react(fx.target, 'hit', target, source); this.floatText(fx.target ?? '', target.x, target.y - 42, `-${fx.value ?? 0}`, '#ff7d7d'); }
+    if(fx.type==='damage'&&target){
+      const amount=fx.value??0;
+      if(amount>0){this.react(fx.target,'hit','creature',target,source);playImpactFx(this,target);}
+      this.floatText(fx.target??'',target.x,target.y-42,amount>0?`-${amount}`:'0',amount>0?'#ff7d7d':'#a9b9c9');
+    }
     if (fx.type === 'heal' && target) { const pulse = this.add.circle(target.x, target.y, 22, 0x62dd94, .18).setStrokeStyle(3, 0x8ff0b1).setDepth(9); this.tweens.add({ targets: pulse, scale: 1.8, alpha: 0, duration: 520, onComplete: () => pulse.destroy() }); this.floatText(fx.target ?? '', target.x, target.y - 42, `+${fx.value ?? 0}`, '#82f0aa'); }
-    if (fx.type === 'revive' && target) { const v = this.actor(fx.target); if (v) this.resetMotion(v); const glow = this.add.circle(target.x, target.y, 18, 0xf5e6a8, .5).setStrokeStyle(3, 0xfff3c4).setDepth(12); this.tweens.add({ targets: glow, scale: 3, alpha: 0, duration: 800, ease: 'Cubic.easeOut', onComplete: () => glow.destroy() }); this.floatText(fx.target ?? 'revive', target.x, target.y - 30, fx.text ?? 'Revive!', '#ffe9a0'); }
+    if (fx.type === 'revive' && target) { const v = this.actor(fx.target); if (v) { this.resetMotion(v); this.react(fx.target,'revive','spell',target); } const glow = this.add.circle(target.x, target.y, 18, 0xf5e6a8, .5).setStrokeStyle(3, 0xfff3c4).setDepth(12); this.tweens.add({ targets: glow, scale: 3, alpha: 0, duration: 800, ease: 'Cubic.easeOut', onComplete: () => glow.destroy() }); this.floatText(fx.target ?? 'revive', target.x, target.y - 30, fx.text ?? 'Revive!', '#ffe9a0'); }
     if (fx.type === 'death' && target) { const v = this.actor(fx.target); if (v) this.resetMotion(v); for (let i = 0; i < 7; i++) { const shard = this.add.circle(target.x, target.y, 3, 0xdcc89c).setDepth(10), angle = Math.PI * 2 / 7 * i; this.tweens.add({ targets: shard, x: target.x + Math.cos(angle) * 45, y: target.y + Math.sin(angle) * 45, alpha: 0, duration: 480, onComplete: () => shard.destroy() }); } }
     if (fx.type === 'drop' && fx.text) { const l = this.add.text(this.scale.width / 2, this.scale.height - 60, fx.text, { fontFamily: 'Arial Black', fontSize: '15px', color: '#ffd36e', stroke: '#08090b', strokeThickness: 5 }) .setOrigin(.5); this.dropHud.add(l); this.tweens.add({ targets: l, y: l.y - 30, alpha: 0, duration: 1400, onComplete: () => l.destroy() }); }
     if ((fx.type === 'stairs' || fx.type === 'wave') && fx.text) { this.bannerText.setText(fx.text); this.banner.setVisible(true).setAlpha(1); this.bannerUntil = this.time.now + (fx.type === 'wave' ? 1600 : 2200); }

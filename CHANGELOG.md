@@ -51,6 +51,11 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 - F3 mostra desvio temporário; laboratório conta desvios e bloqueios abandonados. Cinco testes puros adicionados.
 - CI anterior: 701/701 testes, 11 de câmera aprovados, build passou; typecheck falhou por import não utilizado em adaptiveCamera.test.ts (corrigido nesta etapa), timeout RPC permanece. Proprietário aprovou visualmente a câmera. Nova CI pendente.
 
+### Fase 10.2A — fundação das animações de combate
+- Registro de perfis por família, controlador visual de execução, recuperação, dano, windup real e revive; usa duas poses atuais e transformações locais limitadas. Não são spritesheets definitivos.
+- Eventos de apresentação com ID, tempo, mapa e coordenadas de fallback; entrega limitada de FX em aceleração, catchUp silencioso. FX tratados fora do passo lógico também no jogo normal; projétil lógico sem duplicação e efeitos de execução/impacto imediatos. Novos eventos release para windups concluídos e suporte mágico, sem alteração de dano/cooldown.
+- Laboratório mostra estado visual e exporta contagens de fases; pausa congela poses/tweens. Seis testes novos. CI e teste visual pendentes. Defesa explícita, death clips e arte nova continuam no roadmap.
+
 ### Validação
 - Revisão estática do repositório e histórico. Nenhuma alteração de gameplay nesta etapa.
 - CI inicial PR #2: npm ci passou, 656/657 testes passaram; falha de balanceamento da Floresta Sombria (ouro/h 2.1754 versus limite <2) e timeout RPC do Vitest. Typecheck/build pulados; validação visual pendente. Detalhes em docs/fase10-baseline.md. CI de PR executa checagens independentes após instalação, preservando falha geral.
