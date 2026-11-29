@@ -18,8 +18,9 @@ import {cryptReady,cryptTexture,cryptTile,cryptObstacle,cryptBones} from '../art
 import {CryptLighting,type ShadowPoint} from '../presentation/lighting/CryptLighting';
 import {lightForTile,type LightSource,type LightingMode} from '../presentation/lighting/lighting';
 import { FALL_MS } from '../art/reactionFrames';
-import { atlasFrame, ensureSpriteAtlas, importedAtlasFrame } from '../art/atlasTextures';
-import {MONSTER_ART_REGISTRY,projectArtForMonster,importedFrameBounds,importedStandingHeight,type PersonalizedAtlas,type ProjectArtId} from '../art/importedAtlas';
+import { atlasFrame, ensureSpriteAtlas, importedAtlasFrame, pruneImportedTextures } from '../art/atlasTextures';
+import {uiStore} from '../../ui/uiStore';
+import {MONSTER_ART_REGISTRY,HERO_ART_REGISTRY,projectArtForFamily,projectArtForMonster,importedFrameBounds,importedStandingHeight,type PersonalizedAtlas,type ProjectArtId} from '../art/importedAtlas';
 import { lookKey, type Look } from '../art/look';
 import { TOMBSTONE_TEXTURE, TRAP_TEXTURE, cellTexture, characterTexture, ensureLookTextures, monsterTexture, obstacleTexture, type CellKind } from '../art/textures';
 import type { FxKind } from '../systems/spellFx';
@@ -39,7 +40,7 @@ import { dominantDirection, stableDirection, type ArenaPoint } from './movement'
  * só o que a câmera enxerga existe como objeto (reaproveitado ao andar). O tamanho do jogo acompanha a janela (modo RESIZE).
  */
 type ActorMotion = { artBounds?:Rect; action?:Action; visualPose?:Pose; idleMs?:number; baseTint?:number; baseY: number; feet?: FootTrack; gait: Gait; idleFacing: CharacterDirection };
-type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; weaponFamily?:Family; prototypeKey?:string; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; fallMs?:number; last?: { x: number; y: number } };
+type HeroView = ActorMotion & { container: Phaser.GameObjects.Container; look: Look; key: string; weaponFamily?:Family; equippedWeapon?:string; prototypeKey?:string; body: Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; direction: CharacterDirection; walking: boolean; dead?: boolean; fallMs?:number; last?: { x: number; y: number } };
 type MonsterView = ActorMotion & { defId:string; importedAtlas?:PersonalizedAtlas; container: Phaser.GameObjects.Container; body: Phaser.GameObjects.Arc | Phaser.GameObjects.Sprite; name: Phaser.GameObjects.Text; hpBg: Phaser.GameObjects.Rectangle; hp: Phaser.GameObjects.Rectangle; art?: string; height: number; facing: CharacterDirection; barW: number; barDy: number; nameDy: number; big: boolean; last?: { x: number; y: number } };
 const px = (v: number) => v * CELL_PX;
 
@@ -83,6 +84,7 @@ export class Game extends Scene {
   private pendingFx: GameFx[] = [];
   private lastFxId=0;
   private phaseCounts:Record<string,number>={};
+  private nextImportedPrune=0;
   constructor(private readonly engine: GameEngine, private readonly lab?: { advance: (delta: number) => void; speed: () => number; paused?: () => boolean; finished?:()=>boolean; reducedFx?:()=>boolean; lighting?:()=>LightingMode; warrior32?:()=>boolean; importedArt?:(family:Family)=>PersonalizedAtlas|undefined; importedMonster?:(id:ProjectArtId)=>PersonalizedAtlas|undefined; smooth?: () => boolean; adaptive?: () => boolean; sample?: (sample: VisualSample, delta: number) => void }) { super('Game'); }
 
   /** Usado pelo laboratório DEV; o F3 continua funcionando no jogo. */
@@ -379,7 +381,8 @@ export class Game extends Scene {
       const pos = this.heroPos(state, c, i);
       let v = this.heroes.get(c.id); if (!v) { v = this.createHero(c); this.heroes.set(c.id, v); }
       if (v.key !== lookKey(c.look)) { v.look = ensureLookTextures(this, c.look, new Set([...this.heroes.values()].map(h => h.key))); v.key = lookKey(v.look); }
-      v.weaponFamily=familyFor({weaponId:c.gear.weapon?.baseId??c.equipment.weapon});
+      v.equippedWeapon=c.gear.weapon?.baseId??c.equipment.weapon;
+      v.weaponFamily=familyFor({weaponId:v.equippedWeapon});
       v.name.setText(`${c.name}${c.hp <= 0 ? '  ☠' : ''}`);
       if (c.hp <= 0 && !v.dead) { v.fallMs=v.feet?0:undefined;v.dead = true; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.body.stop(); if(v.fallMs===undefined)v.body.setTexture(TOMBSTONE_TEXTURE).setOrigin(.5,1).setAlpha(1); }   // lápide no lugar onde caiu
       else if (c.hp > 0 && v.dead) { v.dead = false; v.fallMs=undefined; this.resetMotion(v); v.feet=undefined; v.gait=stillGait(); v.direction=v.idleFacing='down'; v.last = undefined; }
@@ -481,6 +484,10 @@ export class Game extends Scene {
     const by = v.art ? y : y - v.height / 2;
     v.hpBg.setPosition(x - v.barW / 2, by + v.barDy).setDepth(20); v.hp.setPosition(x - v.barW / 2, by + v.barDy).setDepth(21); v.name.setPosition(x, by + v.nameDy).setDepth(21);
   }
+  private mainHeroAtlas(weapon:string|undefined,family:Family):PersonalizedAtlas|undefined{
+    if(!weapon||!uiStore.getState().options.newHeroArt)return;
+    const id=projectArtForFamily(family);return id?(this.registry.get(HERO_ART_REGISTRY) as Map<ProjectArtId,PersonalizedAtlas>|undefined)?.get(id):undefined;
+  }
   private monsterAtlas(defId:string):PersonalizedAtlas|undefined {
     const id=projectArtForMonster(defId);if(!id)return;
     if(this.lab)return this.lab.importedMonster?.(id);
@@ -536,7 +543,7 @@ export class Game extends Scene {
           const spec='direction'in v?{kind:'personagens' as const,id:v.look.body,look:v.look}:v.art?{kind:'monstros' as const,id:v.art}:undefined;
           const swordHero='direction'in v&&v.look.body==='squire'&&v.weaponFamily==='sword';
           const equipped='direction'in v&&v.look.body==='squire'?v.weaponFamily:undefined;
-          const imported='direction'in v?(equipped?this.lab?.importedArt?.(equipped):undefined):this.monsterAtlas(v.defId);
+          const imported='direction'in v?(equipped?(this.lab?this.lab.importedArt?.(equipped):this.mainHeroAtlas(v.equippedWeapon,equipped)):undefined):this.monsterAtlas(v.defId);
           const experimental=swordHero&&!!this.lab?.warrior32?.()&&!imported;
           if(experimental&&spec&&'direction'in v&&v.prototypeKey!==v.key){ensureSpriteAtlas(this,spec,true);v.prototypeKey=v.key;}
           const frame=imported?importedAtlasFrame(this,imported,facing,pose,'direction'in v?v.look:undefined,'direction'in v?equipped:'creature'):spec?(experimental?atlasFrame(this,spec,facing,pose,true):undefined)??atlasFrame(this,spec,facing,pose):undefined;
@@ -564,6 +571,7 @@ export class Game extends Scene {
     };
     for(const [id,v] of this.heroes)apply(id,v,!!v.dead);
     for(const [id,v] of this.enemies)apply(id,v,!v.container.visible);
+    if(this.time.now>=this.nextImportedPrune){this.nextImportedPrune=this.time.now+1000;const active=new Set<string>();for(const v of [...this.heroes.values(),...this.enemies.values()])if(v.body instanceof GameObjects.Sprite)active.add(v.body.texture.key);for(const v of this.corpses)active.add(v.sprite.texture.key);pruneImportedTextures(this,active);}
   }
   animationState(id:string){const v=this.actor(id);return (v?.visualPose?.phase??'idle')+(v?.body instanceof GameObjects.Sprite?' / '+v.body.frame.name:'');}
   animationCounts(){return {...this.phaseCounts};}

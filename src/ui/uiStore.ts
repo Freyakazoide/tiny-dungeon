@@ -5,18 +5,18 @@ import { MODAL_IDS, RAIL_ITEMS, type ModalId } from './navigation';
  * Estado de interface (qual modal, qual aba, qual personagem, opções), separado do `gameStore`: nada aqui entra no save.
  * Só as opções persistem (localStorage, com try/catch: pode estar bloqueado).
  */
-export interface UiOptions { reduceMotion: boolean; pauseOnMenu: boolean; scale: 90 | 100 | 115; }
+export interface UiOptions { reduceMotion: boolean; pauseOnMenu: boolean; newHeroArt: boolean; scale: 90 | 100 | 115; }
 export type ClassesSub = 'next' | 'tree' | 'wiki';
 export interface UiState { modal: ModalId | null; tab: string | null; /** sub-menu da aba (Classes: ClassesSub) */ sub: ClassesSub; selected: string | null; options: UiOptions; }
 
 const OPTIONS_KEY = 'tiny-dungeon-ui';
-const DEFAULT_OPTIONS: UiOptions = { reduceMotion: false, pauseOnMenu: false, scale: 100 };
+const DEFAULT_OPTIONS: UiOptions = { reduceMotion: false, pauseOnMenu: false, newHeroArt: true, scale: 100 };
 
 function loadOptions(): UiOptions {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(OPTIONS_KEY) : null;
     const parsed = raw ? JSON.parse(raw) : {};
-    return { reduceMotion: !!parsed.reduceMotion, pauseOnMenu: !!parsed.pauseOnMenu, scale: [90, 100, 115].includes(parsed.scale) ? parsed.scale : 100 };
+    return { reduceMotion: !!parsed.reduceMotion, pauseOnMenu: !!parsed.pauseOnMenu, newHeroArt: parsed.newHeroArt !== false, scale: [90, 100, 115].includes(parsed.scale) ? parsed.scale : 100 };
   } catch { return { ...DEFAULT_OPTIONS }; }
 }
 

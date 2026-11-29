@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface, áudio e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.4A — tema medieval, HUD, cartões do grupo e kit de menus em validação.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.4B — retratos PNG e migração visual gradual dos heróis, em validação.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -239,3 +239,6 @@ Aceite do proprietário para Catacumbas e Rei dos Ossos V2. Halos locais âmbar/
 
 ### Registro 10.4A — UI 2.0 e roadmap de magias
 Proprietário aprovou atmosfera das Catacumbas e pediu evolução de efeitos de magia. Shell e kit compartilhado receberam tema medieval carvão/bronze/violeta, HUD de andar, grupo com avatar e vitais numéricos, status e contagem real de recargas (não representa prontidão completa), sessão recolhível. Mesmos menus, atalhos e ações. A arte dos retratos ainda usa Look legado do jogo normal, sem novos PNGs ou alterações de save. Revisão detalhada de cada tela/ícones em 10.4B; FX autorais 10.4C antes das demais regiões. Testes e inspeção visual pendentes; não declarar 10.4 concluída.
+
+### Registro 10.4B.1 — retratos e heróis no jogo principal
+Proprietário confirmou tema 10.4A no print e pediu substituir sprites antigos gradualmente. Atlas de espada/arco/cajado carregados no Preloader, utilizados no jogo principal e retratos React pela arma equipada; cores salvas reaproveitadas pela máscara. Opção Sistema > Opções > Nova arte dos heróis (padrão ligada, persistência de UI, não altera saves). Fallback clássico para arma sem atlas/sem arma, falha de carga, corpos não suportados ou opção desligada. Aparência de penteado, elmo, capa e equipamento individual ainda representativa; editor de aparência clássico preservado e não apagar arquivos antes de equivalência modular. Retratos recortados do idle frontal, cache 64, descarte de variantes Phaser sem referência após atualização (até quatro não usadas). Ficha compactada e prévia no equipamento. Outros ícones e revisão dos demais layouts pendentes em 10.4B; magias 10.4C permanece próxima prioridade. CI e visual pendentes.

@@ -116,3 +116,6 @@ Proprietário aprovou cenário das Catacumbas e revisão do Rei dos Ossos. Luz d
 
 ## Interface 2.0 — 10.4A
 Carvão/violeta escuro, bronze envelhecido e texto marfim; tipografia serifada em títulos e números-chave, sans-serif nos controles. Cards da equipe com avatar real do Look atual, função/nível, HP/MP/XP e recargas; sessão compacta e arena protagonista. Tema compartilhado com modais e inventário, sem alterar ações ou saves. Próxima revisão de layouts e arte própria de retratos/ícones. O proprietário solicitou FX 2.0 de magia (10.4C), usando spritesheets, efeitos por elemento/alvo e eventos reais, antes de expandir hunts.
+
+## 10.4B.1 — migração gradual
+Tema 10.4A confirmado visualmente pelo proprietário. Novos retratos são idle frontal do atlas de arma com cores do Look; o jogo principal usa os mesmos atlas aprovados no laboratório, com opção clássica. A forma de acessórios e cabelo ainda não é fiel a todas as combinações; não apagar a arte legada até produzir camadas modulares e famílias faltantes. FX 2.0 segue no roadmap.

@@ -122,3 +122,6 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 
 ### Fase 10.4A — interface medieval e plano de FX 2.0
 - Novo tema compartilhado de pedra/bronze/violeta, HUD com andar, cartões da equipe com avatar, vitais e recargas, sessão compacta e recolhível; layout adaptável, foco visível e preferência de movimento preservados. Menus e lógica inalterados. Revisão individual de telas/arte de retratos em 10.4B; efeitos autorais de magias em 10.4C.
+
+### 10.4B.1 — heróis PNG no jogo e retratos
+- Atlas aprovados de espada/arco/cajado no jogo principal e retratos de ficha, grupo, seletores e equipamento. Cores do Look preservadas, opção clássica em Sistema; sem mudanças em saves, atributos ou inventário. Penteado/capa/elmo modular ainda pendentes. Fallback clássico e cache limitado; ajustes de ficha e inventário. CI/inspeção visual pendentes.

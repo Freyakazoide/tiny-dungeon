@@ -60,6 +60,7 @@ export function CharacterSheet({ state, character }: { state: GameState; charact
         <div className="ch-stage"><span className="ch-level"><b>{profile.level}</b><small>NÍVEL</small></span>
           <span className="ch-roles">{character.isTank && <span className="pk-tag esp">Tanque</span>}<span className="pk-tag afim">{character.row === 'front' ? 'Frente' : 'Trás'}</span></span>
           <Avatar character={character} size={150} /></div>
+        <small className="portrait-hint">Visual por arma equipada · cores da aparência</small>
         <div className="ch-name">{character.name}</div>
         <div className="ch-crumbs">{profile.classPath.map((id, i) => <span key={id}>{i > 0 && '› '}{i === profile.classPath.length - 1 ? <b>{CLASS_BY_ID[id].name}</b> : CLASS_BY_ID[id].name}</span>)}</div>
         <div className="pk-bar xp" style={{ width: '100%' }} role="progressbar" aria-label="Experiência" aria-valuenow={Math.round(pct(profile.xp, needed))} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct(profile.xp, needed)}%` }} /><span className="t">{compact(profile.xp)} / {compact(needed)} XP</span></div>

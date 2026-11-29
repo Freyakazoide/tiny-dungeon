@@ -36,6 +36,13 @@ export function atlasFrame(scene:Scene,s:SpriteSpec,dir:Direction,pose:Pose,prot
 
 /** Um atlas importado por instância do laboratório. A textura nunca é descartada com atores em uso. */
 const importedIds=new WeakMap<Atlas,number>();let nextImportedId=0;
+const importedKeys=new WeakMap<Scene['textures'],Map<string,number>>();
+const MAX_UNUSED_IMPORTED=4;
+export function pruneImportedTextures(scene:Scene,active:ReadonlySet<string>){
+ const keys=importedKeys.get(scene.textures);if(!keys)return;
+ const stale=[...keys].filter(([k])=>!active.has(k)).sort((a,b)=>b[1]-a[1]);
+ for(const [key] of stale.slice(MAX_UNUSED_IMPORTED)){if(scene.textures.exists(key))scene.textures.remove(key);keys.delete(key);}
+}
 export function importedAtlasFrame(scene:Scene,a:PersonalizedAtlas,dir:Direction,pose:Pose,look?:Look,family:Family='sword'):{key:string;frame:AtlasFrame}|undefined{
  let id=importedIds.get(a);if(id===undefined){id=++nextImportedId;importedIds.set(a,id);}
  const key='td-imported-hero-'+id+'-'+maskLookKey(a.colorMask,look);
@@ -43,5 +50,6 @@ export function importedAtlasFrame(scene:Scene,a:PersonalizedAtlas,dir:Direction
   try{const raster=a.colorMask&&look?recolorRaster(a.raster,a.colorMask,look):a.raster;const t=scene.textures.addCanvas(key,rasterToCanvas(raster));if(!t)return;t.setFilter(1);for(const f of a.frames)t.add(f.id,0,f.x,f.y,f.w,f.h);}
   catch(e){if(scene.textures.exists(key))scene.textures.remove(key);console.warn('PNG importado indisponível',e);return;}
  }
+ const keys=importedKeys.get(scene.textures)??new Map<string,number>();importedKeys.set(scene.textures,keys);keys.set(key,scene.time.now);
  const frame=stableFrame(a,dir,pose,family);return frame?{key,frame}:undefined;
 }

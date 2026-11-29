@@ -131,6 +131,8 @@ export function projectArtForFamily(family:Family|undefined):ProjectArtId|undefi
 }
 export const MONSTER_PROJECT_ART={skeleton:'esqueleto',ghoul:'ghoul',bone_king:'rei_dos_ossos'} as const;
 export const MONSTER_ART_IDS=Object.values(MONSTER_PROJECT_ART);
+export const HERO_ART_IDS=['guerreiro','arqueiro','mago'] as const;
+export const HERO_ART_REGISTRY='td-hero-atlases';
 export const MONSTER_ART_REGISTRY='td-monster-atlases';
 export function projectArtForMonster(defId:string):ProjectArtId|undefined{
  return Object.prototype.hasOwnProperty.call(MONSTER_PROJECT_ART,defId)?MONSTER_PROJECT_ART[defId as keyof typeof MONSTER_PROJECT_ART]:undefined;
@@ -166,4 +168,10 @@ export function importedFrameBounds(a:Atlas,f:AtlasFrame):ImportedBounds{
 export function importedStandingHeight(a:Atlas):number{
  const idle=a.clips.filter(c=>c.phase==='idle').flatMap(c=>c.frames.map(f=>f.frame));
  return Math.max(1,...a.frames.filter(f=>idle.includes(f.id)).map(f=>-importedFrameBounds(a,f).top));
+}
+
+/** Compartilhado entre Phaser e retratos React; falhas não ficam permanentemente em cache. */
+const projectAtlasCache=new Map<ProjectArtId,Promise<PersonalizedAtlas>>();
+export function cachedProjectAtlas(id:ProjectArtId):Promise<PersonalizedAtlas>{
+ let request=projectAtlasCache.get(id);if(!request){request=loadProjectAtlas(id).catch(e=>{projectAtlasCache.delete(id);throw e;});projectAtlasCache.set(id,request);}return request;
 }

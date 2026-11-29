@@ -128,3 +128,20 @@ select,input[type="text"],input[type="search"],input[type="number"],textarea{bac
 @media(max-width:450px){.hud .wave{display:none}.hud .brand{display:none}.hud .hunt-title{min-width:0}.hud .hunt-title small{display:none}.party .pcard{min-width:212px}.modal .m-title h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.party .pcard,.modal,.toast,.badge.pulse{animation:none!important}.party .mini i,.hud .bar i{transition:none!important}}
 .reduce-motion .party .pcard{animation:none!important}
+
+/* 10.4B — ficha e inventário: retratos nativos e hierarquia mais compacta. */
+.ch-stage .av-img{object-fit:contain;max-width:90%;height:150px;width:auto;filter:drop-shadow(0 4px 3px #0009)}
+.portrait-hint{font-size:10px;color:var(--muted);text-align:center}
+.ch-sheet{grid-template-columns:minmax(224px,270px) minmax(0,1fr);gap:13px}
+.ch-col{gap:11px}.ch-card,.ch-goal,.ch-vitals{padding:12px}
+.ch-attr{min-height:34px}.ch-attr b{color:#f7e4c0}.ch-path{gap:6px}
+.it-doll{grid-template-columns:repeat(3,minmax(76px,100px));gap:7px 10px}
+.it-doll .it-hero-preview{grid-column:1;grid-row:4;width:auto;min-height:100px;place-items:center;align-content:center;gap:3px}
+.it-hero-preview img{height:84px;max-width:100%;object-fit:contain}
+.it-hero-preview small{font-size:9px;text-align:center;color:var(--muted)}
+.party-portrait img{max-height:calc(100% - 12px);width:auto;object-fit:contain}
+.who .av img{object-fit:contain}
+.it-detail .it-dname,.hn-name,.cl-card b{color:#f0d5aa}
+.it-slot.sel{outline:1px solid var(--gold);outline-offset:1px}
+.ch-req .ch-top{font-variant-numeric:tabular-nums}
+@media(max-width:900px){.ch-sheet{grid-template-columns:1fr}.it-doll{grid-template-columns:repeat(3,minmax(0,100px))}}
