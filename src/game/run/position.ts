@@ -1,12 +1,13 @@
 import { AI_CONFIG as C } from '../data/balance';
 import { canPeel, isSquishy, shouldRetreat, type AiState, type FoeInfo, type HeroAi, type HeroView, type PartyCtx } from './ai';
 import { dist, perp, type Pt } from './geom';
+import { coveredRetreat } from './backlineCover';
 
 /**
  * Onde cada papel quer estar (função pura). Sempre devolve o ponto desejado e o estado da IA; quem chama (world.ts) ainda aplica leash,
  * zona de roam, limite lógico, esquiva de golpes avisados e armadilhas. A histerese está aqui: dentro da faixa de conforto o herói não se mexe.
  */
-export interface PosCtx extends PartyCtx { tank?: HeroView; /** há linha de tiro livre entre dois pontos? */ lineClear?: (a: Pt, b: Pt) => boolean }
+export interface PosCtx extends PartyCtx { tank?: HeroView; /** há linha de tiro livre entre dois pontos? */ lineClear?: (a: Pt, b: Pt) => boolean; canOccupy?: (p:Pt)=>boolean }
 export interface Desire { pt: Pt; state: AiState }
 
 const unit = (from: Pt, to: Pt): Pt => { const d = dist(from, to) || 1; return { x: (to.x - from.x) / d, y: (to.y - from.y) / d }; };
@@ -98,7 +99,15 @@ export function desiredHeroPosition(ctx: PosCtx, hero: HeroView, ai: HeroAi, tar
   switch (hero.role) {
     case 'tank': return tankPosition(ctx, hero, target);
     case 'melee': return meleePosition(ctx, hero, target);
-    case 'ranged': return rangedPosition(ctx, hero, target);
+    case 'ranged': {
+      const desire=rangedPosition(ctx,hero,target);
+      const guards=ctx.heroes.filter(h=>h.id!==hero.id&&h.row==='front'&&(h.role==='tank'||h.role==='melee')&&h.hpFrac>.25);
+      const near=nearestFoe(ctx,hero.pt);
+      if(desire.state==='reposition' && near && hero.ai.dodge>0 && near.d<hero.ai.dodge && guards.length) {
+        return { ...desire, pt:coveredRetreat({at:hero.pt,escape:desire.pt,threats:ctx.infos.map(f=>f.foe.pt),guards:guards.map(h=>h.pt),allies:ctx.heroes.filter(h=>h.id!==hero.id).map(h=>h.pt),dodge:hero.ai.dodge,canOccupy:ctx.canOccupy,previous:ai.state==='reposition'&&(!ai.blockedAt||(ai.blockedUntil??0)<=ctx.clock||!ai.dest||dist(ai.dest,ai.blockedAt)>=1.5)?ai.dest:undefined}) };
+      }
+      return desire;
+    }
     case 'healer': return healerPosition(ctx, hero);
   }
 }

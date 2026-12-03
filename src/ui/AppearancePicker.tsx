@@ -3,21 +3,26 @@ import { ART } from '../game/art/data';
 import { LOOK_REGIONS, addCustomColor, colorChoices, normalizeLook, randomLook, removeCustomColor, type Look, type LookRegion } from '../game/art/look';
 import { frameDataUrl, type Direction } from '../game/art/render';
 import { HAIR_STYLES, HEADGEAR, type StyleOption } from '../game/art/styles';
+import {useHeroImages} from './components/useHeroImages';
+import type {VisualCharacter} from '../game/art/heroVisual';
+import {useUi} from './uiStore';
 
 const REGION_LABEL: Record<LookRegion, string> = { pele: 'Pele', cabelo: 'Cabelo', armadura: 'Armadura', capa: 'Capa' };
 const DIRS: Direction[] = ['down', 'up', 'left', 'right'];
 const DIR_LABEL: Record<Direction, string> = { down: 'baixo', up: 'cima', left: 'esquerda', right: 'direita' };
 
 /** As 4 direções do corpo com o `look`, alternando as 2 poses a 6 fps (pixelado, ampliado ×3). */
-export function LookPreview({ look, animate = true }: { look: Look; animate?: boolean }) {
+export function LookPreview({ look, animate = true, character }: { look: Look; animate?: boolean; character?:VisualCharacter }) {
+  const {images,status}=useHeroImages({...character,look},true);
+  const {options}=useUi();
   const [pose, setPose] = useState<1 | 2>(1);
   useEffect(() => {
-    if (!animate || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!animate || options.reduceMotion || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return;
     const id = window.setInterval(() => setPose(p => p === 1 ? 2 : 1), 1000 / 6);
     return () => window.clearInterval(id);
-  }, [animate]);
-  return <div className="ap-preview" aria-label="Pré-visualização">{DIRS.map(dir =>
-    <img key={dir} className="ap-frame" alt={`Visto de ${DIR_LABEL[dir]}`} src={frameDataUrl({ kind: 'personagens', id: look.body, look }, dir, pose, 4)} />)}</div>;
+  }, [animate,options.reduceMotion]);
+  return <><div className="ap-preview ap-preview-four" data-art-status={status} aria-label="Pré-visualização">{DIRS.map((dir,i) =>
+    <img key={dir} className="ap-frame" alt={`Visto de ${DIR_LABEL[dir]}`} src={images?.[i*2+pose-1]?.src??frameDataUrl({kind:'personagens',id:look.body,look},dir,pose,4)} />)}</div>{character&&<small className="ap-art-status" role="status">{status==='new'?'Arte nova · quatro direções':status==='loading'?'Carregando arte nova…':status==='classic'?'Arte clássica selecionada':status==='unarmed'?'Sem arma · arte clássica temporária':status==='unavailable'?'Arte nova indisponível · clássico temporário':'Família sem atlas novo · clássico temporário'}</small>}</>;
 }
 
 function Carousel({ region, value, onPick }: { region: LookRegion; value: string; onPick: (id: string) => void }) {
@@ -68,10 +73,11 @@ function StyleCarousel({ label, options, value, onPick }: { label: string; optio
 }
 
 /** Aparência do Squire: carrosséis de cor (pele, cabelo, armadura, capa) e de estilo (penteado, chapéu/elmo) de cor (pele, cabelo, armadura) com prévia animada, Aleatório e Restaurar. */
-export function AppearancePicker({ value, onChange, restore, label = 'Aparência' }: { value: Look; onChange: (look: Look) => void; restore?: Look; label?: string }) {
+export function AppearancePicker({ value, onChange, restore, label = 'Aparência', character }: { value: Look; onChange: (look: Look) => void; restore?: Look; label?: string; character?:VisualCharacter }) {
   const look = normalizeLook(value);
   return <div className="ap" role="group" aria-label={label}>
-    <LookPreview look={look} />
+    <LookPreview look={look} character={character} />
+    {character&&<small className="ap-art-status">Penteado, elmo e remoção de capa ainda dependem de camadas futuras na arte nova. As escolhas continuam salvas.</small>}
     <div className="ap-controls">
       {LOOK_REGIONS.map(region => <Carousel key={region} region={region} value={look[region]} onPick={id => onChange({ ...look, [region]: id })} />)}
       <StyleCarousel label="Penteado" options={HAIR_STYLES} value={look.estilo} onPick={estilo => onChange({ ...look, estilo })} />

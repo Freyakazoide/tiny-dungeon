@@ -1,6 +1,7 @@
 import { AI_CONFIG as C } from '../data/balance';
 import type { FoeRole } from './foes';
 import { dist, hash01, type Pt } from './geom';
+import type { Detour } from './detour';
 
 /**
  * IA da party (Utility AI determinística, sem aprendizado). Tudo aqui é função pura sobre "visões" (HeroView, FoeView) montadas pelo mundo:
@@ -26,6 +27,7 @@ export interface HeroAi {
   /** esquiva: onde estava no tick anterior e a saída que não deu para alcançar (para escolher outra) */
   evadeAt?: Pt; badEscape?: Pt;
   stuckRef?: Pt; stuckT?: number; blockedAt?: Pt; blockedUntil?: number;
+  detour?:Detour; lastDetour?:Pt; detourRetryAt?:number;
 }
 /** Foco do grupo: alvo principal (todos os DPS tendem a ele) e alvo de peel (invasor da backline). */
 export interface PartyFocus { primaryId?: string; primaryUntil: number; peelId?: string; peelUntil: number }

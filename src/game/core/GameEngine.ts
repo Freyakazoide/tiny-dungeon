@@ -11,6 +11,7 @@ import { KIND_HP, paceOf, floorScale, floorTier, FLOOR_RAMP, RUN_CONFIG, RUN_FLO
 import { reinforcementIds } from '../systems/waves';
 import { RunPlan, bossPowerFor, BOSS_HP_MUL, depthScale, CHUNK_LEN, STAIRS_AT, FLOOR_CHUNKS } from '../run/plan';
 import { BOSS_ENRAGE, BOSS_PHASES, FOE_ATTACK, bestAim, foeRole, hasWindup, signatureCircles, signatureKind, type FoeRole, type WindupRole } from '../run/foes';
+import { holdAfterEncounter, clearEncounterHold, encounterSettling } from '../run/encounterFlow';
 import { allCovered, attackOrder, createRun, dist, foesInReach, freeNear, heroesInReach, placeHero, placeParty, radiusOf, reachOf, stepRun } from '../run/world';
 import { monsterKind, lateWaveBonus, batchToSpawn, composeExtras, drawFromBag, extrasTableFor, limitExtra, newBag, rollExtra, splitBatches, tierOfExtra, TIER_NAMES, waveRewards } from '../systems/waves';
 import { SPELLS, spellById } from '../data/spells';
@@ -43,7 +44,7 @@ import { FORMATION_PRESETS } from '../systems/group';
 import type { FormationPlan } from '../systems/group';
 import { createAnalyzer, hasAnalyzerActivity } from '../systems/analyzer';
 
-export type GameFx = { type:'attack'|'damage'|'heal'|'death'|'drop'|'stairs'|'wave'|'recovery'|'revive'; /** o golpe é um projétil real (desenhado a partir de run.shots) */ shot?:boolean; source?:string; target?:string; value?:number; text?:string; fx?:FxKind; targets?:string[] };
+export type GameFx = { type:'attack'|'damage'|'heal'|'death'|'drop'|'stairs'|'wave'|'recovery'|'revive'|'release'; animation?:'basic'|'spell'|'monster'; spellId?:string; weaponId?:string; skill?:string; eventId?:number; simMs?:number; mapKey?:string; sourcePoint?:{x:number;y:number}; targetPoint?:{x:number;y:number}; /** o golpe é um projétil real (desenhado a partir de run.shots) */ shot?:boolean; barrier?:boolean; critical?:boolean; source?:string; target?:string; value?:number; text?:string; fx?:FxKind; targets?:string[] };
 export const defaultAutoBuy=():AutoBuyConfig=>({enabled:false,reserve:0,refillAt:50,targets:{},spent:0,bought:0});
 const helper=():HelperConfig=>({hpPotionAt:35,manaPotionAt:25,healAllies:true,autoSupplies:true,defensiveAmuletAt:25,emergencyAt:15,outOfSupplies:'continue'});
 const defaultCondition=(s:NonNullable<ReturnType<typeof spellById>>):SpellCondition=>s.kind==='heal'||s.kind==='regen'?{allyInjured:true,manaAbove:10}:s.target==='allEnemies'?{minEnemies:2,manaAbove:15}:s.kind==='shield'?{hpBelow:65,manaAbove:10}:{manaAbove:10};
@@ -66,17 +67,21 @@ export const PARTY_SIZE=3,ROSTER_LIMIT=5,NAME_LIMIT=18;
 export interface RecruitSpec{name:string;weaponId?:string;element?:ProficiencyId;look?:Partial<Look>;row?:CharacterRow;goal?:string}
 export class GameEngine {
   private trapped=new Map<string,string>();private state:GameState; private listeners=new Set<()=>void>(); private fxListeners=new Set<(fx:GameFx)=>void>(); private pausedFrom:GameState['status']='running';
-  constructor(state=initialState()){this.state=state;}
+  constructor(state=initialState(), uidSeed?:number){this.state=state;if(uidSeed!==undefined)this.uidCounter=uidSeed;}
   getSnapshot=()=>this.state;
   hydrate(next:GameState){this.state=next;this.pausedFrom=next.status==='paused'?'running':next.status;this.emit();}
   subscribe=(fn:()=>void)=>{this.listeners.add(fn);return()=>this.listeners.delete(fn);};
   onFx=(fn:(fx:GameFx)=>void)=>{this.fxListeners.add(fn);return()=>this.fxListeners.delete(fn);};
   /** Sub-passos acelerados de `advance` não notificam a UI: só o último emit, uma vez por quadro. */
   private quiet=false;
+  private frameFx?:GameFx[];
+  private fxSeq=0;
+  private eventPoint(id?:string){if(!id)return undefined;const p=this.state.run?.pos[id];if(p)return {...p};const m=this.state.monsters.find(x=>x.uid===id);return m?.x!==undefined&&m.y!==undefined?{x:m.x,y:m.y}:undefined;}
+  private stampFx(fx:GameFx):GameFx{const run=this.state.run;return {...fx,eventId:++this.fxSeq,simMs:this.state.analyzer.activeMs,mapKey:`${run?.seed??1}:${this.state.huntId}:${run?.floor??0}`,sourcePoint:fx.sourcePoint??this.eventPoint(fx.source),targetPoint:fx.targetPoint??this.eventPoint(fx.target)};}
   private uidCounter=Date.now();
   /** Ids únicos mesmo com vários eventos no mesmo milissegundo (sub-passos do modo acelerado). */
   private nextUid(){return ++this.uidCounter;}
-  private emit(fx?:GameFx){if(this.quiet)return;this.state={...this.state};this.listeners.forEach(fn=>fn());if(fx)this.fxListeners.forEach(fn=>fn(fx));}
+  private emit(fx?:GameFx){if(this.quiet){if(fx&&this.frameFx&&this.frameFx.length<128&&this.fxListeners.size)this.frameFx.push(this.stampFx(fx));return;}const event=fx&&this.fxListeners.size?this.stampFx(fx):undefined;this.state={...this.state};this.listeners.forEach(fn=>fn());if(event)this.fxListeners.forEach(fn=>fn(event));}
   /** Estatística da hunt atual (cria a entrada se faltar). */
   private huntStat(){return this.state.huntStats[this.state.huntId]??={activeMs:0,xp:0,gold:0,bossKills:0};}
   private mctx:'basic'|'spell'|''='';
@@ -148,19 +153,19 @@ export class GameEngine {
     this.tickWindups(dt);this.tickShots(dt);this.tickTraps();this.tickBossPhases();
     const run=this.state.run!;tel.totalS+=dt;if(livingMonsters(this.state).length)tel.combatS+=dt;if(run.anchor>anchor0)tel.walkS+=dt;
     if(run.open&&!livingMonsters(this.state).length&&!run.queue.length)this.completeEncounter();
-    if(!run.open&&run.lastTrigger>=FLOOR_CHUNKS-1&&run.anchor>=STAIRS_AT-.05&&!livingMonsters(this.state).length)this.nextFloor();
+    if(!run.open&&!encounterSettling(run)&&run.lastTrigger>=FLOOR_CHUNKS-1&&run.anchor>=STAIRS_AT-.05&&!livingMonsters(this.state).length)this.nextFloor();
     if(this.state.monsters.length>24)this.state.monsters=this.state.monsters.filter(m=>m.alive);
   }
   /** Escada: o chefe do andar caiu e o grupo chegou ao fim. Novo mapa (semente nova), um andar mais fundo e a run fica mais forte (até o teto). */
   private nextFloor(){
     const run=this.state.run!,floor=(run.floor??0)+1,seed=Math.floor(Math.random()*2**31);
-    run.floor=floor;run.seed=seed;run.anchor=4;run.deepest=4;run.lastTrigger=0;run.open=false;run.queue=[];run.windups=[];run.shots=[];run.ai={};run.focus=undefined;this.trapped.clear();this.state.monsters=[];
+    clearEncounterHold(run);run.floor=floor;run.seed=seed;run.anchor=4;run.deepest=4;run.lastTrigger=0;run.open=false;run.queue=[];run.windups=[];run.shots=[];run.ai={};run.focus=undefined;this.trapped.clear();this.state.monsters=[];
     placeParty(this.state,this.plan());
     const t=floorTier(floor);this.state.message=`Andar ${floor+1}${t>=FLOOR_RAMP.maxTier?' — dificuldade máxima da run':''}: os monstros ficaram mais fortes.`;this.emit({type:'stairs',text:this.state.message});
   }
   /** Encontro do corredor varrido: bônus de wave grande, cura leve; o chefe fecha um "ciclo" (e aplica a hunt agendada). */
   private completeEncounter(){
-    const run=this.state.run!,boss=!!this.plan().chunk(run.lastTrigger).encounter?.boss;run.open=false;this.waveBonus();
+    const run=this.state.run!,boss=!!this.plan().chunk(run.lastTrigger).encounter?.boss;run.open=false;holdAfterEncounter(run);this.waveBonus();
     {const o=this.telemetry.open;if(o){this.telemetry.encounters.push({kind:o.kind,seconds:(run.clock??0)-o.t0});delete this.telemetry.open;}}
     for(const id of this.state.team){const c=this.state.characters.find(x=>x.id===id);if(c&&c.hp>0){const st=characterStats(c,this.state);c.hp=Math.min(st.maxHp,c.hp+st.maxHp*.12);c.mana=Math.min(st.maxMana,c.mana+st.maxMana*.18);}}
     this.reviveFallen();
@@ -196,10 +201,12 @@ export class GameEngine {
     }
   }
   /** Um golpe de `m` em `target` (com os efeitos de esquiva, escudo, espinhos…); `mult` escala o dano (golpes de área). */
-  private monsterStrike(m:MonsterRuntime,target:Character,mult:number){
+  private monsterStrike(m:MonsterRuntime,target:Character,mult:number,announced=false){
     const absorbed=this.mech.monsterMisses(m)||this.mech.decoyAbsorbs();const inMult=absorbed?0:this.mech.incoming(target);
+    const shieldBefore=target.effects.find(e=>e.type==='shield')?.value??0;
     const dealt=inMult<=0?0:monsterHit(m,target,this.state,inMult*mult);
-    this.emit({type:'attack',source:m.uid,target:target.id,fx:monsterFx(m.defId)});this.emit({type:'damage',source:m.uid,target:target.id,value:dealt});
+    const barrier=shieldBefore>(target.effects.find(e=>e.type==='shield')?.value??0);
+    if(!announced)this.emit({type:'attack',animation:'monster',source:m.uid,target:target.id,fx:monsterFx(m.defId)});this.emit({type:'damage',source:m.uid,target:target.id,value:dealt,barrier,fx:monsterFx(m.defId)});
     const thorns=talentValue(target,'thorns');if(thorns>0&&m.alive&&dealt>0)this.hit(target,m,Math.max(1,Math.round(dealt*thorns)));
     this.mech.afterDamaged(target,m,dealt);if(dealt>0)this.mech.afterMonsterAttack(m);
   }
@@ -238,7 +245,8 @@ export class GameEngine {
       const m=this.state.monsters.find(x=>x.uid===w.src);
       if(!m||!m.alive||(m.statuses?.frozen??0)>0||(m.statuses?.stunned??0)>0)continue;
       w.t-=dt;if(w.t>0){keep.push(w);continue;}
-      for(const h of livingTeam(this.state)){const p=run.pos[h.id];if(p&&dist(p,w)<=w.r+.2)this.monsterStrike(m,h,w.mult);}
+      this.emit({type:'release',animation:'monster',source:m.uid,targetPoint:{x:w.x,y:w.y},fx:monsterFx(m.defId)});
+      for(const h of livingTeam(this.state)){const p=run.pos[h.id];if(p&&dist(p,w)<=w.r+.2)this.monsterStrike(m,h,w.mult,true);}
       if(!livingTeam(this.state).length){run.windups=[];this.defeat();return;}
     }
     run.windups=keep;
@@ -254,7 +262,7 @@ export class GameEngine {
     const run=this.state.run!,me=run.pos[c.id];if(!me||target.x===undefined)return;
     const face=Math.atan2(target.y!-me.y,target.x-me.x),reach=reachOf(c);
     const others=foesInReach(this.state,c,reach).filter(m=>m!==target&&m.x!==undefined).filter(m=>{let d=Math.atan2(m.y!-me.y,m.x!-me.x)-face;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d)<=RUN_CONFIG.cleaveArc;}).slice(0,RUN_CONFIG.cleaveMax);
-    for(const m of others){if(!m.alive)continue;this.hit(c,m,Math.max(1,Math.round(damage*RUN_CONFIG.cleave)),false,true);this.emit({type:'attack',source:c.id,target:m.uid,fx:'slash'});}
+    for(const m of others){if(!m.alive)continue;this.hit(c,m,Math.max(1,Math.round(damage*RUN_CONFIG.cleave)),false,true);this.emit({type:'attack',animation:'basic',weaponId:c.gear.weapon?.baseId??c.equipment.weapon,skill:'melee',source:c.id,target:m.uid,fx:'slash'});}
   }
   private fireShot(c:Character,target:MonsterRuntime,damage:number,crit:boolean){
     const run=this.state.run!,me=run.pos[c.id];if(!me||target.x===undefined)return;
@@ -310,6 +318,7 @@ export class GameEngine {
   }
   /** Depois de cair: recomeça no início do chunk atual, com o encontro de novo. */
   private resetRunAfterDefeat(){
+    if(this.state.run)clearEncounterHold(this.state.run);
     const run=this.state.run!,idx=this.plan().indexAt(run.anchor);run.anchor=Math.max(4,idx*CHUNK_LEN+(idx?1:4));run.lastTrigger=Math.min(run.lastTrigger,idx-1);run.open=false;run.queue=[];run.windups=[];run.shots=[];this.trapped.clear();this.state.monsters=[];placeParty(this.state,this.plan());
   }
   private spawnWave(){
@@ -365,9 +374,10 @@ export class GameEngine {
     this.lastAdvanceAt=Date.now();
     if(!(speed>1)){this.tick(ms);return;}
     let remaining=Math.min(ms*speed,MAX_SIM_MS_PER_FRAME);
-    this.quiet=true;
-    try{while(remaining>0){const step=Math.min(100,remaining);this.tick(step);remaining-=step;}}finally{this.quiet=false;}
-    this.emit();
+    this.quiet=true;this.frameFx=[];
+    let events:GameFx[]=[];
+    try{while(remaining>0){const step=Math.min(100,remaining);this.tick(step);remaining-=step;}}finally{events=this.frameFx;this.frameFx=undefined;this.quiet=false;}
+    this.emit();for(const fx of events)this.fxListeners.forEach(fn=>fn(fx));
   }
   tick(ms:number){
     if(this.state.status==='idle'||this.state.status==='paused')return;const dt=Math.min(ms,100)/1000;
@@ -403,8 +413,8 @@ export class GameEngine {
   }
   /** Multiplicador de crítico: base + talento, no máximo ×4,0. */
   private critMultiplier(c:Character,base=1.65){return Math.min(4,base+talentValue(c,'critdmg'));}
-  private basicAttack(c:Character){const weaponSkillNow=itemById(c.equipment.weapon??'')?.trains??CLASSES[c.classId].weaponSkill,order=this.runOn()?attackOrder(this.state,c,reachOf(c),weaponSkillNow==='ranged'):undefined,target=order?order[0]:livingMonsters(this.state)[0];if(!target)return;if(order&&weaponSkillNow==='ranged'&&allCovered(this.state,order))return;const stats=characterStats(c,this.state);const crit=Math.random()<stats.crit||this.mech.forceCritNow(c)||this.mech.critReady(c);const weapon=itemById(c.equipment.weapon??'');const skill=weapon?.trains??CLASSES[c.classId].weaponSkill;const skillBonus=1+(c.profile.proficiencies[skill].level+gearLevels(c,skill))*PROFICIENCY_LEVEL_DAMAGE;const styleBonus=skill==='melee'?talentValue(c,'melee'):skill==='ranged'?talentValue(c,'ranged'):0;const raw=Math.round(this.talentDamage(c,target,physicalDamage(stats.attack*skillBonus,MONSTERS[target.defId].defense,crit,this.critMultiplier(c))*(1+styleBonus))*((target.statuses?.frozen??0)>0?1+STATUS.frozenPhysicalBonus:1))+Math.round(this.mech.basicExtra(c));const damage=meleeInBackRow(c)?Math.max(1,Math.round(raw*MELEE_BACK_ROW_DAMAGE)):raw;c.profile.trainingFocus=skill;this.deliverBasic(c,target,damage,crit,skill);const after=this.mech.onBasic(c,target,damage);c.cooldowns.basic=after.haste?.05:1/Math.max(.2,stats.attackSpeed*(1+this.mech.aspdBonus(c)));this.emit({type:'attack',source:c.id,target:target.uid,value:damage,text:crit?'CRÍTICO':'',...(this.runOn()&&skill==='ranged'?{shot:true}:{fx:basicFx(skill)})});if(after.repeat&&!this.repeating&&this.state.status==='running'){this.repeating=true;try{this.basicAttack(c);}finally{this.repeating=false;}}}
-  private cast(c:Character,s:NonNullable<ReturnType<typeof spellById>>){const mo=this.mech.onCast(c,s.id,s.kind==='damage',!!s.element&&s.element===elementFocus(c),s.target==='allEnemies');this.mel=s.element;c.mana-=mo.free?0:this.mech.castCost(c,s.mana,s);this.noCd=mo.noCd;this.trainCast(c,s);const stats=characterStats(c,this.state);if(s.kind==='damage'){const pool=this.foesFor(c),aimed=(s.target==='allEnemies'?pool:pool.slice(0,1)).map(m=>m.uid);this.emit({type:'attack',source:c.id,target:aimed[0],targets:aimed,text:s.name,fx:spellFx(s)});this.mctx='spell';this.castDamage(c,s,stats.magicPower+stats.attack*.45,stats.crit);if(mo.again)this.castDamage(c,s,stats.magicPower+stats.attack*.45,stats.crit);this.mctx='';return;}const allies=s.target==='allAllies'||(s.kind==='buff'&&this.mech.buffsTeam(c))?livingTeam(this.state):s.target==='ally'?[livingTeam(this.state).sort((a,b)=>a.hp/characterStats(a,this.state).maxHp-b.hp/characterStats(b,this.state).maxHp)[0]]:[c];const healingMultiplier=(1+talentValue(c,'heal'))*this.mech.healMult(c,s.target==='allAllies');const buffPower=1+talentValue(c,'buffpow'),buffTime=1+talentValue(c,'buffdur'),shieldPower=1+talentValue(c,'shield');for(const ally of allies.filter(Boolean)){const received=1+talentValue(ally,'healrec');if(s.kind==='heal'){const before=ally.hp,wanted=Math.round(healAmount(stats.magicPower,s.power)*healingMultiplier*received);ally.hp=Math.min(characterStats(ally,this.state).maxHp,ally.hp+wanted);const amount=ally.hp-before;this.mech.afterHeal(c,ally,wanted,amount,s.target==='ally');this.mech.afterHealApplied(c,ally,amount);this.state.analyzer.healing+=amount;addCounter(c.profile,'healingDone',amount);this.emit({type:'heal',source:c.id,target:ally.id,value:amount,text:s.name});}else{addCounter(c.profile,'buffsApplied');ally.effects.push({id:`${s.id}-${this.nextUid()}`,type:s.kind==='regen'?'regen':s.kind==='shield'?'shield':s.power>.25?'buffAttack':'buffDefense',value:s.kind==='regen'?Math.round(healAmount(stats.magicPower,s.power)*healingMultiplier*received*this.mech.regenMult(c)):s.kind==='shield'?s.power*shieldPower:s.power*buffPower,remaining:(s.duration??5)*(s.kind==='regen'?1:s.kind==='shield'?(s.target==='allAllies'?this.mech.shieldDurMult(c):1):buffTime*this.mech.buffDuration(c,1)),source:c.id});if(s.kind==='shield'&&s.target==='self'&&ally===c)this.mech.shieldShared(c,s.power*shieldPower);}}if(s.kind==='buff'){this.mech.onBuffCast(c);this.mech.buffMana(c);}}
+  private basicAttack(c:Character){const weaponSkillNow=itemById(c.equipment.weapon??'')?.trains??CLASSES[c.classId].weaponSkill,order=this.runOn()?attackOrder(this.state,c,reachOf(c),weaponSkillNow==='ranged'):undefined,target=order?order[0]:livingMonsters(this.state)[0];if(!target)return;if(order&&weaponSkillNow==='ranged'&&allCovered(this.state,order))return;const stats=characterStats(c,this.state);const crit=Math.random()<stats.crit||this.mech.forceCritNow(c)||this.mech.critReady(c);const weapon=itemById(c.equipment.weapon??'');const skill=weapon?.trains??CLASSES[c.classId].weaponSkill;const skillBonus=1+(c.profile.proficiencies[skill].level+gearLevels(c,skill))*PROFICIENCY_LEVEL_DAMAGE;const styleBonus=skill==='melee'?talentValue(c,'melee'):skill==='ranged'?talentValue(c,'ranged'):0;const raw=Math.round(this.talentDamage(c,target,physicalDamage(stats.attack*skillBonus,MONSTERS[target.defId].defense,crit,this.critMultiplier(c))*(1+styleBonus))*((target.statuses?.frozen??0)>0?1+STATUS.frozenPhysicalBonus:1))+Math.round(this.mech.basicExtra(c));const damage=meleeInBackRow(c)?Math.max(1,Math.round(raw*MELEE_BACK_ROW_DAMAGE)):raw;c.profile.trainingFocus=skill;this.deliverBasic(c,target,damage,crit,skill);const after=this.mech.onBasic(c,target,damage);c.cooldowns.basic=after.haste?.05:1/Math.max(.2,stats.attackSpeed*(1+this.mech.aspdBonus(c)));this.emit({type:'attack',animation:'basic',weaponId:c.gear.weapon?.baseId??c.equipment.weapon,skill,source:c.id,target:target.uid,value:damage,text:crit?'CRÍTICO':'',...(this.runOn()&&skill==='ranged'?{shot:true}:{fx:basicFx(skill)})});if(after.repeat&&!this.repeating&&this.state.status==='running'){this.repeating=true;try{this.basicAttack(c);}finally{this.repeating=false;}}}
+  private cast(c:Character,s:NonNullable<ReturnType<typeof spellById>>){const mo=this.mech.onCast(c,s.id,s.kind==='damage',!!s.element&&s.element===elementFocus(c),s.target==='allEnemies');this.mel=s.element;c.mana-=mo.free?0:this.mech.castCost(c,s.mana,s);this.noCd=mo.noCd;this.trainCast(c,s);const stats=characterStats(c,this.state);if(s.kind==='damage'){const pool=this.foesFor(c),aimed=(s.target==='allEnemies'?pool:pool.slice(0,1)).map(m=>m.uid);this.emit({type:'attack',animation:'spell',source:c.id,target:aimed[0],targets:aimed,spellId:s.id,text:s.name,fx:spellFx(s)});this.mctx='spell';this.castDamage(c,s,stats.magicPower+stats.attack*.45,stats.crit);if(mo.again)this.castDamage(c,s,stats.magicPower+stats.attack*.45,stats.crit);this.mctx='';return;}const allies=s.target==='allAllies'||(s.kind==='buff'&&this.mech.buffsTeam(c))?livingTeam(this.state):s.target==='ally'?[livingTeam(this.state).sort((a,b)=>a.hp/characterStats(a,this.state).maxHp-b.hp/characterStats(b,this.state).maxHp)[0]]:[c];this.emit({type:'release',animation:'spell',source:c.id,target:allies[0]?.id,targets:allies.filter(Boolean).map(a=>a.id),spellId:s.id,fx:spellFx(s)});const healingMultiplier=(1+talentValue(c,'heal'))*this.mech.healMult(c,s.target==='allAllies');const buffPower=1+talentValue(c,'buffpow'),buffTime=1+talentValue(c,'buffdur'),shieldPower=1+talentValue(c,'shield');for(const ally of allies.filter(Boolean)){const received=1+talentValue(ally,'healrec');if(s.kind==='heal'){const before=ally.hp,wanted=Math.round(healAmount(stats.magicPower,s.power)*healingMultiplier*received);ally.hp=Math.min(characterStats(ally,this.state).maxHp,ally.hp+wanted);const amount=ally.hp-before;this.mech.afterHeal(c,ally,wanted,amount,s.target==='ally');this.mech.afterHealApplied(c,ally,amount);this.state.analyzer.healing+=amount;addCounter(c.profile,'healingDone',amount);this.emit({type:'heal',source:c.id,target:ally.id,value:amount,spellId:s.id,text:s.name});}else{addCounter(c.profile,'buffsApplied');ally.effects.push({id:`${s.id}-${this.nextUid()}`,type:s.kind==='regen'?'regen':s.kind==='shield'?'shield':s.power>.25?'buffAttack':'buffDefense',value:s.kind==='regen'?Math.round(healAmount(stats.magicPower,s.power)*healingMultiplier*received*this.mech.regenMult(c)):s.kind==='shield'?s.power*shieldPower:s.power*buffPower,remaining:(s.duration??5)*(s.kind==='regen'?1:s.kind==='shield'?(s.target==='allAllies'?this.mech.shieldDurMult(c):1):buffTime*this.mech.buffDuration(c,1)),source:c.id});if(s.kind==='shield'&&s.target==='self'&&ally===c)this.mech.shieldShared(c,s.power*shieldPower);}}if(s.kind==='buff'){this.mech.onBuffCast(c);this.mech.buffMana(c);}}
   /** Dano de magia: talentos, foco, afinidade elemental, crítico do Arcanista, status (Combustão/Congelado/Atordoado) e barreira do Criomante. */
   private castDamage(c:Character,s:NonNullable<ReturnType<typeof spellById>>,power:number,critStat:number){
     const path=c.profile.classPath,element=s.element;
@@ -419,7 +429,7 @@ export class GameEngine {
       const crit=critBonus>0&&Math.random()<critStat+critBonus;
       if(crit)damage*=this.critMultiplier(c,passiveBonus(path,'plasmaCritMult')||1.65);
       damage=Math.round(damage);
-      const alive=target.alive;this.hit(c,target,damage,crit);dealt+=damage;hitList.push(target);
+      const alive=target.alive;this.hit(c,target,damage,crit,false,s.id);dealt+=damage;hitList.push(target);
       if(!alive||!target.alive){continue;}
       if(s.burnStacks)this.applyBurn(target,s.burnStacks,c);
       if(element==='fire'&&Math.random()<passiveBonus(path,'burnOnFireHit'))this.applyBurn(target,1,c);
@@ -465,7 +475,7 @@ export class GameEngine {
   }
   private spellProficiency(c:Character,s:NonNullable<ReturnType<typeof spellById>>):ProficiencyId{const weapon=itemById(c.equipment.weapon??'')?.trains??CLASSES[c.classId].weaponSkill;if(s.kind==='heal'||s.kind==='regen'||weapon==='magic')return 'magic';return s.kind==='shield'?'defense':weapon;}
   private creditHealing(sourceId:string|undefined,amount:number){const healer=this.state.characters.find(x=>x.id===sourceId);if(healer)addCounter(healer.profile,'healingDone',amount);}
-  private hit(c:Character,target:GameState['monsters'][number],damage:number,crit=false,skipMech=false){if(!target.alive)return;const ctxBasic=this.mctx==='basic',ctxSpell=this.mctx==='spell';if(!skipMech){const o=this.mech.outgoing(c,target,{crit,basic:ctxBasic,spell:ctxSpell,element:ctxSpell?this.mel:undefined});damage=Math.round(damage*o.mult);crit=o.crit;}if(crit){addCounter(c.profile,'crits');if(MONSTERS[target.defId].boss)addCounter(c.profile,'bossCrits');}const fury=this.state.equippedCharms.includes('fury')?1.08:1;damage=Math.round(damage*fury);{const tel=this.telemetry,clk=this.state.run?.clock;if(clk!==undefined){tel.damage+=damage;tel.overkill+=Math.max(0,damage-target.hp);if(!tel.firstHit.has(target.uid))tel.firstHit.set(target.uid,clk);const o=tel.open;if(o&&!o.hit&&o.spawnedAt!==undefined){o.hit=true;tel.firstAttack.push(clk-o.spawnedAt);}}}target.hp=Math.max(0,target.hp-damage);this.state.analyzer.damage+=damage;this.state.analyzer.byCharacter[c.id]=(this.state.analyzer.byCharacter[c.id]??0)+damage;this.state.analyzer.byMonster[target.defId]=(this.state.analyzer.byMonster[target.defId]??0)+damage;this.emit({type:'damage',source:c.id,target:target.uid,value:damage});const steal=talentValue(c,'lifesteal');if(steal>0&&c.hp>0){const stats=characterStats(c,this.state),healed=Math.min(stats.maxHp-c.hp,damage*steal);if(healed>0){c.hp+=healed;this.state.analyzer.healing+=healed;}}if(!skipMech)this.mech.afterHit(c,target,damage,crit,{basic:ctxBasic,spell:ctxSpell,element:ctxSpell?this.mel:undefined});if(target.hp<=0&&target.alive)this.kill(target,c,crit);}
+  private hit(c:Character,target:GameState['monsters'][number],damage:number,crit=false,skipMech=false,spellId?:string){if(!target.alive)return;const ctxBasic=this.mctx==='basic',ctxSpell=this.mctx==='spell';if(!skipMech){const o=this.mech.outgoing(c,target,{crit,basic:ctxBasic,spell:ctxSpell,element:ctxSpell?this.mel:undefined});damage=Math.round(damage*o.mult);crit=o.crit;}if(crit){addCounter(c.profile,'crits');if(MONSTERS[target.defId].boss)addCounter(c.profile,'bossCrits');}const fury=this.state.equippedCharms.includes('fury')?1.08:1;damage=Math.round(damage*fury);{const tel=this.telemetry,clk=this.state.run?.clock;if(clk!==undefined){tel.damage+=damage;tel.overkill+=Math.max(0,damage-target.hp);if(!tel.firstHit.has(target.uid))tel.firstHit.set(target.uid,clk);const o=tel.open;if(o&&!o.hit&&o.spawnedAt!==undefined){o.hit=true;tel.firstAttack.push(clk-o.spawnedAt);}}}target.hp=Math.max(0,target.hp-damage);this.state.analyzer.damage+=damage;this.state.analyzer.byCharacter[c.id]=(this.state.analyzer.byCharacter[c.id]??0)+damage;this.state.analyzer.byMonster[target.defId]=(this.state.analyzer.byMonster[target.defId]??0)+damage;this.emit({type:'damage',source:c.id,target:target.uid,value:damage,critical:crit,spellId,fx:ctxBasic?basicFx(itemById(c.equipment.weapon??'')?.trains??CLASSES[c.classId].weaponSkill):undefined});const steal=talentValue(c,'lifesteal');if(steal>0&&c.hp>0){const stats=characterStats(c,this.state),healed=Math.min(stats.maxHp-c.hp,damage*steal);if(healed>0){c.hp+=healed;this.state.analyzer.healing+=healed;}}if(!skipMech)this.mech.afterHit(c,target,damage,crit,{basic:ctxBasic,spell:ctxSpell,element:ctxSpell?this.mel:undefined});if(target.hp<=0&&target.alive)this.kill(target,c,crit);}
   private kill(target:GameState['monsters'][number],killer?:Character,crit=false){target.alive=false;{const t0=this.telemetry.firstHit.get(target.uid);if(t0!==undefined&&this.state.run)this.telemetry.ttk[monsterKind(target.defId)].push((this.state.run.clock??0)-t0);this.telemetry.firstHit.delete(target.uid);}this.mech.onKill(killer,target,crit);const def=MONSTERS[target.defId];this.state.analyzer.kills[def.id]=(this.state.analyzer.kills[def.id]??0)+1;if(def.boss)this.state.analyzer.bosses++;const xpMult=this.state.equippedCharms.includes('wisdom')?1.12:1;const rwXp=target.xpMul??target.rewardMul??1,rwGold=target.goldMul??target.rewardMul??1,xp=Math.round(def.xp*xpMult*runtime.xpScale*rwXp);this.state.analyzer.xp+=xp;const gold=Math.round(randomInt(def.gold[0],def.gold[1])*(1+this.teamBest('gold'))*rwGold);{const stat=this.huntStat();stat.xp+=xp;stat.gold+=gold;if(def.boss)stat.bossKills++;}for(const c of this.state.team.map(id=>this.state.characters.find(x=>x.id===id)).filter(Boolean) as Character[]){gainExperience(c,Math.round(xp*(1+talentValue(c,'xp'))));addCounter(c.profile,'goldEarned',gold);if(def.boss)addCounter(c.profile,'bossKills');}this.state.gold+=gold;this.state.analyzer.gold+=gold;const lootMul=this.runOn()&&!def.boss?paceOf(this.state.huntId).loot:1;const drops=rollLoot(this.state,def,Math.random,(1+this.teamBest('drop'))*lootMul);this.dropGear(def,lootMul);const entry=this.state.codex[def.id]??={kills:0,discoveredLoot:[],claimed:[]};entry.kills++;for(const d of drops)if(!entry.discoveredLoot.includes(d.itemId))entry.discoveredLoot.push(d.itemId);this.state.codex[def.id]=entry;this.checkMilestones(entry);this.emit({type:'death',target:target.uid,text:`+${xp} XP · ${gold} ouro`});if(drops.length)this.emit({type:'drop',text:drops.map(d=>`${d.quantity}× ${itemById(d.itemId)?.name}`).join(', ')});if(!this.runOn()&&!livingMonsters(this.state).length){if(this.state.wavePending?.length)this.spawnBatch(Math.min(WAVE_CONFIG.batch,this.state.wavePending.length));else this.completeWave();}}
   private checkMilestones(entry:GameState['codex'][string]){for(const [i,n] of [10,50,200].entries())if(entry.kills>=n&&!entry.claimed.includes(n)){entry.claimed.push(n);this.state.charmPoints+=i+1;for(const charm of CHARMS)if(charm.milestone<=n&&!this.state.unlockedCharms.includes(charm.id))this.state.unlockedCharms.push(charm.id);}}
   /** Wave grande (Horda/Invasão): rolagens extras de equipamento e, na Invasão, ouro extra. Vale só se a wave foi realmente varrida. */

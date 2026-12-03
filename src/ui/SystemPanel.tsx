@@ -39,6 +39,8 @@ function Options() {
   return <div className="system-block"><h3>Opções</h3>
     <label className="kv"><span>Reduzir movimento</span><input type="checkbox" checked={options.reduceMotion} onChange={e => uiStore.setOption('reduceMotion', e.target.checked)} /></label>
     <label className="kv"><span>Pausar a caçada ao abrir menus</span><input type="checkbox" checked={options.pauseOnMenu} onChange={e => uiStore.setOption('pauseOnMenu', e.target.checked)} /></label>
+    <label className="kv"><span>Nova arte dos heróis (espada, arco e cajado)</span><input type="checkbox" checked={options.newHeroArt} onChange={e => uiStore.setOption('newHeroArt', e.target.checked)} /></label>
+    <p className="muted sm-t">Preserva suas cores. Formatos de cabelo, elmo, capa e equipamento ainda são representativos na arte nova; desligue para ver a aparência clássica completa.</p>
     <label className="kv"><span>Escala da interface</span><select value={options.scale} onChange={e => uiStore.setOption('scale', +e.target.value as 90 | 100 | 115)}><option value={90}>90%</option><option value={100}>100%</option><option value={115}>115%</option></select></label>
     <p className="muted sm-t">As opções ficam salvas neste navegador. O movimento também é reduzido automaticamente se o sistema pedir (prefers-reduced-motion).</p></div>;
 }

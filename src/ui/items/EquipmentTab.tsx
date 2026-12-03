@@ -8,6 +8,7 @@ import { gearBase, groupGear, handsConflict } from '../../game/systems/gear';
 import { characterStats } from '../../game/systems/progression';
 import { statNames, statValue } from '../format';
 import { Icon } from '../components/Icon';
+import { Avatar } from '../components/Avatar';
 import { ItemIcon } from './ItemIcon';
 import { DeltaChips, ItemDetail, ItemSlot, rarityStyle } from './parts';
 import { equippedView, viewFromGear, viewFromItem, type ItemView } from './itemView';
@@ -60,7 +61,7 @@ export function EquipmentTab({ state, character }: { state: GameState; character
   const swapCount = candidatesFor(state, character, slot).length;
   return <div className="it-equip">
     <div className="it-col">
-      <div className="it-doll pk-panel studs" role="group" aria-label="Equipamento">{(Object.keys(DOLL) as Slot[]).map(s =>
+      <div className="it-doll pk-panel studs" role="group" aria-label="Equipamento"><div className="it-stage it-hero-preview"><Avatar character={character} size={94}/><small>Visual da arma</small></div>{(Object.keys(DOLL) as Slot[]).map(s =>
         <div key={s} style={{ gridColumn: DOLL[s][0], gridRow: DOLL[s][1] }}><ItemSlot slot={s} view={views[s]} selected={slot === s} warn={s === 'offhand' && !!conflict} onSelect={() => setSlot(s)} /></div>)}</div>
       {weapon && <div className="it-warnbar">{conflict ? `⚠ ${conflict}` : `${weapon.name} ocupa ${weapon.hands ?? 1} ${(weapon.hands ?? 1) === 1 ? 'mão' : 'mãos'}. Armas de 2 mãos bloqueiam a mão secundária.`}</div>}
     </div>

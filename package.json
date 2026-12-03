@@ -1,24 +1,25 @@
 {
-  "name": "template-react-ts",
-  "description": "A Phaser 3 TypeScript project template that demonstrates React communication and uses Vite for bundling.",
-  "version": "1.1.0",
+  "name": "tiny-dungeon",
+  "description": "RPG idle tático de fantasia sombria em pixel art.",
+  "version": "0.10.0-alpha.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/phaserjs/template-react-ts.git"
+    "url": "git+https://github.com/Freyakazoide/tiny-dungeon.git"
   },
   "author": "Phaser Studio <support@phaser.io> (https://phaser.io/)",
   "license": "MIT",
   "licenseUrl": "http://www.opensource.org/licenses/mit-license.php",
   "bugs": {
-    "url": "https://github.com/phaserjs/template-react-ts/issues"
+    "url": "https://github.com/Freyakazoide/tiny-dungeon/issues"
   },
-  "homepage": "https://github.com/phaserjs/template-react-ts#readme",
+  "homepage": "https://github.com/Freyakazoide/tiny-dungeon#readme",
   "keywords": [
     "phaser",
-    "phaser3",
     "react",
-    "vite",
-    "typescript"
+    "typescript",
+    "idle-rpg",
+    "dungeon",
+    "pixel-art"
   ],
   "scripts": {
     "dev": "node log.js dev & vite --config vite/config.dev.mjs",
@@ -26,7 +27,8 @@
     "dev-nolog": "vite --config vite/config.dev.mjs",
     "build-nolog": "vite build --config vite/config.prod.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "dexie": "^4.2.0",
@@ -54,5 +56,6 @@
     "typescript-eslint": "^8.26.1",
     "vite": "^6.3.1",
     "vitest": "^3.2.4"
-  }
+  },
+  "private": true
 }

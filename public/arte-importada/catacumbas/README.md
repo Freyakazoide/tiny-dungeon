@@ -1,0 +1,1 @@
+Tiles nativos de 32×32 e props de 32×48 derivados de arte conceitual gerada para Tiny Dungeon. A geometria das Catacumbas permanece procedural. Arte estática com luz embutida; luz dinâmica não incluída. Veja docs/arte-importada.md.

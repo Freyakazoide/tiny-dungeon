@@ -121,3 +121,25 @@ export function playAttackFx(scene: Scene, kind: FxKind, from: ArenaPoint, to: A
   else if (kind === 'arrow') arrow(scene, from, to);
   else SPELLS[kind](scene, from, to);
 }
+
+/** Release imediato. Sem simular voo em magia cujo dano já foi aplicado pelo motor. */
+export function playReleaseFx(scene:Scene,kind:FxKind,from:ArenaPoint,to?:ArenaPoint,preannounced=false){
+  const p=FX_PALETTE[kind];
+  if(kind==='slash'&&to&&!preannounced){
+    const angle=Math.atan2(to.y-from.y,to.x-from.x),g=scene.add.graphics({x:to.x,y:to.y}).setDepth(12).setRotation(angle);
+    g.lineStyle(3,p.light,.9);g.beginPath();g.arc(0,0,18,-.95,.95);g.strokePath();
+    fade(scene,g,{alpha:0,scale:1.15},150,()=>g.destroy());return;
+  }
+  const origin=to??from;
+  const g=scene.add.graphics().setDepth(12);
+  if(to&&Math.hypot(to.x-from.x,to.y-from.y)>5){g.lineStyle(kind==='arrow'?2:3,p.core,.65);g.lineBetween(from.x,from.y,to.x,to.y);}
+  g.lineStyle(2,p.light,.9);g.strokeCircle(origin.x,origin.y,kind==='physical'?12:9);
+  fade(scene,g,{alpha:0},140,()=>g.destroy());
+}
+/** O brilho de impacto só é disparado pelo evento damage com valor positivo. */
+export function playImpactFx(scene:Scene,at:ArenaPoint){
+  const g=scene.add.graphics({x:at.x,y:at.y}).setDepth(13);
+  g.lineStyle(2,0xffe3bd,.8);
+  for(const a of [-2.4,-.8,.8,2.4])g.lineBetween(Math.cos(a)*5,Math.sin(a)*5,Math.cos(a)*12,Math.sin(a)*12);
+  fade(scene,g,{alpha:0,scale:1.25},115,()=>g.destroy());
+}

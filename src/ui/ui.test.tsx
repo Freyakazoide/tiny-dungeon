@@ -268,3 +268,17 @@ describe('Helper: movimentação no corredor', () => {
     expect(gameStore.getSnapshot().characters[1].helper.ai?.hold).toBe(6);
   });
 });
+
+
+describe('10.4A — shell medieval',()=>{
+ it('grupo exibe retratos, vitais numéricos e mantém navegação da ficha',async()=>{
+  render(<App/>);const group=screen.getByRole('contentinfo',{name:'Equipe'});const cards=within(group).getAllByRole('button');expect(cards.length).toBe(3);
+  for(const card of cards){expect(card.querySelector('.party-portrait img')).toBeTruthy();expect(within(card).getByText('HP')).toBeTruthy();expect(within(card).getByText('MP')).toBeTruthy();expect(within(card).getByText('XP')).toBeTruthy();}
+  await userEvent.setup().click(cards[0]);expect(screen.getByRole('dialog',{name:'Personagem'})).toBeTruthy();expect(screen.getByTestId('map')).toBeTruthy();
+ });
+ it('painel da sessão recolhe e reabre sem desmontar arena',async()=>{
+  render(<App/>);const toggle=within(screen.getByRole('complementary',{name:'Sessão'})).getByRole('button',{name:'Sessão'});const user=userEvent.setup();
+  if(toggle.getAttribute('aria-expanded')==='true')await user.click(toggle);
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');await user.click(toggle);expect(toggle.getAttribute('aria-expanded')).toBe('true');expect(screen.getByTestId('map')).toBeTruthy();
+ });
+});

@@ -1,4 +1,5 @@
 import type { Scene } from 'phaser';
+import { ensureSpriteAtlas,releaseSpriteAtlas } from './atlasTextures';
 import { CHARACTER_ANIMATION_FPS } from '../assets';
 import { HUNTS } from '../data/hunts';
 import { ART } from './data';
@@ -50,14 +51,17 @@ export function ensureArtTextures(scene: Scene) {
   for (const [id, grid] of Object.entries(ART.obstacles)) addCanvas(scene, obstacleTexture(id), rasterToCanvas(rasterize(outline(toPixels(grid, ART.palette)))));
   for (const hunt of HUNTS) addCanvas(scene, mapTexture(hunt.id), rasterToCanvas(mapRaster(hunt.id, hunt.color)));
   for (const hunt of HUNTS) for (const kind of CELL_KINDS) addCanvas(scene, cellTexture(hunt.id, kind), rasterToCanvas(cellRaster(hunt.id, hunt.color, CELL_TILES[kind], undefined, kind === 'fill' ? .38 : 1)));
-  for (const m of ART.meta.filter(m => m.tipo === 'monstro')) for (const dir of DIRECTIONS) for (const pose of [1, 2] as const)
-    addCanvas(scene, monsterTexture(m.id, dir, pose), rasterToCanvas(frameRaster('monstros', m.id, dir, pose)));
+  for (const m of ART.meta.filter(m => m.tipo === 'monstro')) {
+    for (const dir of DIRECTIONS) for (const pose of [1, 2] as const) addCanvas(scene, monsterTexture(m.id, dir, pose), rasterToCanvas(frameRaster('monstros', m.id, dir, pose)));
+    ensureSpriteAtlas(scene,{kind:'monstros',id:m.id});
+  }
 }
 
 /** Aparências vivas (LRU): ao passar de MAX_LOOKS remove as mais antigas que não estão em uso. */
-const live = new Map<string, Look>();
+const liveByManager = new WeakMap<Scene['textures'],Map<string,Look>>();
 export function ensureLookTextures(scene: Scene, rawLook: Partial<Look>, inUse: ReadonlySet<string> = new Set()): Look {
-  const look = normalizeLook(rawLook), key = lookKey(look);
+  const look = normalizeLook(rawLook), key = lookKey(look),live=liveByManager.get(scene.textures)??new Map<string,Look>();
+  liveByManager.set(scene.textures,live);
   if (live.has(key)) { live.delete(key); live.set(key, look); }
   else {
     live.set(key, look);
@@ -70,9 +74,10 @@ export function ensureLookTextures(scene: Scene, rawLook: Partial<Look>, inUse: 
   for (const [oldKey, oldLook] of live) {
     if (live.size <= MAX_LOOKS) break;
     if (oldKey === key || inUse.has(oldKey)) continue;
-    live.delete(oldKey);
+    live.delete(oldKey);releaseSpriteAtlas(scene,{kind:'personagens',id:oldLook.body,look:oldLook});
     for (const dir of DIRECTIONS) { scene.anims.remove(characterWalkAnim(oldLook, dir)); for (const pose of [1, 2] as const) scene.textures.remove(characterTexture(oldLook, dir, pose)); }
   }
+  ensureSpriteAtlas(scene,{kind:'personagens',id:look.body,look});
   return look;
 }
 export const artScale = ART_SCALE;

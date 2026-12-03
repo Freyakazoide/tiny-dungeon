@@ -1,0 +1,2889 @@
+{
+  "version": 1,
+  "width": 384,
+  "height": 912,
+  "frames": [
+    {
+      "id": "down_idle_0",
+      "direction": "down",
+      "x": 0,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_idle_1",
+      "direction": "down",
+      "x": 48,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_idle_2",
+      "direction": "down",
+      "x": 96,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_idle_3",
+      "direction": "down",
+      "x": 144,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_idle_0",
+      "direction": "left",
+      "x": 192,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_idle_1",
+      "direction": "left",
+      "x": 240,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_idle_2",
+      "direction": "left",
+      "x": 288,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_idle_3",
+      "direction": "left",
+      "x": 336,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_idle_0",
+      "direction": "right",
+      "x": 0,
+      "y": 48,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_idle_1",
+      "direction": "right",
+      "x": 48,
+      "y": 48,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_idle_2",
+      "direction": "right",
+      "x": 96,
+      "y": 48,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_idle_3",
+      "direction": "right",
+      "x": 144,
+      "y": 48,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_idle_0",
+      "direction": "up",
+      "x": 192,
+      "y": 48,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_idle_1",
+      "direction": "up",
+      "x": 240,
+      "y": 48,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_idle_2",
+      "direction": "up",
+      "x": 288,
+      "y": 48,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_idle_3",
+      "direction": "up",
+      "x": 336,
+      "y": 48,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_walk_0",
+      "direction": "down",
+      "x": 0,
+      "y": 96,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_walk_1",
+      "direction": "down",
+      "x": 48,
+      "y": 96,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_walk_2",
+      "direction": "down",
+      "x": 96,
+      "y": 96,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_walk_3",
+      "direction": "down",
+      "x": 144,
+      "y": 96,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_walk_4",
+      "direction": "down",
+      "x": 192,
+      "y": 96,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_walk_5",
+      "direction": "down",
+      "x": 240,
+      "y": 96,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_walk_0",
+      "direction": "left",
+      "x": 288,
+      "y": 96,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_walk_1",
+      "direction": "left",
+      "x": 336,
+      "y": 96,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_walk_2",
+      "direction": "left",
+      "x": 0,
+      "y": 144,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_walk_3",
+      "direction": "left",
+      "x": 48,
+      "y": 144,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_walk_4",
+      "direction": "left",
+      "x": 96,
+      "y": 144,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_walk_5",
+      "direction": "left",
+      "x": 144,
+      "y": 144,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_walk_0",
+      "direction": "right",
+      "x": 192,
+      "y": 144,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_walk_1",
+      "direction": "right",
+      "x": 240,
+      "y": 144,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_walk_2",
+      "direction": "right",
+      "x": 288,
+      "y": 144,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_walk_3",
+      "direction": "right",
+      "x": 336,
+      "y": 144,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_walk_4",
+      "direction": "right",
+      "x": 0,
+      "y": 192,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_walk_5",
+      "direction": "right",
+      "x": 48,
+      "y": 192,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_walk_0",
+      "direction": "up",
+      "x": 96,
+      "y": 192,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_walk_1",
+      "direction": "up",
+      "x": 144,
+      "y": 192,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_walk_2",
+      "direction": "up",
+      "x": 192,
+      "y": 192,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_walk_3",
+      "direction": "up",
+      "x": 240,
+      "y": 192,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_walk_4",
+      "direction": "up",
+      "x": 288,
+      "y": 192,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_walk_5",
+      "direction": "up",
+      "x": 336,
+      "y": 192,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_windup_0",
+      "direction": "down",
+      "x": 0,
+      "y": 240,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_windup_1",
+      "direction": "down",
+      "x": 48,
+      "y": 240,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_windup_2",
+      "direction": "down",
+      "x": 96,
+      "y": 240,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_windup_0",
+      "direction": "left",
+      "x": 144,
+      "y": 240,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_windup_1",
+      "direction": "left",
+      "x": 192,
+      "y": 240,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_windup_2",
+      "direction": "left",
+      "x": 240,
+      "y": 240,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_windup_0",
+      "direction": "right",
+      "x": 288,
+      "y": 240,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_windup_1",
+      "direction": "right",
+      "x": 336,
+      "y": 240,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_windup_2",
+      "direction": "right",
+      "x": 0,
+      "y": 288,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_windup_0",
+      "direction": "up",
+      "x": 48,
+      "y": 288,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_windup_1",
+      "direction": "up",
+      "x": 96,
+      "y": 288,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_windup_2",
+      "direction": "up",
+      "x": 144,
+      "y": 288,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_attack_0",
+      "direction": "down",
+      "x": 192,
+      "y": 288,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_attack_1",
+      "direction": "down",
+      "x": 240,
+      "y": 288,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_attack_2",
+      "direction": "down",
+      "x": 288,
+      "y": 288,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_attack_0",
+      "direction": "left",
+      "x": 336,
+      "y": 288,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_attack_1",
+      "direction": "left",
+      "x": 0,
+      "y": 336,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_attack_2",
+      "direction": "left",
+      "x": 48,
+      "y": 336,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_attack_0",
+      "direction": "right",
+      "x": 96,
+      "y": 336,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_attack_1",
+      "direction": "right",
+      "x": 144,
+      "y": 336,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_attack_2",
+      "direction": "right",
+      "x": 192,
+      "y": 336,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_attack_0",
+      "direction": "up",
+      "x": 240,
+      "y": 336,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_attack_1",
+      "direction": "up",
+      "x": 288,
+      "y": 336,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_attack_2",
+      "direction": "up",
+      "x": 336,
+      "y": 336,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_recovery_0",
+      "direction": "down",
+      "x": 0,
+      "y": 384,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_recovery_1",
+      "direction": "down",
+      "x": 48,
+      "y": 384,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_recovery_2",
+      "direction": "down",
+      "x": 96,
+      "y": 384,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_recovery_0",
+      "direction": "left",
+      "x": 144,
+      "y": 384,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_recovery_1",
+      "direction": "left",
+      "x": 192,
+      "y": 384,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_recovery_2",
+      "direction": "left",
+      "x": 240,
+      "y": 384,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_recovery_0",
+      "direction": "right",
+      "x": 288,
+      "y": 384,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_recovery_1",
+      "direction": "right",
+      "x": 336,
+      "y": 384,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_recovery_2",
+      "direction": "right",
+      "x": 0,
+      "y": 432,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_recovery_0",
+      "direction": "up",
+      "x": 48,
+      "y": 432,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_recovery_1",
+      "direction": "up",
+      "x": 96,
+      "y": 432,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_recovery_2",
+      "direction": "up",
+      "x": 144,
+      "y": 432,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_hit_0",
+      "direction": "down",
+      "x": 192,
+      "y": 432,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_hit_1",
+      "direction": "down",
+      "x": 240,
+      "y": 432,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_hit_2",
+      "direction": "down",
+      "x": 288,
+      "y": 432,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_hit_0",
+      "direction": "left",
+      "x": 336,
+      "y": 432,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_hit_1",
+      "direction": "left",
+      "x": 0,
+      "y": 480,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_hit_2",
+      "direction": "left",
+      "x": 48,
+      "y": 480,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_hit_0",
+      "direction": "right",
+      "x": 96,
+      "y": 480,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_hit_1",
+      "direction": "right",
+      "x": 144,
+      "y": 480,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_hit_2",
+      "direction": "right",
+      "x": 192,
+      "y": 480,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_hit_0",
+      "direction": "up",
+      "x": 240,
+      "y": 480,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_hit_1",
+      "direction": "up",
+      "x": 288,
+      "y": 480,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_hit_2",
+      "direction": "up",
+      "x": 336,
+      "y": 480,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_guard_0",
+      "direction": "down",
+      "x": 0,
+      "y": 528,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_guard_1",
+      "direction": "down",
+      "x": 48,
+      "y": 528,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_guard_2",
+      "direction": "down",
+      "x": 96,
+      "y": 528,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_guard_0",
+      "direction": "left",
+      "x": 144,
+      "y": 528,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_guard_1",
+      "direction": "left",
+      "x": 192,
+      "y": 528,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_guard_2",
+      "direction": "left",
+      "x": 240,
+      "y": 528,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_guard_0",
+      "direction": "right",
+      "x": 288,
+      "y": 528,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_guard_1",
+      "direction": "right",
+      "x": 336,
+      "y": 528,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_guard_2",
+      "direction": "right",
+      "x": 0,
+      "y": 576,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_guard_0",
+      "direction": "up",
+      "x": 48,
+      "y": 576,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_guard_1",
+      "direction": "up",
+      "x": 96,
+      "y": 576,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_guard_2",
+      "direction": "up",
+      "x": 144,
+      "y": 576,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_evade_0",
+      "direction": "down",
+      "x": 192,
+      "y": 576,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_evade_1",
+      "direction": "down",
+      "x": 240,
+      "y": 576,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_evade_2",
+      "direction": "down",
+      "x": 288,
+      "y": 576,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_evade_3",
+      "direction": "down",
+      "x": 336,
+      "y": 576,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_evade_0",
+      "direction": "left",
+      "x": 0,
+      "y": 624,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_evade_1",
+      "direction": "left",
+      "x": 48,
+      "y": 624,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_evade_2",
+      "direction": "left",
+      "x": 96,
+      "y": 624,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_evade_3",
+      "direction": "left",
+      "x": 144,
+      "y": 624,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_evade_0",
+      "direction": "right",
+      "x": 192,
+      "y": 624,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_evade_1",
+      "direction": "right",
+      "x": 240,
+      "y": 624,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_evade_2",
+      "direction": "right",
+      "x": 288,
+      "y": 624,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_evade_3",
+      "direction": "right",
+      "x": 336,
+      "y": 624,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_evade_0",
+      "direction": "up",
+      "x": 0,
+      "y": 672,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_evade_1",
+      "direction": "up",
+      "x": 48,
+      "y": 672,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_evade_2",
+      "direction": "up",
+      "x": 96,
+      "y": 672,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_evade_3",
+      "direction": "up",
+      "x": 144,
+      "y": 672,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_death_0",
+      "direction": "down",
+      "x": 192,
+      "y": 672,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_death_1",
+      "direction": "down",
+      "x": 240,
+      "y": 672,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_death_2",
+      "direction": "down",
+      "x": 288,
+      "y": 672,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_death_3",
+      "direction": "down",
+      "x": 336,
+      "y": 672,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_death_0",
+      "direction": "left",
+      "x": 0,
+      "y": 720,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_death_1",
+      "direction": "left",
+      "x": 48,
+      "y": 720,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_death_2",
+      "direction": "left",
+      "x": 96,
+      "y": 720,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_death_3",
+      "direction": "left",
+      "x": 144,
+      "y": 720,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_death_0",
+      "direction": "right",
+      "x": 192,
+      "y": 720,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_death_1",
+      "direction": "right",
+      "x": 240,
+      "y": 720,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_death_2",
+      "direction": "right",
+      "x": 288,
+      "y": 720,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_death_3",
+      "direction": "right",
+      "x": 336,
+      "y": 720,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_death_0",
+      "direction": "up",
+      "x": 0,
+      "y": 768,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_death_1",
+      "direction": "up",
+      "x": 48,
+      "y": 768,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_death_2",
+      "direction": "up",
+      "x": 96,
+      "y": 768,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_death_3",
+      "direction": "up",
+      "x": 144,
+      "y": 768,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_revive_0",
+      "direction": "down",
+      "x": 192,
+      "y": 768,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_revive_1",
+      "direction": "down",
+      "x": 240,
+      "y": 768,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_revive_2",
+      "direction": "down",
+      "x": 288,
+      "y": 768,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "down_revive_3",
+      "direction": "down",
+      "x": 336,
+      "y": 768,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_revive_0",
+      "direction": "left",
+      "x": 0,
+      "y": 816,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_revive_1",
+      "direction": "left",
+      "x": 48,
+      "y": 816,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_revive_2",
+      "direction": "left",
+      "x": 96,
+      "y": 816,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "left_revive_3",
+      "direction": "left",
+      "x": 144,
+      "y": 816,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_revive_0",
+      "direction": "right",
+      "x": 192,
+      "y": 816,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_revive_1",
+      "direction": "right",
+      "x": 240,
+      "y": 816,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_revive_2",
+      "direction": "right",
+      "x": 288,
+      "y": 816,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "right_revive_3",
+      "direction": "right",
+      "x": 336,
+      "y": 816,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_revive_0",
+      "direction": "up",
+      "x": 0,
+      "y": 864,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_revive_1",
+      "direction": "up",
+      "x": 48,
+      "y": 864,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_revive_2",
+      "direction": "up",
+      "x": 96,
+      "y": 864,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    },
+    {
+      "id": "up_revive_3",
+      "direction": "up",
+      "x": 144,
+      "y": 864,
+      "w": 48,
+      "h": 48,
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "authored": true
+    }
+  ],
+  "clips": [
+    {
+      "id": "down:idle:sword",
+      "direction": "down",
+      "phase": "idle",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "down_idle_0",
+          "ms": 300
+        },
+        {
+          "frame": "down_idle_1",
+          "ms": 300
+        },
+        {
+          "frame": "down_idle_2",
+          "ms": 300
+        },
+        {
+          "frame": "down_idle_3",
+          "ms": 300
+        }
+      ]
+    },
+    {
+      "id": "left:idle:sword",
+      "direction": "left",
+      "phase": "idle",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "left_idle_0",
+          "ms": 300
+        },
+        {
+          "frame": "left_idle_1",
+          "ms": 300
+        },
+        {
+          "frame": "left_idle_2",
+          "ms": 300
+        },
+        {
+          "frame": "left_idle_3",
+          "ms": 300
+        }
+      ]
+    },
+    {
+      "id": "right:idle:sword",
+      "direction": "right",
+      "phase": "idle",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "right_idle_0",
+          "ms": 300
+        },
+        {
+          "frame": "right_idle_1",
+          "ms": 300
+        },
+        {
+          "frame": "right_idle_2",
+          "ms": 300
+        },
+        {
+          "frame": "right_idle_3",
+          "ms": 300
+        }
+      ]
+    },
+    {
+      "id": "up:idle:sword",
+      "direction": "up",
+      "phase": "idle",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "up_idle_0",
+          "ms": 300
+        },
+        {
+          "frame": "up_idle_1",
+          "ms": 300
+        },
+        {
+          "frame": "up_idle_2",
+          "ms": 300
+        },
+        {
+          "frame": "up_idle_3",
+          "ms": 300
+        }
+      ]
+    },
+    {
+      "id": "down:walk:sword",
+      "direction": "down",
+      "phase": "walk",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "down_walk_0",
+          "ms": 42
+        },
+        {
+          "frame": "down_walk_1",
+          "ms": 42
+        },
+        {
+          "frame": "down_walk_2",
+          "ms": 42
+        },
+        {
+          "frame": "down_walk_3",
+          "ms": 42
+        },
+        {
+          "frame": "down_walk_4",
+          "ms": 42
+        },
+        {
+          "frame": "down_walk_5",
+          "ms": 42
+        }
+      ]
+    },
+    {
+      "id": "left:walk:sword",
+      "direction": "left",
+      "phase": "walk",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "left_walk_0",
+          "ms": 42
+        },
+        {
+          "frame": "left_walk_1",
+          "ms": 42
+        },
+        {
+          "frame": "left_walk_2",
+          "ms": 42
+        },
+        {
+          "frame": "left_walk_3",
+          "ms": 42
+        },
+        {
+          "frame": "left_walk_4",
+          "ms": 42
+        },
+        {
+          "frame": "left_walk_5",
+          "ms": 42
+        }
+      ]
+    },
+    {
+      "id": "right:walk:sword",
+      "direction": "right",
+      "phase": "walk",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "right_walk_0",
+          "ms": 42
+        },
+        {
+          "frame": "right_walk_1",
+          "ms": 42
+        },
+        {
+          "frame": "right_walk_2",
+          "ms": 42
+        },
+        {
+          "frame": "right_walk_3",
+          "ms": 42
+        },
+        {
+          "frame": "right_walk_4",
+          "ms": 42
+        },
+        {
+          "frame": "right_walk_5",
+          "ms": 42
+        }
+      ]
+    },
+    {
+      "id": "up:walk:sword",
+      "direction": "up",
+      "phase": "walk",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "up_walk_0",
+          "ms": 42
+        },
+        {
+          "frame": "up_walk_1",
+          "ms": 42
+        },
+        {
+          "frame": "up_walk_2",
+          "ms": 42
+        },
+        {
+          "frame": "up_walk_3",
+          "ms": 42
+        },
+        {
+          "frame": "up_walk_4",
+          "ms": 42
+        },
+        {
+          "frame": "up_walk_5",
+          "ms": 42
+        }
+      ]
+    },
+    {
+      "id": "down:windup:sword",
+      "direction": "down",
+      "phase": "windup",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_windup_0",
+          "ms": 70
+        },
+        {
+          "frame": "down_windup_1",
+          "ms": 70
+        },
+        {
+          "frame": "down_windup_2",
+          "ms": 70
+        }
+      ]
+    },
+    {
+      "id": "left:windup:sword",
+      "direction": "left",
+      "phase": "windup",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_windup_0",
+          "ms": 70
+        },
+        {
+          "frame": "left_windup_1",
+          "ms": 70
+        },
+        {
+          "frame": "left_windup_2",
+          "ms": 70
+        }
+      ]
+    },
+    {
+      "id": "right:windup:sword",
+      "direction": "right",
+      "phase": "windup",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_windup_0",
+          "ms": 70
+        },
+        {
+          "frame": "right_windup_1",
+          "ms": 70
+        },
+        {
+          "frame": "right_windup_2",
+          "ms": 70
+        }
+      ]
+    },
+    {
+      "id": "up:windup:sword",
+      "direction": "up",
+      "phase": "windup",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_windup_0",
+          "ms": 70
+        },
+        {
+          "frame": "up_windup_1",
+          "ms": 70
+        },
+        {
+          "frame": "up_windup_2",
+          "ms": 70
+        }
+      ]
+    },
+    {
+      "id": "down:attack:sword",
+      "direction": "down",
+      "phase": "attack",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_attack_0",
+          "ms": 25
+        },
+        {
+          "frame": "down_attack_1",
+          "ms": 25
+        },
+        {
+          "frame": "down_attack_2",
+          "ms": 25
+        }
+      ]
+    },
+    {
+      "id": "left:attack:sword",
+      "direction": "left",
+      "phase": "attack",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_attack_0",
+          "ms": 25
+        },
+        {
+          "frame": "left_attack_1",
+          "ms": 25
+        },
+        {
+          "frame": "left_attack_2",
+          "ms": 25
+        }
+      ]
+    },
+    {
+      "id": "right:attack:sword",
+      "direction": "right",
+      "phase": "attack",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_attack_0",
+          "ms": 25
+        },
+        {
+          "frame": "right_attack_1",
+          "ms": 25
+        },
+        {
+          "frame": "right_attack_2",
+          "ms": 25
+        }
+      ]
+    },
+    {
+      "id": "up:attack:sword",
+      "direction": "up",
+      "phase": "attack",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_attack_0",
+          "ms": 25
+        },
+        {
+          "frame": "up_attack_1",
+          "ms": 25
+        },
+        {
+          "frame": "up_attack_2",
+          "ms": 25
+        }
+      ]
+    },
+    {
+      "id": "down:recovery:sword",
+      "direction": "down",
+      "phase": "recovery",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_recovery_0",
+          "ms": 48
+        },
+        {
+          "frame": "down_recovery_1",
+          "ms": 48
+        },
+        {
+          "frame": "down_recovery_2",
+          "ms": 48
+        }
+      ]
+    },
+    {
+      "id": "left:recovery:sword",
+      "direction": "left",
+      "phase": "recovery",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_recovery_0",
+          "ms": 48
+        },
+        {
+          "frame": "left_recovery_1",
+          "ms": 48
+        },
+        {
+          "frame": "left_recovery_2",
+          "ms": 48
+        }
+      ]
+    },
+    {
+      "id": "right:recovery:sword",
+      "direction": "right",
+      "phase": "recovery",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_recovery_0",
+          "ms": 48
+        },
+        {
+          "frame": "right_recovery_1",
+          "ms": 48
+        },
+        {
+          "frame": "right_recovery_2",
+          "ms": 48
+        }
+      ]
+    },
+    {
+      "id": "up:recovery:sword",
+      "direction": "up",
+      "phase": "recovery",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_recovery_0",
+          "ms": 48
+        },
+        {
+          "frame": "up_recovery_1",
+          "ms": 48
+        },
+        {
+          "frame": "up_recovery_2",
+          "ms": 48
+        }
+      ]
+    },
+    {
+      "id": "down:hit:sword",
+      "direction": "down",
+      "phase": "hit",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_hit_0",
+          "ms": 45
+        },
+        {
+          "frame": "down_hit_1",
+          "ms": 45
+        },
+        {
+          "frame": "down_hit_2",
+          "ms": 45
+        }
+      ]
+    },
+    {
+      "id": "left:hit:sword",
+      "direction": "left",
+      "phase": "hit",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_hit_0",
+          "ms": 45
+        },
+        {
+          "frame": "left_hit_1",
+          "ms": 45
+        },
+        {
+          "frame": "left_hit_2",
+          "ms": 45
+        }
+      ]
+    },
+    {
+      "id": "right:hit:sword",
+      "direction": "right",
+      "phase": "hit",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_hit_0",
+          "ms": 45
+        },
+        {
+          "frame": "right_hit_1",
+          "ms": 45
+        },
+        {
+          "frame": "right_hit_2",
+          "ms": 45
+        }
+      ]
+    },
+    {
+      "id": "up:hit:sword",
+      "direction": "up",
+      "phase": "hit",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_hit_0",
+          "ms": 45
+        },
+        {
+          "frame": "up_hit_1",
+          "ms": 45
+        },
+        {
+          "frame": "up_hit_2",
+          "ms": 45
+        }
+      ]
+    },
+    {
+      "id": "down:guard:sword",
+      "direction": "down",
+      "phase": "guard",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_guard_0",
+          "ms": 73
+        },
+        {
+          "frame": "down_guard_1",
+          "ms": 73
+        },
+        {
+          "frame": "down_guard_2",
+          "ms": 73
+        }
+      ]
+    },
+    {
+      "id": "left:guard:sword",
+      "direction": "left",
+      "phase": "guard",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_guard_0",
+          "ms": 73
+        },
+        {
+          "frame": "left_guard_1",
+          "ms": 73
+        },
+        {
+          "frame": "left_guard_2",
+          "ms": 73
+        }
+      ]
+    },
+    {
+      "id": "right:guard:sword",
+      "direction": "right",
+      "phase": "guard",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_guard_0",
+          "ms": 73
+        },
+        {
+          "frame": "right_guard_1",
+          "ms": 73
+        },
+        {
+          "frame": "right_guard_2",
+          "ms": 73
+        }
+      ]
+    },
+    {
+      "id": "up:guard:sword",
+      "direction": "up",
+      "phase": "guard",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_guard_0",
+          "ms": 73
+        },
+        {
+          "frame": "up_guard_1",
+          "ms": 73
+        },
+        {
+          "frame": "up_guard_2",
+          "ms": 73
+        }
+      ]
+    },
+    {
+      "id": "down:evade:sword",
+      "direction": "down",
+      "phase": "evade",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "down_evade_0",
+          "ms": 75
+        },
+        {
+          "frame": "down_evade_1",
+          "ms": 75
+        },
+        {
+          "frame": "down_evade_2",
+          "ms": 75
+        },
+        {
+          "frame": "down_evade_3",
+          "ms": 75
+        }
+      ]
+    },
+    {
+      "id": "left:evade:sword",
+      "direction": "left",
+      "phase": "evade",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "left_evade_0",
+          "ms": 75
+        },
+        {
+          "frame": "left_evade_1",
+          "ms": 75
+        },
+        {
+          "frame": "left_evade_2",
+          "ms": 75
+        },
+        {
+          "frame": "left_evade_3",
+          "ms": 75
+        }
+      ]
+    },
+    {
+      "id": "right:evade:sword",
+      "direction": "right",
+      "phase": "evade",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "right_evade_0",
+          "ms": 75
+        },
+        {
+          "frame": "right_evade_1",
+          "ms": 75
+        },
+        {
+          "frame": "right_evade_2",
+          "ms": 75
+        },
+        {
+          "frame": "right_evade_3",
+          "ms": 75
+        }
+      ]
+    },
+    {
+      "id": "up:evade:sword",
+      "direction": "up",
+      "phase": "evade",
+      "family": "sword",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "up_evade_0",
+          "ms": 75
+        },
+        {
+          "frame": "up_evade_1",
+          "ms": 75
+        },
+        {
+          "frame": "up_evade_2",
+          "ms": 75
+        },
+        {
+          "frame": "up_evade_3",
+          "ms": 75
+        }
+      ]
+    },
+    {
+      "id": "down:death:sword",
+      "direction": "down",
+      "phase": "death",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_death_0",
+          "ms": 105
+        },
+        {
+          "frame": "down_death_1",
+          "ms": 105
+        },
+        {
+          "frame": "down_death_2",
+          "ms": 105
+        },
+        {
+          "frame": "down_death_3",
+          "ms": 105
+        }
+      ]
+    },
+    {
+      "id": "left:death:sword",
+      "direction": "left",
+      "phase": "death",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_death_0",
+          "ms": 105
+        },
+        {
+          "frame": "left_death_1",
+          "ms": 105
+        },
+        {
+          "frame": "left_death_2",
+          "ms": 105
+        },
+        {
+          "frame": "left_death_3",
+          "ms": 105
+        }
+      ]
+    },
+    {
+      "id": "right:death:sword",
+      "direction": "right",
+      "phase": "death",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_death_0",
+          "ms": 105
+        },
+        {
+          "frame": "right_death_1",
+          "ms": 105
+        },
+        {
+          "frame": "right_death_2",
+          "ms": 105
+        },
+        {
+          "frame": "right_death_3",
+          "ms": 105
+        }
+      ]
+    },
+    {
+      "id": "up:death:sword",
+      "direction": "up",
+      "phase": "death",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_death_0",
+          "ms": 105
+        },
+        {
+          "frame": "up_death_1",
+          "ms": 105
+        },
+        {
+          "frame": "up_death_2",
+          "ms": 105
+        },
+        {
+          "frame": "up_death_3",
+          "ms": 105
+        }
+      ]
+    },
+    {
+      "id": "down:revive:sword",
+      "direction": "down",
+      "phase": "revive",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_revive_0",
+          "ms": 100
+        },
+        {
+          "frame": "down_revive_1",
+          "ms": 100
+        },
+        {
+          "frame": "down_revive_2",
+          "ms": 100
+        },
+        {
+          "frame": "down_revive_3",
+          "ms": 100
+        }
+      ]
+    },
+    {
+      "id": "left:revive:sword",
+      "direction": "left",
+      "phase": "revive",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_revive_0",
+          "ms": 100
+        },
+        {
+          "frame": "left_revive_1",
+          "ms": 100
+        },
+        {
+          "frame": "left_revive_2",
+          "ms": 100
+        },
+        {
+          "frame": "left_revive_3",
+          "ms": 100
+        }
+      ]
+    },
+    {
+      "id": "right:revive:sword",
+      "direction": "right",
+      "phase": "revive",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_revive_0",
+          "ms": 100
+        },
+        {
+          "frame": "right_revive_1",
+          "ms": 100
+        },
+        {
+          "frame": "right_revive_2",
+          "ms": 100
+        },
+        {
+          "frame": "right_revive_3",
+          "ms": 100
+        }
+      ]
+    },
+    {
+      "id": "up:revive:sword",
+      "direction": "up",
+      "phase": "revive",
+      "family": "sword",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_revive_0",
+          "ms": 100
+        },
+        {
+          "frame": "up_revive_1",
+          "ms": 100
+        },
+        {
+          "frame": "up_revive_2",
+          "ms": 100
+        },
+        {
+          "frame": "up_revive_3",
+          "ms": 100
+        }
+      ]
+    }
+  ],
+  "customization": {
+    "version": 1,
+    "mask": "atlas_mask.png"
+  }
+}

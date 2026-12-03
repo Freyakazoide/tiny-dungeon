@@ -1,0 +1,677 @@
+{
+  "version": 1,
+  "width": 384,
+  "height": 224,
+  "frames": [
+    {
+      "id": "down_idle",
+      "direction": "down",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "down_walk1",
+      "direction": "down",
+      "x": 64,
+      "y": 0,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "down_walk2",
+      "direction": "down",
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "down_windup",
+      "direction": "down",
+      "x": 192,
+      "y": 0,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "down_attack",
+      "direction": "down",
+      "x": 256,
+      "y": 0,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "down_death",
+      "direction": "down",
+      "x": 320,
+      "y": 0,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "up_idle",
+      "direction": "up",
+      "x": 0,
+      "y": 56,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "up_walk1",
+      "direction": "up",
+      "x": 64,
+      "y": 56,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "up_walk2",
+      "direction": "up",
+      "x": 128,
+      "y": 56,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "up_windup",
+      "direction": "up",
+      "x": 192,
+      "y": 56,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "up_attack",
+      "direction": "up",
+      "x": 256,
+      "y": 56,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "up_death",
+      "direction": "up",
+      "x": 320,
+      "y": 56,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "right_idle",
+      "direction": "right",
+      "x": 0,
+      "y": 112,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "right_walk1",
+      "direction": "right",
+      "x": 64,
+      "y": 112,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "right_walk2",
+      "direction": "right",
+      "x": 128,
+      "y": 112,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "right_windup",
+      "direction": "right",
+      "x": 192,
+      "y": 112,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "right_attack",
+      "direction": "right",
+      "x": 256,
+      "y": 112,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "right_death",
+      "direction": "right",
+      "x": 320,
+      "y": 112,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "left_idle",
+      "direction": "left",
+      "x": 0,
+      "y": 168,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "left_walk1",
+      "direction": "left",
+      "x": 64,
+      "y": 168,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "left_walk2",
+      "direction": "left",
+      "x": 128,
+      "y": 168,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "left_windup",
+      "direction": "left",
+      "x": 192,
+      "y": 168,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "left_attack",
+      "direction": "left",
+      "x": 256,
+      "y": 168,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    },
+    {
+      "id": "left_death",
+      "direction": "left",
+      "x": 320,
+      "y": 168,
+      "w": 64,
+      "h": 56,
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "authored": true
+    }
+  ],
+  "clips": [
+    {
+      "id": "down:idle",
+      "direction": "down",
+      "phase": "idle",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "down_idle",
+          "ms": 300
+        }
+      ]
+    },
+    {
+      "id": "down:walk",
+      "direction": "down",
+      "phase": "walk",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "down_walk1",
+          "ms": 80
+        },
+        {
+          "frame": "down_idle",
+          "ms": 45
+        },
+        {
+          "frame": "down_walk2",
+          "ms": 80
+        },
+        {
+          "frame": "down_idle",
+          "ms": 45
+        }
+      ]
+    },
+    {
+      "id": "down:windup",
+      "direction": "down",
+      "phase": "windup",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_windup",
+          "ms": 180
+        }
+      ]
+    },
+    {
+      "id": "down:attack",
+      "direction": "down",
+      "phase": "attack",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_attack",
+          "ms": 100,
+          "event": "release"
+        }
+      ]
+    },
+    {
+      "id": "down:recovery",
+      "direction": "down",
+      "phase": "recovery",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_attack",
+          "ms": 65
+        },
+        {
+          "frame": "down_idle",
+          "ms": 110
+        }
+      ]
+    },
+    {
+      "id": "down:death",
+      "direction": "down",
+      "phase": "death",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "down_death",
+          "ms": 420
+        }
+      ]
+    },
+    {
+      "id": "up:idle",
+      "direction": "up",
+      "phase": "idle",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "up_idle",
+          "ms": 300
+        }
+      ]
+    },
+    {
+      "id": "up:walk",
+      "direction": "up",
+      "phase": "walk",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "up_walk1",
+          "ms": 80
+        },
+        {
+          "frame": "up_idle",
+          "ms": 45
+        },
+        {
+          "frame": "up_walk2",
+          "ms": 80
+        },
+        {
+          "frame": "up_idle",
+          "ms": 45
+        }
+      ]
+    },
+    {
+      "id": "up:windup",
+      "direction": "up",
+      "phase": "windup",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_windup",
+          "ms": 180
+        }
+      ]
+    },
+    {
+      "id": "up:attack",
+      "direction": "up",
+      "phase": "attack",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_attack",
+          "ms": 100,
+          "event": "release"
+        }
+      ]
+    },
+    {
+      "id": "up:recovery",
+      "direction": "up",
+      "phase": "recovery",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_attack",
+          "ms": 65
+        },
+        {
+          "frame": "up_idle",
+          "ms": 110
+        }
+      ]
+    },
+    {
+      "id": "up:death",
+      "direction": "up",
+      "phase": "death",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "up_death",
+          "ms": 420
+        }
+      ]
+    },
+    {
+      "id": "right:idle",
+      "direction": "right",
+      "phase": "idle",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "right_idle",
+          "ms": 300
+        }
+      ]
+    },
+    {
+      "id": "right:walk",
+      "direction": "right",
+      "phase": "walk",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "right_walk1",
+          "ms": 80
+        },
+        {
+          "frame": "right_idle",
+          "ms": 45
+        },
+        {
+          "frame": "right_walk2",
+          "ms": 80
+        },
+        {
+          "frame": "right_idle",
+          "ms": 45
+        }
+      ]
+    },
+    {
+      "id": "right:windup",
+      "direction": "right",
+      "phase": "windup",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_windup",
+          "ms": 180
+        }
+      ]
+    },
+    {
+      "id": "right:attack",
+      "direction": "right",
+      "phase": "attack",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_attack",
+          "ms": 100,
+          "event": "release"
+        }
+      ]
+    },
+    {
+      "id": "right:recovery",
+      "direction": "right",
+      "phase": "recovery",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_attack",
+          "ms": 65
+        },
+        {
+          "frame": "right_idle",
+          "ms": 110
+        }
+      ]
+    },
+    {
+      "id": "right:death",
+      "direction": "right",
+      "phase": "death",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "right_death",
+          "ms": 420
+        }
+      ]
+    },
+    {
+      "id": "left:idle",
+      "direction": "left",
+      "phase": "idle",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "left_idle",
+          "ms": 300
+        }
+      ]
+    },
+    {
+      "id": "left:walk",
+      "direction": "left",
+      "phase": "walk",
+      "loop": true,
+      "frames": [
+        {
+          "frame": "left_walk1",
+          "ms": 80
+        },
+        {
+          "frame": "left_idle",
+          "ms": 45
+        },
+        {
+          "frame": "left_walk2",
+          "ms": 80
+        },
+        {
+          "frame": "left_idle",
+          "ms": 45
+        }
+      ]
+    },
+    {
+      "id": "left:windup",
+      "direction": "left",
+      "phase": "windup",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_windup",
+          "ms": 180
+        }
+      ]
+    },
+    {
+      "id": "left:attack",
+      "direction": "left",
+      "phase": "attack",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_attack",
+          "ms": 100,
+          "event": "release"
+        }
+      ]
+    },
+    {
+      "id": "left:recovery",
+      "direction": "left",
+      "phase": "recovery",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_attack",
+          "ms": 65
+        },
+        {
+          "frame": "left_idle",
+          "ms": 110
+        }
+      ]
+    },
+    {
+      "id": "left:death",
+      "direction": "left",
+      "phase": "death",
+      "loop": false,
+      "frames": [
+        {
+          "frame": "left_death",
+          "ms": 420
+        }
+      ]
+    }
+  ]
+}
