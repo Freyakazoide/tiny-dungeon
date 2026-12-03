@@ -137,3 +137,6 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 
 ### 10.4C.3 — primeiro lote de efeitos PNG
 - 78 quadros estáticos em 13 clips, fogo, gelo, energia, cura, barreira, corte e impacto físico. Metadados de habilidade em eventos reais, pool limitado, comparação no lab e fallback, sem mudança de dano ou áudio. Segundo lote, efeitos persistentes e estúdio pendentes.
+
+### 10.4C.4 — segundo lote e efeitos vinculados ao estado
+- 156 quadros em 26 clips adicionais, total 234/39. Terra, veneno, morte, psíquico, arcano, sagrado, flechas e efeitos de suporte/status. PNG de projéteis acompanha posição real; auras e status desaparecem quando o estado expira; pool de 32 além dos 96 transitórios. Sem mudança de regras ou áudio. Arte e CI ainda em validação; áreas exclusivas e estúdio pendentes.

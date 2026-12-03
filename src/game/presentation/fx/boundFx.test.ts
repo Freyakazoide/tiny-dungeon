@@ -1,0 +1,11 @@
+import {describe,it,expect} from 'vitest';
+import {collectBoundFx} from './boundFx';
+import {mergeFxAtlases,type FxArtAtlas} from './fxArtAtlas';
+import {partyState} from '../../core/testing';
+import type {GameState} from '../../core/types';
+const fixture=(id:string,family:'fire'|'ice',rgba:number[]):FxArtAtlas=>({version:1,width:2,height:1,raster:{width:2,height:1,data:new Uint8ClampedArray(rgba)},frames:[{id,x:0,y:0,w:2,h:1,pivot:{x:1,y:0}}],clips:[{id,family,stage:'impact',anchor:'target',scale:1,orient:false,frames:[{frame:id,ms:50}]}]});
+describe('Segundo lote FX',()=>{
+ it('combina pixels e desloca retângulos sem alterar pivot ou base',()=>{const a=fixture('a','fire',[10,20,30,255,0,0,0,0]),b=fixture('b','ice',[40,50,60,255,0,0,0,0]),m=mergeFxAtlases(a,b);expect(m.height).toBe(2);expect(m.frames[1].y).toBe(1);expect(m.frames[1].pivot).toEqual(b.frames[0].pivot);expect([...m.raster.data]).toEqual([...a.raster.data,...b.raster.data]);expect(b.frames[0].y).toBe(0);expect(()=>mergeFxAtlases(a,a)).toThrow();});
+ it('projétil acompanha coordenadas reais; estado duplicado gera só uma aura',()=>{const s=partyState(),c=s.characters[0];s.run={clock:2,shots:[{id:'a',hero:c.id,x:2,y:3,vx:0,vy:1,left:2,dmg:3,crit:false}]} as GameState['run'];c.effects=[{id:'a',type:'shield',remaining:3,value:4},{id:'b',type:'shield',remaining:2,value:5},{id:'c',type:'regen',remaining:0,value:2}];const before=JSON.stringify(s),out=collectBoundFx(s,()=>({x:10,y:20}),64);expect(out[0]).toMatchObject({key:'shot:a',at:{x:128,y:192},angle:Math.PI/2,ms:2000});expect(out.filter(x=>x.family==='barrier')).toHaveLength(1);expect(out.some(x=>x.family==='regeneration')).toBe(false);expect(JSON.stringify(s)).toBe(before);c.effects[0].remaining=0;c.effects[1].value=0;expect(collectBoundFx(s,()=>({x:10,y:20}),64).some(x=>x.family==='barrier')).toBe(false);});
+ it('status de monstro morto não é desenhado e sem run não há efeitos',()=>{const s=partyState();expect(collectBoundFx(s,()=>({x:0,y:0}),64)).toEqual([]);s.run={clock:1} as GameState['run'];s.monsters=[{uid:'m',defId:'skeleton',alive:true,hp:1,maxHp:2,cooldown:0,statuses:{frozen:2,poison:{stacks:1,remaining:3,power:2,source:'a',acc:0}}}];expect(collectBoundFx(s,()=>({x:0,y:0}),64).map(x=>x.family)).toEqual(['poison','ice']);s.monsters[0].alive=false;expect(collectBoundFx(s,()=>({x:0,y:0}),64)).toEqual([]);});
+});

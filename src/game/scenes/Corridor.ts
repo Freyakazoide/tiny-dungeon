@@ -32,6 +32,7 @@ import { aggroGroups, freeNear, homePoint, radiusOf, RADIUS, ringPoint } from '.
 import { perp } from '../run/geom';
 import { playAttackFx } from './effects';
 import { FxTimeline } from '../presentation/fx/FxTimeline';
+import {collectBoundFx} from '../presentation/fx/boundFx';
 import {ImportedFxRenderer} from '../presentation/fx/ImportedFxRenderer';
 import {spellArtPlan} from '../presentation/fx/spellArtCatalog';
 import { drawCombatFx } from '../presentation/fx/drawCombatFx';
@@ -171,9 +172,12 @@ export class Game extends Scene {
     this.drawWorld(this.engine.getSnapshot(), delta, paused);
     if (this.lab?.sample) this.lab.sample(this.labView(), playing ? delta : 0);
     this.drawTelegraphs(this.engine.getSnapshot());
-    this.drawShots(this.engine.getSnapshot());
-    const reducedFx=this.lab?.reducedFx?.()??uiStore.getState().options.reduceMotion;
-    if(this.combatFxG){const fallback=this.importedFx?.draw(this.combatFx.active,reducedFx,this.lab?.newFx?.()!==false)??this.combatFx.active;drawCombatFx(this.combatFxG,fallback,reducedFx);}
+    const reducedFx=this.lab?.reducedFx?.()??uiStore.getState().options.reduceMotion,newFx=this.lab?.newFx?.()!==false;
+    const snapshot=this.engine.getSnapshot();
+    if(this.combatFxG){const fallback=this.importedFx?.draw(this.combatFx.active,reducedFx,newFx)??this.combatFx.active;drawCombatFx(this.combatFxG,fallback,reducedFx);}
+    const bound=collectBoundFx(snapshot,id=>this.focus(id),CELL_PX);
+    const rendered=this.importedFx?.drawBound(bound,reducedFx,newFx);
+    this.drawShots(snapshot,rendered);
     if(!paused)this.combatFx.tick(simMs);
     this.drawFocus(this.engine.getSnapshot());
     if (this.debug) this.drawDebug(this.engine.getSnapshot());
@@ -323,9 +327,10 @@ export class Game extends Scene {
     ring(f.peelId, 0x4ac8ff, 2);
   }
   /** Projéteis em voo (flechas, tiros): um traço claro com a ponta na posição atual. */
-  private drawShots(state: GameState) {
+  private drawShots(state: GameState, rendered?:ReadonlySet<string>) {
     const g = this.shotsG; if (!g) return; g.clear();
     for(const sh of state.run?.shots??[]){
+ if(rendered?.has('shot:'+sh.id))continue;
  const x=px(sh.x),y=px(sh.y),vx=sh.vx,vy=sh.vy,nx=-vy,ny=vx;
  g.lineStyle(2,0x6b4b30,.95).lineBetween(x-vx*19,y-vy*19,x,y);
  g.lineStyle(1,0xd9b77a,.9).lineBetween(x-vx*18,y-vy*18,x,y);
@@ -581,7 +586,7 @@ export class Game extends Scene {
   }
   animationState(id:string){const v=this.actor(id);return (v?.visualPose?.phase??'idle')+(v?.body instanceof GameObjects.Sprite?' / '+v.body.frame.name:'');}
   animationCounts(){return {...this.phaseCounts};}
-  fxStats(){return {active:this.combatFx.active.length,peak:this.combatFx.peak,dropped:this.combatFx.dropped};}
+  fxStats(){return {active:this.combatFx.active.length,peak:this.combatFx.peak,dropped:this.combatFx.dropped,...this.importedFx?.stats()};}
   private react(id:string|undefined,kind:Action['kind'],family:Family,source:ArenaPoint,target?:ArenaPoint){
     const v=this.actor(id);
     if(!v||('dead'in v&&v.dead)||!v.container.visible)return;
@@ -607,8 +612,8 @@ export class Game extends Scene {
       this.react(fx.source,'release',family,source,target);
       // Projétil lógico é desenhado por drawShots. Demais ataques usam efeito de execução sem voo fictício.
       if(!fx.shot){
-        if(art?.kind==='shield'){
-          for(const id of new Set(fx.targets??(fx.target?[fx.target]:[]))){const at=this.focus(id)??(id===fx.target?target:undefined);if(at)this.pushCombatFx({type:'release',kind:fx.fx??'ice',artFamily:'barrier',artStage:'apply',at,from:source});}
+        if(art?.kind==='shield'||art?.kind==='regen'||art?.kind==='buff'){
+          for(const id of new Set(fx.targets??(fx.target?[fx.target]:[]))){const at=this.focus(id)??(id===fx.target?target:undefined);if(at)this.pushCombatFx({type:'release',kind:fx.fx??'ice',artFamily:art.family,artStage:'apply',at,from:source});}
         }else if(art?.kind!=='heal')this.pushCombatFx({type:'release',kind:fx.fx??'slash',artFamily:art?.family,at:target??source,from:source});
       }
     }

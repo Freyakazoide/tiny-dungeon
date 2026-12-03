@@ -3,7 +3,7 @@
 Atualizado: 2026-11-29 · Baseline: [4a55b1c](https://github.com/Freyakazoide/tiny-dungeon/commit/4a55b1ca1de92213fd6c4fa27f3d5a97e4eb76db) (03/10/2026).
 Direção aprovada pelo proprietário em 29/11/2026: executar todas as propostas de recuperação, combate, apresentação, arte, interface e expansão descritas abaixo, em etapas verificáveis.
 
-**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.4C.3 — primeiro lote PNG de magias em validação visual.**
+**Estágio:** alpha avançada (avaliação de arquitetura, não release publicada). **Fase ativa: 10.4C.4 — segundo lote e efeitos persistentes em validação; próximo C.5–C.6.**
 Legenda: [x] entregue/verificado na fonte; [ ] pendente. Não marcar tarefas apenas por terem sido planejadas. Registrar teste e commit de aceite por etapa. Fases 10.x são marcos de trabalho, não versões semânticas.
 
 ## 1. Produto e princípios
@@ -271,3 +271,6 @@ Proprietário aprovou o pacote e excluiu áudio integralmente: sem música, sons
 
 ### Registro 10.4C.3 — primeiro lote FX PNG
 Atlas original estático indexado (384×480, 78 quadros, 13 clips de fogo/gelo/energia/cura/barreira/corte/físico), arte criada por composição de formas e tons em pixels offline, não geração de geometria a cada frame. Carregamento Preloader, renderizador Phaser em pool limitado a 96, duração do manifesto, fallback explícito, seletor de comparação no lab e modo reduzido no jogo. spellId nos eventos reais de cast/dano/cura, alvos de barreira conforme release, sem alteração de regras; projéteis lógicos preservados. Sem persistência de aura/shield, sem beam completo entre fonte e alvo, sem segundo lote e sem estúdio dedicado nesta etapa. CI anterior 762/764; typecheck/build e cinco testes novos aprovados, textura e viradas Floresta Sombria e timeout pendentes. Nova CI e avaliação visual pendentes. Sem áudio.
+
+### Registro 10.4C.4 — segundo lote e estados vinculados
+Segundo PNG indexado estático (384×960, 156 quadros, 26 clips); terra, veneno, morte, psíquico, arcano, sagrado, flechas, aplicação de regen/buff, persistentes de barreira, regen, buff, fogo, gelo, veneno, energia, psíquico e sangramento. Dois lotes carregados independentemente e combinados sem reamostragem, 234 quadros/39 clips; falha de lote preserva outro. Projéteis seguem exclusivamente run.shots, pivot na ponta, fallback geométrico para os não renderizados. Efeitos persistentes derivados de snapshot, sem alteração de saves/combate, um por família/ator, até 32 instâncias adicionais aos 96 transitórios. Pausa segue relógio da run; desligar FX restaura legado. Ainda faltam culling específico, raios de longo alcance, áreas e FX exclusivos do Rei dos Ossos, estúdio e ícones; não marcar C.4 integralmente concluída. CI anterior 765/767, TypeScript/build e 3 testes C.3 passaram; Floresta viradas, Catacumbas ouro e RPC timeout pendentes. Novos testes e visual em validação. Sem áudio.

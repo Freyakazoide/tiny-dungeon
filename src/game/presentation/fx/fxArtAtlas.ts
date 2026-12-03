@@ -56,6 +56,20 @@ export async function importFxAtlas(png:Blob,json:Blob):Promise<FxArtAtlas>{
 }
 
 export const FX_ART_REGISTRY='td-fx-atlas-v1';
+/** Combina lotes estáticos sem reamostrar pixels ou alterar pivots. */
+export function mergeFxAtlases(first:FxArtAtlas,second:FxArtAtlas):FxArtAtlas{
+ const width=Math.max(first.width,second.width),height=first.height+second.height;
+ const manifest=validateFxArt({version:1,width,height,frames:[...first.frames,...second.frames.map(f=>({...f,y:f.y+first.height}))],clips:[...first.clips,...second.clips]});
+ const data=new Uint8ClampedArray(width*height*4);
+ for(const [a,offset] of [[first,0],[second,first.height]] as const)for(let y=0;y<a.height;y++)data.set(a.raster.data.subarray(y*a.width*4,(y+1)*a.width*4),(offset+y)*width*4);
+ return {...manifest,raster:{width,height,data}};
+}
 export async function loadProjectFxAtlas():Promise<FxArtAtlas>{
- const root=import.meta.env.BASE_URL+'arte-importada/fx/';const [p,j]=await Promise.all([fetch(root+'atlas.png'),fetch(root+'atlas.json')]);check(p.ok&&j.ok,'Atlas FX indisponível');return importFxAtlas(await p.blob(),await j.blob());
+ const root=import.meta.env.BASE_URL+'arte-importada/fx/';
+ const load=async(name:string)=>{const [p,j]=await Promise.all([fetch(root+name+'.png'),fetch(root+name+'.json')]);check(p.ok&&j.ok,'Atlas FX indisponível: '+name);return importFxAtlas(await p.blob(),await j.blob());};
+ const [first,second]=await Promise.allSettled([load('atlas'),load('atlas-2')]);
+ if(first.status==='fulfilled'&&second.status==='fulfilled'){try{return mergeFxAtlases(first.value,second.value);}catch(e){console.warn('FX lote 2 incompatível; mantendo lote 1',e);return first.value;}}
+ if(first.status==='fulfilled'){console.warn('FX lote 2 indisponível');return first.value;}
+ if(second.status==='fulfilled'){console.warn('FX lote 1 indisponível');return second.value;}
+ throw first.reason;
 }
