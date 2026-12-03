@@ -54,3 +54,8 @@ export async function importFxAtlas(png:Blob,json:Blob):Promise<FxArtAtlas>{
  return {...m,raster:{width:m.width,height:m.height,data}};
  }finally{img.close();}
 }
+
+export const FX_ART_REGISTRY='td-fx-atlas-v1';
+export async function loadProjectFxAtlas():Promise<FxArtAtlas>{
+ const root=import.meta.env.BASE_URL+'arte-importada/fx/';const [p,j]=await Promise.all([fetch(root+'atlas.png'),fetch(root+'atlas.json')]);check(p.ok&&j.ok,'Atlas FX indisponível');return importFxAtlas(await p.blob(),await j.blob());
+}

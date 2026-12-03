@@ -134,3 +134,6 @@ Registre mudanças por fase, com links de commits, validação real e limitaçõ
 
 ### 10.4C.1–C.2 — catálogo e contrato inicial de magia
 - Catálogo derivado de habilidades reais, auditoria de eventos, importador PNG de FX e testes de contrato. Nenhum novo PNG de magia ou mudança de renderização nesta entrega; integração artística permanece pendente.
+
+### 10.4C.3 — primeiro lote de efeitos PNG
+- 78 quadros estáticos em 13 clips, fogo, gelo, energia, cura, barreira, corte e impacto físico. Metadados de habilidade em eventos reais, pool limitado, comparação no lab e fallback, sem mudança de dano ou áudio. Segundo lote, efeitos persistentes e estúdio pendentes.

@@ -1,5 +1,6 @@
 import { Scene } from 'phaser';
 import { ensureArtTextures } from '../art/textures';
+import {FX_ART_REGISTRY,loadProjectFxAtlas} from '../presentation/fx/fxArtAtlas';
 import {loadCryptTextures} from '../art/catacombArt';
 import {MONSTER_ART_IDS,MONSTER_ART_REGISTRY,HERO_ART_IDS,HERO_ART_REGISTRY,cachedProjectAtlas,type PersonalizedAtlas,type ProjectArtId} from '../art/importedAtlas';
 
@@ -11,6 +12,7 @@ export class Preloader extends Scene {
         ensureArtTextures(this);
         const map=new Map<ProjectArtId,PersonalizedAtlas>(),heroes=new Map<ProjectArtId,PersonalizedAtlas>();
         const jobs:Promise<void>[]=[loadCryptTextures(this).catch(e=>{console.warn('Catacumbas PNG indisponível; usando legado',e);})];
+        jobs.push(loadProjectFxAtlas().then(atlas=>{this.registry.set(FX_ART_REGISTRY,atlas);}).catch(e=>{console.warn('FX PNG indisponível; usando legado',e);}));
         if(this.loadMonsters)jobs.push(...MONSTER_ART_IDS.map(async id=>{
             try{map.set(id,await cachedProjectAtlas(id));}
             catch(e){console.warn('Atlas de monstro indisponível; usando legado',id,e);}
